@@ -44,14 +44,14 @@ Hai chức năng AI:
 
 ### 2.2. Phạm vi triển khai giai đoạn 1
 
-Nhóm lựa chọn triển khai trước 3/5 luồng nghiệp vụ:
+Nhóm lựa chọn triển khai trước 4/5 luồng nghiệp vụ:
 
 | Mã | Luồng nghiệp vụ | Phạm vi |
 |---|---|---|
 | ACC-MF-01 | Lập và duyệt bút toán thủ công | Giai đoạn 1 |
 | ACC-MF-02 | Ghi nhận công nợ từ hóa đơn | Giai đoạn 1 |
 | ACC-MF-03 | Duyệt chi trả công nợ nhà cung cấp | Giai đoạn 1 |
-| ACC-MF-04 | Đối soát sao kê ngân hàng | Giai đoạn sau |
+| ACC-MF-04 | Đối soát sao kê ngân hàng | Giai đoạn 1 |
 | ACC-MF-05 | Khóa kỳ và lập báo cáo tài chính nội bộ | Giai đoạn sau |
 
 Hai chức năng AI được thực hiện theo kế hoạch AI riêng.
@@ -167,6 +167,35 @@ Nguyên tắc phân quyền:
 
 **Tiêu chí nghiệm thu:** ACC-AC-03.
 
+### 4.4. ACC-MF-04 – Đối soát sao kê ngân hàng
+
+**Mục tiêu:** Đối chiếu dòng sao kê ngân hàng với danh sách thu/chi và bút toán trên sổ, phân biệt rõ dòng đã ghép, ghép một phần, ghép nhóm và chênh lệch.
+
+**Tác nhân:** Kế toán viên.
+
+**Điều kiện đầu vào:**
+
+- Có dữ liệu sao kê ngân hàng và danh sách thu/chi tương ứng.
+- Người thực hiện có quyền đối soát trong đơn vị được giao.
+
+**Quy trình:**
+
+1. Nhập sao kê ngân hàng và kiểm tra loại bỏ dòng trùng.
+2. Gợi ý ghép theo số tiền, ngày và tham chiếu (hoặc nhận đề nghị xếp hạng từ ACC-AI-01 ở giai đoạn tích hợp AI).
+3. Kế toán viên xác nhận hoặc điều chỉnh cặp ghép (hỗ trợ 1–1, ghép một phần và ghép nhóm nhiều hóa đơn kèm phí ngân hàng).
+4. Phân loại các dòng còn chênh lệch hoặc chưa ghép.
+5. Chốt kết quả đối soát và xuất danh sách tồn.
+
+**Kết quả:** Các dòng đã ghép và chênh lệch được phân biệt rõ; tổng đã ghép cộng chưa ghép bằng tổng sao kê trong phạm vi đối soát.
+
+**Ngoại lệ:**
+
+- Nhiều giao dịch cùng phù hợp: yêu cầu kế toán viên lựa chọn rõ.
+- Sao kê tải lại: bỏ qua các dòng đã được ghi nhận.
+- Lỗi giữa các bước không được ghi dở dang; validator số tiền hoạt động độc lập với mô hình AI.
+
+**Tiêu chí nghiệm thu:** ACC-AC-04.
+
 ## 5. DỮ LIỆU VÀ QUY TẮC NGHIỆP VỤ
 
 ### 5.1. Nhóm dữ liệu chính
@@ -178,6 +207,7 @@ Nguyên tắc phân quyền:
 | Công nợ | Đối tượng, số tiền, số dư còn lại và hóa đơn nguồn. |
 | Đề nghị chi | Nhà cung cấp, khoản nợ, số tiền, tài khoản chi. |
 | Phân bổ thanh toán | Khoản chi, khoản công nợ và chứng cứ tương ứng. |
+| Đối soát ngân hàng | Dòng sao kê, tham chiếu thu/chi, phí ngân hàng, chênh lệch và trạng thái ghép. |
 | Nhật ký | Người thao tác, thời điểm, trạng thái trước/sau và lý do. |
 
 ### 5.2. Quy tắc bắt buộc
@@ -250,15 +280,11 @@ Nhóm không tự thiết lập các chính sách trên trước khi được x�
 
 ## 9. PHẠM VI CHƯA TRIỂN KHAI
 
-### 9.1. ACC-MF-04 – Đối soát sao kê ngân hàng
-
-Chưa triển khai trong giai đoạn 1. Phạm vi cuối cùng gồm nhập sao kê, ghép giao dịch, xử lý chênh lệch và lưu kết quả đối soát.
-
-### 9.2. ACC-MF-05 – Khóa kỳ và lập báo cáo tài chính nội bộ
+### 9.1. ACC-MF-05 – Khóa kỳ và lập báo cáo tài chính nội bộ
 
 Chưa triển khai trong giai đoạn 1. Phạm vi cuối cùng gồm kiểm tra trước khóa, tạo snapshot và lập báo cáo có thể tái lập.
 
-### 9.3. Hai chức năng AI
+### 9.2. Hai chức năng AI
 
 - ACC-AI-01: Xếp hạng phương án đối soát ngân hàng.
 - ACC-AI-02: Dự báo dòng tiền theo đơn vị và kịch bản.
@@ -272,6 +298,7 @@ Hai chức năng phải có model do sinh viên tự huấn luyện, dữ liệu
 | ACC-AC-01 | Bút toán cân đối ghi sổ đúng một lần; bút toán lệch không làm thay đổi số dư. |
 | ACC-AC-02 | Gửi cùng hóa đơn nhiều lần chỉ tạo một khoản công nợ. |
 | ACC-AC-03 | Một bằng chứng chi không được phân bổ hai lần vào cùng khoản nợ. |
+| ACC-AC-04 | Tổng đã ghép cộng chưa ghép bằng tổng sao kê trong phạm vi đối soát; lỗi giữa bước không ghi dở dang. |
 
 Bằng chứng nghiệm thu gồm:
 
@@ -289,7 +316,7 @@ Bằng chứng nghiệm thu gồm:
 Nhóm đề nghị chủ nghiệp vụ xem xét và xác nhận:
 
 1. Mục tiêu và phạm vi của phân hệ Accounting.
-2. Ba luồng nghiệp vụ ưu tiên trong giai đoạn 1.
+2. Bốn luồng nghiệp vụ ưu tiên trong giai đoạn 1 (`ACC-MF-01` đến `ACC-MF-04`).
 3. Vai trò và trách nhiệm người sử dụng.
 4. Dữ liệu đầu vào, đầu ra và nguyên tắc kiểm soát.
 5. Các chính sách kế toán cần xác nhận.

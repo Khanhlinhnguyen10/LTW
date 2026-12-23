@@ -5,10 +5,10 @@
 **Người phụ trách:** Leader nhóm Accounting (Thành viên 1)  
 **Repository:** `Khanhlinhnguyen10/LTW`  
 **Nhánh tích hợp:** `main`  
-**Phiên bản tài liệu:** 0.2  
-**Ngày cập nhật:** 22/12/2026  
+**Phiên bản tài liệu:** 0.3  
+**Ngày cập nhật:** 23/12/2026  
 **Trạng thái:** Draft – Chờ review và phê duyệt G0  
-**Kế hoạch:** Tuần 1 – Chốt bài toán, dựng nền hệ thống và chốt dữ liệu.
+**Kế hoạch tổng thể:** 05 tuần (Tuần 1: Chốt G0 & dựng nền tảng → Tuần 2–3: Code chức năng & huấn luyện AI → Tuần 4: Tích hợp & hoàn thiện cơ bản → Tuần 5: Tích hợp toàn bộ & kiểm thử lại hệ thống).
 
 ---
 
@@ -65,7 +65,7 @@ Việc phát triển Accounting phải tuân thủ các tài liệu sau:
 5. `IMPLEMENTATION_AUDIT.md`: Hiện trạng triển khai và các chức năng đã có.
 6. `STUDENT_EXAMPLES.md`: Hướng dẫn và mẫu thực hành dành cho sinh viên.
 7. `Modules/Accounting/Examples/README.md`: Hướng dẫn mẫu thực hành riêng của Accounting.
-8. `đặc-tả-kiến-trúc-kiến-trúc-ngữ-cảnh-dự-án-erp-core.md`: Đặc tả kiến trúc và ngữ cảnh dự án ERP.Core (sử dụng đúng tên file thực tế trong repository).
+8. `đặc-tả-kiến-trúc-ngữ-cảnh-dự-án-erp-core.md`: Đặc tả kiến trúc và ngữ cảnh dự án ERP.Core.
 9. `README.md`: Hướng dẫn cài đặt, cấu hình và vận hành hệ thống.
 
 Mọi thành viên phải đọc các tài liệu liên quan trước khi triển khai. Những thay đổi phải tuân thủ cả yêu cầu nghiệp vụ và hướng dẫn kỹ thuật chung.
@@ -86,72 +86,83 @@ Các mã yêu cầu trên phải được đối chiếu với `Modules/Accounti
 
 Không tự ý đổi mã hoặc nội dung yêu cầu nếu chưa được thống nhất và phê duyệt.
 
-## 2.3. Phạm vi công việc Tuần 1
+### Phần mềm tham khảo và dẫn chứng chính thức
 
-Tuần 1 có chủ đề:
+Căn cứ đối chiếu từ mục 11 và mục 13 của `Modules/Accounting/REQUIREMENTS.md` và `REFERENCE_SOURCES.md`:
 
-**Chốt bài toán, dựng nền hệ thống và chốt dữ liệu.**
+| Mã yêu cầu / Luồng | Phần mềm, phiên bản và URL dẫn chứng chính thức | Hành vi được dẫn chứng và giới hạn áp dụng |
+|---|---|---|
+| ACC-FR-01 / ACC-MF-01 | Odoo 18 — [Accounting cheat sheet](https://www.odoo.com/documentation/18.0/applications/finance/accounting/get_started/cheat_sheet.html) | Căn cứ đối tượng bút toán, nguyên tắc Nợ/Có và thao tác hạch toán; chính sách duyệt và sơ đồ tài khoản chi tiết phải chốt tại G0. |
+| ACC-FR-02 / ACC-MF-02 | Odoo 18 — [Customer invoices](https://www.odoo.com/documentation/18.0/applications/finance/accounting/customer_invoices.html) | Căn cứ quy trình ghi nhận công nợ từ hóa đơn; chi tiết thuế suất và tài khoản mặc định phải chốt tại G0. |
+| ACC-FR-03 / ACC-MF-03 | Odoo 18 — [Payments](https://www.odoo.com/documentation/18.0/applications/finance/accounting/payments.html) | Căn cứ quy trình ghi nhận và phân bổ thanh toán; hạn mức duyệt chi, tách người lập–duyệt và xử lý trả trước phải chốt tại G0. |
+| ACC-FR-04 / ACC-MF-04 | Odoo 18 — [Bank reconciliation](https://www.odoo.com/documentation/18.0/applications/finance/accounting/bank/reconciliation.html) | Căn cứ quy trình đối soát sao kê ngân hàng (ghép 1–1, một phần, nhiều dòng và phí); hợp đồng hiện thực tuân theo ACC-RQ-CORE-04. |
+| ACC-FR-05 / ACC-MF-05 | Odoo 18 — [Year-end closing](https://www.odoo.com/documentation/18.0/applications/finance/accounting/reporting/year_end.html) | Căn cứ quy trình kiểm tra trước khóa kỳ và chốt sổ; quyền mở lại kỳ và mẫu báo cáo nội bộ phải chốt tại G0. |
+| ACC-FR-06 / ACC-MF-06 (ACC-AI-01) | Microsoft Dynamics 365 Business Central — [BC-RECON: Reconcile bank accounts with Copilot](https://learn.microsoft.com/en-us/dynamics365/business-central/bank-reconciliation-with-copilot) | Chứng minh hành vi gợi ý đối soát ngân hàng; mô hình tự huấn luyện (pairwise/listwise ranker), cách gán nhãn, chạy nội bộ không gọi API ngoài và ngưỡng đánh giá là yêu cầu riêng của ERP.Core. |
+| ACC-FR-07 / ACC-MF-07 (ACC-AI-02) | Microsoft Dynamics 365 Finance — [D365-CASH: Cash forecast](https://learn.microsoft.com/en-us/dynamics365/finance/finance-insights/cash-flow-forecast-intro) | Chứng minh hành vi dự báo dòng tiền theo kịch bản; mô hình đa chuỗi quantile loss tự huấn luyện, không tạo bút toán và ngưỡng đánh giá là yêu cầu riêng của ERP.Core. |
 
-Nhóm triển khai ba nhóm công việc chính:
+**Giới hạn sử dụng nguồn:** Phần mềm tham khảo chỉ chứng minh hành vi nghiệp vụ được nêu ở bảng trên, không chứng minh quy trình duyệt nội bộ, biểu mẫu thuế, hạn mức hay thuật toán bí mật của nhà cung cấp. Mọi chính sách chưa có căn cứ phải chờ xác nhận tại G0.
 
-1. Chốt yêu cầu nghiệp vụ, cấu hình kho mã nguồn, xây dựng nền tảng kỹ thuật, phân quyền ba vai trò và thiết kế các bảng dữ liệu lõi.
-2. Thiết kế chi tiết bảng dữ liệu, hợp đồng giao tiếp và bản phác thảo màn hình cho ACC-MF-01, ACC-MF-02, ACC-MF-03 và ACC-MF-04.
-3. Chuẩn bị dữ liệu, phương pháp gán nhãn, phương án chia tập và kế hoạch thực nghiệm cho AI-01 và AI-02.
+## 2.3. Lộ trình tổng thể 05 tuần và phạm vi Tuần 1
 
-### Phân công chính thức
+### Lộ trình 05 tuần (giãn nhịp để nắm chắc nền tảng trước khi code)
+
+| Tuần | Mục tiêu chính & Cổng đánh giá | Trọng tâm triển khai |
+|---|---|---|
+| **Tuần 1** | Nắm chắc cốt lõi, dựng nền tảng & Chốt **G0** | Cài đặt Docker & chạy thử bài mẫu; chốt chính sách G0 với giảng viên; cấu hình repo & quy trình Fork/PR; dựng khung module & Seeder 3 vai trò; chốt ERD tổng thể, thiết kế dữ liệu/API/UI cho `MF-01..04`; soạn `experiment_protocol.md`, khảo sát nguồn dữ liệu hợp pháp & schema cho `AI-01`, `AI-02` *(chưa ép code sâu trong Tuần 1)*. |
+| **Tuần 2** | Dựng CSDL, khung chức năng & Chốt dữ liệu AI (**G1**) | TV1–TV3 viết migrations, models, routes và khung giao diện cho `MF-01..04`; TV4 & TV5 hoàn thiện bộ dữ liệu sàn, hướng dẫn gán nhãn, chia tập chống rò rỉ, xuất manifest & checksum (**đạt G1**). |
+| **Tuần 3** | Hoàn thiện 05 luồng nghiệp vụ & Huấn luyện AI (**G2**) | TV1 triển khai `MF-05` (khóa kỳ, snapshot, báo cáo); TV2 & TV3 hoàn thiện logic nghiệp vụ (`transaction`, khóa đồng thời, chống trùng) và giao diện `MF-01..04`; TV4 & TV5 chạy 2 baselines, huấn luyện 2 model (3 seeds), ≥2 ablations, báo cáo CI 95% & ≥20 phân tích lỗi (**đạt G2**). |
+| **Tuần 4** | Tích hợp & hoàn thiện cơ bản (**G3**) | Đóng gói model server nội bộ trong Docker; tích hợp Queue Job & giao diện kiểm duyệt AI vào `MF-04`, `MF-05`; nối hợp đồng liên phân hệ; chạy kiểm thử `ACC-RQ-CORE-01..05` và 30 ca tích hợp/task AI (**đạt G3**). |
+| **Tuần 5** | Tích hợp toàn bộ & kiểm thử lại toàn hệ thống (**G4**) | Hợp nhất trọn vẹn 7 luồng vào `main`; kiểm thử hồi quy, phân quyền 3 vai trò (IDOR, tắt module), chịu lỗi khi model down, chứng minh chạy ngoại tuyến (`LOCAL-03`); clone sạch dựng lại bằng Docker; hoàn thiện hồ sơ và diễn tập nghiệm thu (**đạt G4**). |
+
+### Phạm vi công việc Tuần 1 (Chốt G0 & Nền tảng)
+
+Tuần 1 tập trung hiểu sâu nghiệp vụ và thống nhất thiết kế nền tảng để các tuần 2–3 code trơn tru, không chồng chéo:
+
+1. Chốt yêu cầu nghiệp vụ (`Pending G0`), cấu hình kho mã nguồn nhóm (`Khanhlinhnguyen10/LTW`), quy trình nhánh chức năng, dựng khung phân hệ và Seeder 3 vai trò.
+2. Thống nhất sơ đồ ERD lõi, thiết kế bảng dữ liệu, hợp đồng giao tiếp (API contract) và phác thảo giao diện cho `ACC-MF-01` đến `ACC-MF-04`.
+3. Soạn kế hoạch thực nghiệm (`experiment_protocol.md`), khảo sát nguồn dữ liệu hợp pháp, thiết kế schema đầu vào/đầu ra và phương án chống rò rỉ cho `AI-01`, `AI-02`.
+
+### Phân công chính thức (Tuần 1 – Chốt nền tảng)
 
 **Thành viên 1 – Nền tảng hệ thống và điều phối**
 
-- Cấu hình kho mã nguồn.
-- Hướng dẫn bốn thành viên tạo bản sao riêng (fork).
-- Viết bản đầu hồ sơ khai báo tùy biến.
-- Dựng khung phân hệ Accounting.
-- Xây dựng nền tảng phân quyền ba vai trò.
-- Xác định và thiết kế các bảng dữ liệu lõi.
+- Cấu hình kho mã nguồn nhóm và hướng dẫn 4 thành viên tạo Fork, kéo code từ `Khanhlinhnguyen10/LTW`.
+- Hoàn thiện hồ sơ khai báo tùy biến (`CUSTOMIZATION.md`), hồ sơ duyệt G0 (`APPROVAL.md`) và tổng hợp các chính sách cần giảng viên xác nhận.
+- Dựng khung phân hệ Accounting, Seeder phân quyền 3 vai trò và kiểm tra chạy thông trên Docker.
+- Chủ trì thống nhất ERD dữ liệu lõi dùng chung (đơn vị, tài khoản, kỳ kế toán, nhật ký) và ranh giới sở hữu bảng.
 
-**Thành viên 2 – Sổ cái và công nợ**
+**Thành viên 2 – Thiết kế sổ cái và công nợ (`MF-01`, `MF-02`)**
 
-- Thiết kế chi tiết dữ liệu cho MF-01 và MF-02.
-- Thiết kế hợp đồng giao tiếp.
-- Phác thảo màn hình.
-- Viết migration và mô hình dữ liệu.
-- Gửi Pull Request để Leader review và hợp nhất.
+- Nắm chắc nghiệp vụ bút toán, cân đối Nợ/Có, khóa phiên bản và chống trùng hóa đơn (`ACC-RQ-CORE-01`, `02`).
+- Thiết kế chi tiết bảng dữ liệu, hợp đồng giao tiếp và phác thảo giao diện cho `MF-01` và `MF-02`.
+- *(Việc viết migration, model và code chức năng thực hiện từ Tuần 2–3 sau khi chốt thiết kế.)*
 
-**Thành viên 3 – Chi trả và đối soát**
+**Thành viên 3 – Thiết kế chi trả và đối soát (`MF-03`, `MF-04`)**
 
-- Thiết kế chi tiết dữ liệu cho MF-03 và MF-04.
-- Thiết kế hợp đồng giao tiếp.
-- Phác thảo màn hình.
-- Thống nhất cấu trúc dữ liệu vào/ra với Thành viên 4.
-- Viết migration và mô hình dữ liệu.
-- Gửi Pull Request để Leader review và hợp nhất.
+- Nắm chắc nghiệp vụ duyệt chi, khóa đồng thời phân bổ nợ và đối soát sao kê ngân hàng (`ACC-RQ-CORE-03`, `04`).
+- Thiết kế chi tiết bảng dữ liệu, hợp đồng giao tiếp và phác thảo giao diện cho `MF-03` và `MF-04`.
+- Thống nhất cấu trúc dữ liệu vào/ra với Thành viên 4 để phục vụ `AI-01`.
+- *(Việc viết migration, model và code chức năng thực hiện từ Tuần 2–3 sau khi chốt thiết kế.)*
 
-**Thành viên 4 – Chuẩn bị dữ liệu AI-01**
+**Thành viên 4 – Khảo sát và thiết kế thực nghiệm `AI-01`**
 
-- Soạn kế hoạch thực nghiệm.
-- Thu thập dữ liệu hợp pháp.
-- Viết hướng dẫn gán nhãn.
-- Chia tập theo nhóm để chống rò rỉ dữ liệu.
-- Kiểm tra phân bố nhãn.
-- Xuất bảng kê dữ liệu kèm mã băm.
+- Soạn kế hoạch thực nghiệm (`experiment_protocol.md`) cho `AI-01` để duyệt G0.
+- Khảo sát và xác minh nguồn dữ liệu hợp pháp, thiết kế schema đầu vào/đầu ra và quy trình gán nhãn.
+- Phối hợp Thành viên 3 chốt định dạng dữ liệu với `MF-04`.
+- *(Việc thu thập đủ quy mô sàn, chia tập chống rò rỉ và xuất manifest/checksum hoàn tất ở Tuần 2 – Cổng G1.)*
 
-**Thành viên 5 – Chuẩn bị dữ liệu AI-02**
+**Thành viên 5 – Khảo sát và thiết kế thực nghiệm `AI-02`**
 
-- Soạn kế hoạch thực nghiệm.
-- Chuẩn bị tối thiểu 20 chuỗi thu/chi, mỗi chuỗi có ít nhất 104 mốc tuần.
-- Thiết kế đặc trưng theo thời điểm chốt.
-- Chia ba vòng cuốn thời gian.
-- Xuất bảng kê dữ liệu kèm mã băm.
+- Soạn kế hoạch thực nghiệm (`experiment_protocol.md`) cho `AI-02` để duyệt G0.
+- Khảo sát nguồn dữ liệu chuỗi thu/chi hợp pháp, thiết kế schema, đặc trưng theo thời điểm chốt (`as-of`) và phương án chia 3 vòng cuốn thời gian.
+- *(Việc hoàn thiện đủ ≥20 chuỗi × 104 mốc tuần và xuất manifest/checksum hoàn tất ở Tuần 2 – Cổng G1.)*
 
 ### Nguyên tắc thực hiện
 
-- MF-01 đến MF-04 là phạm vi thiết kế chi tiết trong Tuần 1.
-- MF-05 vẫn thuộc phạm vi hoàn thành cuối cùng của Accounting nhưng chưa nằm trong nhóm luồng được giao thiết kế chi tiết tại Tuần 1.
-- AI-01 và AI-02 phải tuân thủ `AI_REQUIREMENTS_STANDARD.md`.
-- Dữ liệu phải có nguồn gốc hợp pháp và quyền sử dụng phù hợp.
-- Không chia tập dữ liệu gây rò rỉ thông tin giữa train, validation và test.
-- Migration và mô hình dữ liệu phải được review trước khi hợp nhất.
-- Thiết kế hoặc chuẩn bị dữ liệu không đồng nghĩa với việc chức năng đã hoàn thành.
+- Tuần 1 tập trung nắm cốt lõi, chốt G0 và thiết kế nền tảng; không ép hoàn thành code chức năng hay bộ dữ liệu huấn luyện đầy đủ trong Tuần 1.
+- Mỗi thành viên làm việc trên **nhánh chức năng riêng** (theo mã `MF`/`AI`) trên Fork cá nhân, không dùng chung một nhánh theo tuần.
+- `MF-01` đến `MF-04` là phạm vi thiết kế chi tiết Tuần 1 và triển khai trước ở Tuần 2–3; `MF-05` triển khai trong Tuần 3 và tích hợp đầy đủ cùng 2 chức năng AI ở Tuần 4–5.
+- `AI-01` và `AI-02` phải tuân thủ `AI_REQUIREMENTS_STANDARD.md`, nguồn dữ liệu hợp pháp, không rò rỉ dữ liệu giữa train/validation/test.
 - Các chính sách chưa được xác nhận phải ghi nhận `Pending G0`.
 
 ## 2.4. Nguyên tắc truy vết yêu cầu
@@ -280,12 +291,12 @@ Các quyền chi tiết và phạm vi đơn vị phải được xác nhận t�
 10. Kiểm tra tương thích MySQL, PostgreSQL và SQL Server.
 11. Gửi Pull Request để Leader review và tích hợp.
 
-### Kết quả cần đạt cuối Tuần 1
+### Kết quả cần đạt cuối Tuần 1 (Thiết kế nền tảng)
 
-- Hoàn thành thiết kế bảng dữ liệu sổ cái và công nợ.
-- Có hợp đồng giao tiếp cho MF-01 và MF-02.
-- Có bản phác thảo giao diện.
-- Có migration và mô hình dữ liệu được review, hợp nhất vào nhánh chung.
+- Hoàn thành thiết kế bảng dữ liệu sổ cái và công nợ (`MF-01`, `MF-02`).
+- Có hợp đồng giao tiếp (API contract) và bản phác thảo giao diện.
+- Đã thống nhất khóa ngoại và ranh giới bảng với Thành viên 1 và Thành viên 3.
+- *(Migration, model và lập trình nghiệp vụ triển khai ở Tuần 2–3.)*
 
 ## 3.3. Thành viên 3 – Thiết kế dữ liệu chi trả và đối soát
 
@@ -316,13 +327,12 @@ Các quyền chi tiết và phạm vi đơn vị phải được xác nhận t�
 - Làm rõ quan hệ giữa Người duyệt chi và ba vai trò nền tảng.
 - Không tự đặt hạn mức duyệt chi hoặc quyền phê duyệt khi chưa được xác nhận.
 
-### Kết quả cần đạt cuối Tuần 1
+### Kết quả cần đạt cuối Tuần 1 (Thiết kế nền tảng)
 
-- Hoàn thành thiết kế bảng dữ liệu chi trả và đối soát.
-- Có hợp đồng giao tiếp cho MF-03 và MF-04.
-- Có bản phác thảo giao diện.
-- Đã thống nhất cấu trúc dữ liệu vào/ra với Thành viên 4.
-- Migration và mô hình dữ liệu được review, hợp nhất vào nhánh chung.
+- Hoàn thành thiết kế bảng dữ liệu chi trả và đối soát (`MF-03`, `MF-04`).
+- Có hợp đồng giao tiếp (API contract) và bản phác thảo giao diện.
+- Đã thống nhất cấu trúc dữ liệu vào/ra với Thành viên 4 để phục vụ `AI-01`.
+- *(Migration, model và lập trình nghiệp vụ triển khai ở Tuần 2–3.)*
 
 ## 3.4. Thành viên 4 – Chuẩn bị dữ liệu và kế hoạch thực nghiệm AI-01
 
@@ -365,14 +375,13 @@ Các chỉ tiêu trên phải được đối chiếu với REQUIREMENTS.md và 
 - Hard negatives và no-match phải phản ánh trường hợp phù hợp với bài toán.
 - Lưu manifest, nguồn dữ liệu, phương pháp chia tập và checksum.
 
-### Kết quả cần đạt cuối Tuần 1
+### Kết quả cần đạt cuối Tuần 1 (Chốt thiết kế G0; hoàn thiện bộ dữ liệu sàn ở Tuần 2 – G1)
 
-- Hoàn thành kế hoạch thực nghiệm AI-01.
-- Dữ liệu đáp ứng quy mô tối thiểu.
-- Có schema dữ liệu và hướng dẫn gán nhãn.
-- Có phương án chia tập chống leakage.
-- Có kiểm tra phân bố nhãn và hard negatives.
-- Có bảng kê dữ liệu kèm checksum.
+- Hoàn thành kế hoạch thực nghiệm `experiment_protocol.md` cho `AI-01`.
+- Xác minh tính khả thi và quyền sử dụng của nguồn dữ liệu.
+- Có schema dữ liệu đầu vào/đầu ra, hướng dẫn gán nhãn và phương án chia tập chống leakage.
+- Đã thống nhất định dạng dữ liệu trao đổi với Thành viên 3 (`MF-04`).
+- *(Việc thu thập đủ quy mô sàn 500 contexts / 2.000 candidates / 5.000 cặp, chạy chia tập và xuất manifest/checksum hoàn tất ở Tuần 2 để đạt Cổng G1.)*
 
 Nếu dữ liệu không đáp ứng điều kiện hoặc không đủ quyền sử dụng, phải báo cáo tại G0; không tạo dữ liệu giả để đạt số lượng.
 
@@ -398,7 +407,7 @@ Nếu dữ liệu không đáp ứng điều kiện hoặc không đủ quyền 
 12. Ghi nhận nguồn dữ liệu, thời điểm chốt, phương pháp xử lý và cách chia tập.
 13. Báo cáo vấn đề về chất lượng, tính hợp pháp và quy mô dữ liệu.
 
-### Quy mô dữ liệu tối thiểu theo kế hoạch Tuần 1
+### Quy mô dữ liệu tối thiểu theo đặc tả AI-02 (hoàn thiện ở Tuần 2 – Cổng G1)
 
 - Ít nhất 20 chuỗi dữ liệu thu/chi.
 - Mỗi chuỗi có tối thiểu 104 mốc tuần.
@@ -416,14 +425,12 @@ Nếu dữ liệu không đáp ứng điều kiện hoặc không đủ quyền 
 - Không sử dụng kết quả tương lai để điều chỉnh đặc trưng quá khứ.
 - Lưu manifest, cutoff, rolling folds và checksum.
 
-### Kết quả cần đạt cuối Tuần 1
+### Kết quả cần đạt cuối Tuần 1 (Chốt thiết kế G0; hoàn thiện bộ dữ liệu sàn ở Tuần 2 – G1)
 
-- Hoàn thành kế hoạch thực nghiệm AI-02.
-- Có ít nhất 20 chuỗi dữ liệu, mỗi chuỗi ít nhất 104 mốc tuần.
-- Có schema dữ liệu và đặc trưng theo thời điểm chốt.
-- Có ba vòng đánh giá cuốn thời gian.
-- Có bảng kê dữ liệu và checksum.
-- Không rò rỉ thông tin tương lai.
+- Hoàn thành kế hoạch thực nghiệm `experiment_protocol.md` cho `AI-02`.
+- Xác minh nguồn dữ liệu chuỗi thu/chi hợp pháp và tính khả thi.
+- Có schema dữ liệu, thiết kế đặc trưng theo thời điểm chốt (`as-of`) và phương án chia 3 vòng cuốn thời gian.
+- *(Việc hoàn thiện đủ ≥20 chuỗi × 104 mốc tuần, chạy chia tập và xuất manifest/checksum hoàn tất ở Tuần 2 để đạt Cổng G1.)*
 
 Nếu dữ liệu không đáp ứng điều kiện hoặc không đủ quyền sử dụng, phải báo cáo tại G0; không tự tạo dữ liệu giả để đạt số lượng.
 
@@ -469,12 +476,9 @@ Ma trận này là cơ sở thiết kế và thảo luận, không phải chính
 
 Các công việc nền tảng đã thực hiện:
 
-- Đã cấu hình Spatie Laravel Permission.
-- Đã kiểm tra migration và các bảng phân quyền.
-- Đã bổ sung trait `HasRoles` cho User.
-- Đã tạo ba Role: Kế toán viên, Kế toán trưởng và Kiểm soát viên.
-- Đã gán quyền `access Accounting` cho ba Role.
-- Đã kiểm tra cấu hình Role và Permission qua Artisan.
+- Sử dụng cấu hình Spatie Laravel Permission mặc định của lõi ERP.Core (không ghi đè `config/permission.php` dùng chung).
+- Đã xác nhận `App\Models\User` có sẵn trait `HasRoles` và bảng phân quyền từ lõi hệ thống.
+- Đã tạo Seeder `Modules/Accounting/Database/Seeders/AccountingRoleSeeder.php` để khởi tạo ba Role (`Kế toán viên`, `Kế toán trưởng`, `Kiểm soát viên`) và gán quyền `access Accounting` (chạy lặp lại an toàn với `firstOrCreate`, không tự gán role cho tài khoản người dùng).
 
 Trạng thái:
 
@@ -662,31 +666,28 @@ Nhóm kiểm tra:
 
 ---
 
-# 10. ĐIỀU KIỆN HOÀN THÀNH TUẦN 1
+# 10. ĐIỀU KIỆN HOÀN THÀNH TUẦN 1 (NỀN TẢNG & G0)
 
-## 10.1. Sản phẩm chung
+## 10.1. Sản phẩm chung cuối Tuần 1
 
 Cuối Tuần 1, nhóm cần đạt:
 
-- Hồ sơ CUSTOMIZATION.md bản đầu.
-- Repository và quy trình fork/PR hoạt động.
-- Khung Accounting được nhận diện trên hệ thống.
-- Nền tảng phân quyền ba vai trò được thiết kế.
-- ERD và ranh giới dữ liệu dùng chung được thống nhất.
-- Hợp đồng dữ liệu và giao tiếp được các thành viên liên quan review.
-- Thiết kế MF-01 đến MF-04 hoàn thành.
-- Kế hoạch và dữ liệu AI-01, AI-02 đáp ứng yêu cầu tối thiểu.
-- Các vấn đề chưa xác nhận được ghi nhận tại G0.
+- Hồ sơ `CUSTOMIZATION.md`, `APPROVAL.md` và danh sách chính sách `Pending G0` sẵn sàng trình duyệt.
+- Repository nhóm (`Khanhlinhnguyen10/LTW`), quy trình Fork/PR và nhánh chức năng hoạt động thông suốt trên máy 5 thành viên.
+- Môi trường Docker chạy được bài mẫu Accounting và Seeder 3 vai trò nền tảng.
+- ERD dữ liệu lõi và ranh giới sở hữu bảng giữa 5 thành viên được thống nhất.
+- Thiết kế bảng dữ liệu, hợp đồng giao tiếp (API contract) và phác thảo giao diện cho `MF-01` đến `MF-04` hoàn thành.
+- Kế hoạch thực nghiệm (`experiment_protocol.md`), khảo sát nguồn dữ liệu hợp pháp và schema đầu vào/đầu ra cho `AI-01`, `AI-02` hoàn thành.
 
-## 10.2. Sản phẩm từng thành viên
+## 10.2. Sản phẩm từng thành viên (Tuần 1 vs Tuần 2–5)
 
-| Thành viên | Sản phẩm bàn giao |
-|---|---|
-| TV1 | Hồ sơ custom, repository, hướng dẫn fork, khung module, nền tảng phân quyền, ERD và thiết kế dữ liệu lõi, Docker |
-| TV2 | Thiết kế bảng sổ cái và công nợ, API contract, UI draft, migration và model |
-| TV3 | Thiết kế bảng chi trả và đối soát, API contract, UI draft, migration và model |
-| TV4 | Kế hoạch thực nghiệm, dataset AI-01, nhãn, group split, manifest và checksum |
-| TV5 | Kế hoạch thực nghiệm, dataset AI-02, đặc trưng, rolling folds, manifest và checksum |
+| Thành viên | Sản phẩm bàn giao cuối Tuần 1 (Nền tảng & G0) | Giai đoạn triển khai tiếp theo (Tuần 2 – Tuần 5) |
+|---|---|---|
+| TV1 | Hồ sơ custom & duyệt G0, cấu hình repo/fork, khung module, Seeder 3 vai trò, ERD dữ liệu lõi, chạy Docker | Tuần 2–3: Code `MF-05` & review PR; Tuần 4: Hạ tầng Docker/Queue/Allowlist; Tuần 5: Offline proof (`LOCAL-03`) & tích hợp phát hành `main` |
+| TV2 | Thiết kế bảng sổ cái & công nợ (`MF-01`, `MF-02`), API contract, phác thảo UI | Tuần 2–3: Migrations, Models, Services & UI `MF-01`, `MF-02`; Tuần 4–5: Tích hợp liên phân hệ & kiểm thử hồi quy |
+| TV3 | Thiết kế bảng chi trả & đối soát (`MF-03`, `MF-04`), API contract, phác thảo UI, chốt schema với TV4 | Tuần 2–3: Migrations, Models, Services & UI `MF-03`, `MF-04`; Tuần 4–5: Gắn UI gợi ý `AI-01` & kiểm thử đồng thời |
+| TV4 | `experiment_protocol.md` `AI-01`, khảo sát nguồn dữ liệu, schema & hướng dẫn gán nhãn | Tuần 2: Dataset sàn + group split + manifest (**G1**); Tuần 3: Baselines + Train + Ablation (**G2**); Tuần 4: Tích hợp Docker/Queue + 30 ca test (**G3**); Tuần 5: Test toàn hệ thống (**G4**) |
+| TV5 | `experiment_protocol.md` `AI-02`, khảo sát nguồn dữ liệu, schema & thiết kế đặc trưng `as-of` | Tuần 2: Dataset sàn + rolling folds + manifest (**G1**); Tuần 3: Baselines + Train + Ablation (**G2**); Tuần 4: Tích hợp Docker/Queue/UI + 30 ca test (**G3**); Tuần 5: Chủ trì QA toàn hệ thống (**G4**) |
 
 ## 10.3. Điều kiện duyệt G0
 
@@ -727,12 +728,12 @@ Các nội dung chưa xác nhận phải ghi Pending G0 và không được tự
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã thay đổi | ACC-CUSTOM-001 |
-| Phiên bản | 0.2 |
+| Phiên bản | 0.3 |
 | Trạng thái | Draft – Chờ review và duyệt G0 |
 | Người phụ trách | Leader nhóm Accounting |
 | Repository | Khanhlinhnguyen10/LTW |
 | Phân hệ | Accounting |
-| Phạm vi tài liệu | Kế hoạch nền tảng và phối hợp triển khai Tuần 1 |
+| Phạm vi tài liệu | Kế hoạch tổng thể 05 tuần và nền tảng triển khai Tuần 1 |
 
 ### Lịch sử cập nhật
 
@@ -740,6 +741,7 @@ Các nội dung chưa xác nhận phải ghi Pending G0 và không được tự
 |---|---|
 | 0.1 | Tạo bản đầu hồ sơ khai báo tùy biến Accounting. |
 | 0.2 | Cập nhật kế hoạch Tuần 1 của năm thành viên; làm rõ phạm vi MF-01 đến MF-04, nhiệm vụ AI-01 và AI-02; bổ sung thiết kế dữ liệu lõi, ERD, ma trận quyền dự kiến và điều kiện nghiệm thu. |
+| 0.3 | Điều chỉnh lộ trình sang 05 tuần giãn nhịp: Tuần 1 tập trung nắm cốt lõi, chốt G0 và thiết kế nền tảng; Tuần 2–3 xây dựng CSDL, chức năng và huấn luyện AI (G1–G2); Tuần 4 tích hợp cơ bản (G3); Tuần 5 tích hợp toàn bộ và kiểm thử hệ thống (G4). Bổ sung nguồn tham khảo chính thức và Seeder 3 vai trò. |
 
 ### Trạng thái phê duyệt
 
