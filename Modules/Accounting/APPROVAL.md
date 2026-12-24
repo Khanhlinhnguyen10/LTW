@@ -261,22 +261,22 @@ Nguyên tắc:
 - Tác vụ lâu chạy qua queue và có trạng thái theo dõi.
 - Hướng tới tương thích MySQL, PostgreSQL và SQL Server.
 
-## 8. CÁC VẤN ĐỀ CẦN XÁC NHẬN TẠI G0
+## 8. CÁC VẤN ĐỀ CẦN XÁC NHẬN TẠI G0 (KÈM ĐỀ XUẤT CỦA NHÓM)
 
-| STT | Nội dung cần xác nhận | Trạng thái |
-|---|---|---|
-| 1 | Hệ thống tài khoản kế toán | Pending G0 |
-| 2 | Chuẩn mực và chế độ kế toán | Pending G0 |
-| 3 | Quy định thuế và xử lý hóa đơn | Pending G0 |
-| 4 | Quy trình duyệt và phân tách người lập/duyệt | Pending G0 |
-| 5 | Hạn mức phê duyệt chi trả | Pending G0 |
-| 6 | Precision, tolerance và quy tắc làm tròn | Pending G0 |
-| 7 | Chính sách xử lý khoản trả trước | Pending G0 |
-| 8 | Quyền mở lại kỳ kế toán | Pending G0 |
-| 9 | Mẫu báo cáo tài chính nội bộ | Pending G0 |
-| 10 | Tiền tệ, tỷ giá và thời điểm ghi nhận | Pending G0 |
+| STT | Nội dung cần xác nhận | Đề xuất của nhóm trình Chủ nghiệp vụ duyệt | Trạng thái |
+|---|---|---|---|
+| 1 | Hệ thống tài khoản kế toán | Áp dụng **Thông tư 200 (TT200)**, nạp sẵn 10–12 tài khoản cốt lõi (`111`, `112`, `131`, `133`, `331`, `3331`, `511`, `632`, `641`, `642`, `635`) trong bảng `acc_accounts`, cho phép cấu hình thêm/sửa. | Pending G0 |
+| 2 | Chuẩn mực và chế độ kế toán | Hạch toán cơ bản theo **TT200**; không bao gồm nộp báo cáo điện tử cơ quan thuế. | Pending G0 |
+| 3 | Quy định thuế và xử lý hóa đơn | Thuế GTGT mặc định phổ thông **`10%`** (đồng bộ tham số `tax_bps = 1000` của phân hệ `Invoicing`), hỗ trợ cấu hình thêm `0%`, `5%`, `8%` và `Không chịu thuế`. Khi nhận hóa đơn điều chỉnh/hủy (Credit Note – `BIL-MF-05`) cho hóa đơn đã ghi sổ, tạo **bút toán điều chỉnh/đảo mới**, không sửa trực tiếp bút toán gốc. | Pending G0 |
+| 4 | Quy trình duyệt và phân tách người lập/duyệt | Bắt buộc tách biệt: `Kế toán viên` lập chứng từ **không được tự duyệt** hồ sơ của chính mình; `Kế toán trưởng` duyệt ghi sổ. | Pending G0 |
+| 5 | Hạn mức phê duyệt chi trả | `Kế toán trưởng` (kiêm `Người duyệt chi`) duyệt theo hạn mức cấu hình trong DB/config, đề xuất mặc định **`100.000.000 VND`** (không hard-code). | Pending G0 |
+| 6 | Precision, tolerance và quy tắc làm tròn | Lưu tiền tệ **`decimal(18, 2)`**, làm tròn **`half-up`** (khớp `App\Training\FixedPoint`), sai số lệch Nợ/Có tuyệt đối **`tolerance = 0.00`** (cấu hình được; lệch `0,01` bị chặn). | Pending G0 |
+| 7 | Chính sách xử lý khoản trả trước | Chặn phân bổ vượt dư nợ hóa đơn; phần tiền chi vượt dư nợ tách riêng thành bản ghi **Trả trước cho người bán** (theo dõi dư Nợ TK `331`) để cấn trừ vào các hóa đơn phát sinh sau. | Pending G0 |
+| 8 | Quyền mở lại kỳ kế toán | Chỉ **`Kế toán trưởng`** có quyền mở lại kỳ đã khóa, bắt buộc nhập lý do (ghi `acc_audit_logs`) và sinh **phiên bản báo cáo mới** (không ghi đè báo cáo cũ). | Pending G0 |
+| 9 | Mẫu báo cáo tài chính nội bộ | Bảng cân đối phát sinh tài khoản và Báo cáo thu–chi/công nợ theo kỳ chốt, tái lập từ ảnh chụp số liệu bất biến (`acc_period_snapshots`). | Pending G0 |
+| 10 | Tiền tệ, tỷ giá và thời điểm ghi nhận | Đồng tiền hạch toán mặc định **`VND`**, múi giờ **`Asia/Ho_Chi_Minh`** (Việt Nam); giao dịch ngoại tệ (nếu có) quy đổi theo tỷ giá tại ngày hạch toán. | Pending G0 |
 
-Nhóm không tự thiết lập các chính sách trên trước khi được xác nhận.
+Nhóm không tự áp dụng cứng các chính sách trên khi chưa có xác nhận; toàn bộ tham số được thiết kế dạng cấu hình và chỉ chuyển sang `Đã duyệt G0` sau khi chủ nghiệp vụ xác nhận.
 
 ## 9. PHẠM VI CHƯA TRIỂN KHAI
 

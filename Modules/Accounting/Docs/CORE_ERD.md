@@ -14,7 +14,7 @@
    - Không dùng kiểu `ENUM` ở tầng DB → dùng `string(30)` kết hợp hằng số/Enum ở PHP.
    - Tên index và khóa ngoại tường minh, ngắn gọn (`< 64` ký tự).
    - Dùng Laravel Schema Builder & Eloquent, không dùng Raw SQL đặc thù một DBMS.
-3. **Tiền tệ chính xác:** Tuyệt đối không dùng `float`/`double`. Dùng `decimal(18, 4)` (hoặc `bigInteger` theo đơn vị tiền nhỏ nhất sau khi chốt precision/tolerance ở G0).
+3. **Tiền tệ chính xác:** Tuyệt đối không dùng `float`/`double`. Thống nhất dùng `decimal(18, 2)` với làm tròn `half-up` và `tolerance = 0.00` (đồng bộ với `APPROVAL.md` và `App\Training\FixedPoint`, chờ xác nhận G0).
 4. **Kiểm soát đồng thời & chống trùng lặp:**
    - Các bảng chứng từ có trạng thái phải có cột `version` (`unsignedInteger`, mặc định `1`) cho optimistic locking.
    - Các thao tác ghi nhận từ nguồn ngoài hoặc gửi duyệt phải có `idempotency_key` kèm `unique` index.
@@ -174,5 +174,5 @@ erDiagram
 ## 5. Danh sách điểm phụ thuộc G0 trước khi viết Migration (Tuần 2)
 
 - [ ] Chốt chuẩn hệ thống tài khoản (TT200 / TT133 / IFRS hay danh mục nội bộ).
-- [ ] Chốt độ chính xác tiền tệ (`decimal(18,2)` hay `decimal(18,4)`) và sai số làm tròn (tolerance).
+- [ ] Xác nhận độ chính xác tiền tệ đề xuất `decimal(18, 2)`, làm tròn `half-up` và `tolerance = 0.00`.
 - [ ] Chốt cấu trúc phân quyền theo đơn vị (`entity_id`) cho từng vai trò (`Kế toán viên`, `Kế toán trưởng`, `Kiểm soát viên`, `Người duyệt chi`).

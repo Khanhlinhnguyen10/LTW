@@ -73,8 +73,8 @@ entity "acc_journal_lines\n(Dòng Nợ / Có)" as lines {
   *journal_entry_id : bigint <<FK>>
   *account_id : bigint <<FK>>
   partner_ref : string(60)
-  *debit_amount : decimal(18,4)
-  *credit_amount : decimal(18,4)
+  *debit_amount : decimal(18,2)
+  *credit_amount : decimal(18,2)
   description : string(255)
 }
 
