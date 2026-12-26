@@ -1,0 +1,13 @@
+target_name,target_role,horizon_weeks,money_domain,aggregation,requires_complete_target_window,requires_verified_origin_balance,quantiles,status,target_approved,labels_generated,training_authorized
+inflow_actual,PRIMARY,4,NONNEGATIVE,SUM_WEEKLY_ACTUALS,True,False,0.1|0.5|0.9,CONDITIONAL_PILOT_ONLY,False,False,False
+inflow_actual,PRIMARY,8,NONNEGATIVE,SUM_WEEKLY_ACTUALS,True,False,0.1|0.5|0.9,CONDITIONAL_PILOT_ONLY,False,False,False
+inflow_actual,PRIMARY,12,NONNEGATIVE,SUM_WEEKLY_ACTUALS,True,False,0.1|0.5|0.9,CONDITIONAL_PILOT_ONLY,False,False,False
+outflow_actual,PRIMARY,4,NONNEGATIVE,SUM_WEEKLY_ACTUALS,True,False,0.1|0.5|0.9,CONDITIONAL_PILOT_ONLY,False,False,False
+outflow_actual,PRIMARY,8,NONNEGATIVE,SUM_WEEKLY_ACTUALS,True,False,0.1|0.5|0.9,CONDITIONAL_PILOT_ONLY,False,False,False
+outflow_actual,PRIMARY,12,NONNEGATIVE,SUM_WEEKLY_ACTUALS,True,False,0.1|0.5|0.9,CONDITIONAL_PILOT_ONLY,False,False,False
+net_cashflow,ABLATION,4,SIGNED,SUM_INFLOW_MINUS_OUTFLOW,True,False,0.1|0.5|0.9,CONDITIONAL_PILOT_ONLY,False,False,False
+net_cashflow,ABLATION,8,SIGNED,SUM_INFLOW_MINUS_OUTFLOW,True,False,0.1|0.5|0.9,CONDITIONAL_PILOT_ONLY,False,False,False
+net_cashflow,ABLATION,12,SIGNED,SUM_INFLOW_MINUS_OUTFLOW,True,False,0.1|0.5|0.9,CONDITIONAL_PILOT_ONLY,False,False,False
+ending_balance,REQUIRED_OUTPUT,4,SIGNED,ORIGIN_BALANCE_PLUS_CUMULATIVE_NET,True,True,0.1|0.5|0.9,BLOCKED_VERIFIED_BALANCE,False,False,False
+ending_balance,REQUIRED_OUTPUT,8,SIGNED,ORIGIN_BALANCE_PLUS_CUMULATIVE_NET,True,True,0.1|0.5|0.9,BLOCKED_VERIFIED_BALANCE,False,False,False
+ending_balance,REQUIRED_OUTPUT,12,SIGNED,ORIGIN_BALANCE_PLUS_CUMULATIVE_NET,True,True,0.1|0.5|0.9,BLOCKED_VERIFIED_BALANCE,False,False,False

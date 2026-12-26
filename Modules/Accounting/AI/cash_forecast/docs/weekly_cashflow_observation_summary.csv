@@ -1,0 +1,6 @@
+classification,weekly_rows,monetary_values_missing
+OBSERVED_BOTH_POSITIVE,1998,False
+OBSERVED_INFLOW_ONLY,355,False
+OBSERVED_OUTFLOW_ONLY,1653,False
+OBSERVED_BOTH_ZERO,0,False
+UNOBSERVED,808,True

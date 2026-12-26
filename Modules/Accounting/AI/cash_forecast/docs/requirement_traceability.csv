@@ -1,0 +1,15 @@
+requirement_id,description,current_status,current_evidence,remaining_gap,next_stage,requirement_satisfied
+ACC-AI-02-RQ-01,Data and ground truth,BLOCKED,G4 cashflow and G5 balance audit,"AR/AP, verified balance, source rights and as-of availability",G0/G1,False
+ACC-AI-02-RQ-02,Student-trained quantile model,PLANNED,experiment_protocol.md,"No training, objective results or checkpoint",Week 3 / G2,False
+ACC-AI-02-RQ-03,Dataset scale and temporal split,BLOCKED,20 pilot accounts; G4/G5 horizon audits,Independence and complete final test targets,G8 / G0/G1,False
+ACC-AI-02-RQ-04,Forecast output and explanation,DRAFT,data_schema_and_sources.md,"Contract approval, quantile semantics and inference",G6.3 / Week 4,False
+ACC-AI-02-RQ-05,Mandatory hard cases,PLANNED,experiment_protocol.md,Real or suitable benchmark cases not established,G9 / G1,False
+ACC-AI-02-RQ-06,Fair baselines and ablation,BLOCKED,G4 feasibility summary,B2 and ABL1 blocked by AR/AP,G9 / G0,False
+ACC-AI-02-RQ-07,Quantitative forecast quality,PLANNED,experiment_protocol.md,"No metrics, CI, slices or calibration results",Week 3 / G2,False
+ACC-AI-02-RQ-08,Safe MF-05 scenario integration,DRAFT,Official requirement and schema,"ACL, version, validator and human review implementation",Week 4 / G3,False
+ACC-AI-02-RQ-09,Local model operation,PLANNED,Local data processing scripts,"Inference service, job lifecycle and registry",Week 3-4,False
+ACC-AI-02-RQ-10,Acceptance evidence,PLANNED,Week 1 audit documents,"30 integration tests, 20 model errors and gate evidence",Week 4 / G4,False
+ACC-FR-07,Cash flow forecasting functional requirement,DRAFT,ACC-AI-02 design documents,Full implementation and approval,Week 4,False
+ACC-MF-07,Forecast main flow,DRAFT,Official main flow and schema,End-to-end integration,Week 4 / G3,False
+ACC-AC-07,Forecast acceptance criteria,NOT_SATISFIED,Week 1 feasibility evidence,All ten RQ and quantitative acceptance evidence,Final G4,False
+ACC-MF-05,Period snapshot and scenario integration,DEPENDENCY,Official integration boundary,Agree snapshot and review interface with team,G6 / Week 4,False

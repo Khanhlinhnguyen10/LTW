@@ -1,0 +1,4 @@
+source_field,source_value,meaning,provisional_direction,transaction_count,verification_status
+type,PRIJEM,Credit,INFLOW,405083,DOCUMENTED
+type,VYDAJ,Debit or withdrawal,OUTFLOW,634571,DOCUMENTED
+type,VYBER,Withdrawal,OUTFLOW,16666,CROSSCHECK_SUPPORTED

@@ -1,0 +1,16 @@
+field_name,required,value_verified,status,template_only,official_manifest_created
+dataset_name,True,False,PENDING_G1,True,False
+source_url,True,False,PENDING_G1,True,False
+license,True,False,PENDING_G1,True,False
+collected_at,True,False,PENDING_G1,True,False
+time_range_start,True,False,PENDING_G1,True,False
+time_range_end,True,False,PENDING_G1,True,False
+num_series,True,False,PENDING_G1,True,False
+min_weeks_per_series,True,False,PENDING_G1,True,False
+raw_row_count,True,False,PENDING_G1,True,False
+clean_row_count,True,False,PENDING_G1,True,False
+dropped_row_count,True,False,PENDING_G1,True,False
+drop_reasons,True,False,PENDING_G1,True,False
+rolling_folds,True,False,PENDING_G1,True,False
+final_test_range,True,False,PENDING_G1,True,False
+files_sha256,True,False,PENDING_G1,True,False

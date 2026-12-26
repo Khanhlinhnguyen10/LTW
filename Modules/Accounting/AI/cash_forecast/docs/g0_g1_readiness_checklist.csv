@@ -1,0 +1,28 @@
+check_id,gate,requirement,status,remaining_action,gate_requirement_satisfied,approval_evidence,training_authorized
+R01,G0,Dataset survey,DESIGN_COMPLETED,Review source comparison,False,,False
+R02,G0,Dataset license and privacy,BLOCKED,Verify exact license and download provenance,False,,False
+R03,G0,Dataset selection approval,PENDING_APPROVAL,Leader and lecturer decision,False,,False
+R04,G1,20 independent series,BLOCKED,Verify independence and source semantics,False,,False
+R05,G1,104 valid weekly observations,BLOCKED,Verify approved usable history,False,,False
+R06,G1,Historical AR/AP,BLOCKED,Obtain as-of invoice and settlement data,False,,False
+R07,G1,Currency verification,BLOCKED,Confirm source currency,False,,False
+R08,G1,Opening and ending balance,BLOCKED,Verify external balance and target truth,False,,False
+R09,G1,Point-in-time availability,BLOCKED,Verify creation and posting timestamps,False,,False
+R10,G0,Input/output contract,DESIGN_COMPLETED,Review ERP contract,False,,False
+R11,G0,Feature design,DESIGN_COMPLETED,Approve feature definitions,False,,False
+R12,G1,Feature implementation,PENDING_IMPLEMENTATION,Build approved feature pipeline,False,,False
+R13,G0,Temporal split design,DESIGN_COMPLETED,Review chronological folds,False,,False
+R14,G1,Untouched final holdout,BLOCKED,Resolve previously inspected pilot holdout,False,,False
+R15,G1,Horizon target eligibility,BLOCKED,Verify actual eligible samples,False,,False
+R16,G0,Baseline and ablation design,DESIGN_COMPLETED,Approve comparison protocol,False,,False
+R17,G1,B1/B2 comparable eligibility,BLOCKED,Verify both baselines on common samples,False,,False
+R18,G0,Joint uncertainty method,PENDING_APPROVAL,Approve valid quantile aggregation,False,,False
+R19,G0,Evaluation thresholds,PENDING_APPROVAL,Lock metrics and thresholds,False,,False
+R20,G0,Abstention thresholds,PENDING_APPROVAL,Lock history and missingness rules,False,,False
+R21,G0,Bootstrap and slice policy,PENDING_APPROVAL,Approve block and slice definitions,False,,False
+R22,G1,Official dataset manifest,PENDING_IMPLEMENTATION,Fill verified manifest fields,False,,False
+R23,G1,Reproducible data splits,PENDING_IMPLEMENTATION,Generate approved splits and hashes,False,,False
+R24,G1,Real hard-case evidence,BLOCKED,Obtain real samples for five hard-case groups,False,,False
+R25,G0,Runtime and offline plan,DESIGN_COMPLETED,Approve measurement procedure,False,,False
+R26,G0,Formal G0 approval,PENDING_APPROVAL,Obtain recorded approval,False,,False
+R27,G1,Formal G1 approval,PENDING_APPROVAL,Obtain recorded approval,False,,False

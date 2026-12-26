@@ -1,0 +1,2 @@
+﻿file_name,file_size_bytes,rows,columns,missing_cells,duplicate_rows,unique_invoice_codes,duplicate_invoice_codes,sha256
+pseudonymized_atomic_invoice_records_2012_2024-02-08.csv,62036011,751192,8,0,0,751192,0,e139b8dc75b7334d243874b6ebdaf1798c9969038b193f7eb4cd0e873bcc1a88
