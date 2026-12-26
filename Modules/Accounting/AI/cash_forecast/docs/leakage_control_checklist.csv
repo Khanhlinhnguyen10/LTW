@@ -1,0 +1,16 @@
+control_id,control,status,evidence,remaining_action,production_control_verified,training_authorized
+LC01,Lag source dates,PASS_DESIGN_CHECK,67396 feature-origin checks,Recheck actual feature builder in G1/G2,False,False
+LC02,Rolling source dates,PASS_DESIGN_CHECK,231072 feature-origin checks,Recheck actual feature builder in G1/G2,False,False
+LC03,Calendar alignment,PASS_DESIGN_CHECK,20 contiguous calendar grids,Preserve calendar offsets,False,False
+LC04,Missing money,PASS_DESIGN_CHECK,808 blank monetary rows,No implicit zero imputation,False,False
+LC05,Future actual exclusion,PASS_DESIGN_CHECK,Availability masks use source weeks through origin,Actual feature-value pipeline not implemented,False,False
+LC06,Posting and creation timestamps,BLOCKED_SOURCE_EVIDENCE,Contract checks exist; source availability unverified,Obtain point-in-time transaction evidence,False,False
+LC07,Historical open AR/AP,BLOCKED_SOURCE_EVIDENCE,Historical linked invoice snapshots unavailable,Obtain verified historical snapshots,False,False
+LC08,Historical balance availability,BLOCKED_SOURCE_EVIDENCE,Internal reconstruction only,Verify external balance and availability,False,False
+LC09,Train-only preprocessing,PENDING_IMPLEMENTATION,No preprocessing fit performed,Test fit boundaries in training pipeline,False,False
+LC10,Cross-dataset merge,PASS_DESIGN_CHECK,110 source mappings prohibit unverified merges,Verify future dataset assembly,False,False
+LC11,Temporal split,PENDING_IMPLEMENTATION,Calendar design only,Approve and audit materialized split,False,False
+LC12,Target boundary,PENDING_IMPLEMENTATION,No training labels generated,Audit horizon-specific label boundaries in G8.2,False,False
+LC13,Final test isolation,PENDING_IMPLEMENTATION,Post-cutoff feasibility aggregates already inspected,Freeze decisions; no test-driven tuning,False,False
+LC14,Candidate selection,REVIEW_PRIOR_EVIDENCE,Existing G4 pre-cutoff selection retained,Independently rerun selection audit before G1,False,False
+LC15,Calendar version,BLOCKED_SOURCE_EVIDENCE,Holiday and ERP period history unavailable,Verify applicable versioned calendars,False,False

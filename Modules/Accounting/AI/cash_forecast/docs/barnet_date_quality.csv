@@ -1,0 +1,19 @@
+﻿file_name,column,min_date,max_date,missing_original,invalid_dates
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Invoice Date,2023-10-10 01:00:00,2025-12-01 00:00:00,0,0
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Invoice Creation Date,2025-06-01 11:01:01,2025-11-29 06:01:15,0,0
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Due Date (Last),2023-11-09 00:00:00,2025-12-01 00:00:00,0,0
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Payment Date (Last),2025-06-04 01:00:00,2025-12-02 00:00:00,77,0
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Invoice Date,2022-04-12 01:00:00,2025-05-01 01:00:00,0,0
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Invoice Creation Date,2024-04-02 17:45:15,2025-05-01 05:01:15,0,0
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Due Date (Last),2022-04-12 01:00:00,2025-05-15 01:00:00,0,0
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Payment Date (Last),2024-05-03 01:00:00,2025-06-19 01:00:00,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Transaction Date,2022-03-31 00:00:00,2024-02-21 00:00:00,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Document Date,2022-03-31 00:00:00,2024-02-21 00:00:00,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Registration Date,2022-10-07 00:00:00,2024-02-29 00:00:00,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Date Due,2022-04-10 00:00:00,2024-03-02 00:00:00,0,16
+Late Payment of Finance Invoices 23-24.xlsx,Clearance Date,2023-05-30 00:00:00,2024-03-08 00:00:00,0,482
+Late Payment of Finance Invoices 23-24.xlsx,Clearance Date5,2023-04-28 00:00:00,2024-03-18 00:00:00,0,54
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Invoice Date,2019-03-26 00:00:00,2026-05-29 01:00:00,0,0
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Invoice Creation Date,2025-12-02 06:01:13,2026-05-30 08:01:12,0,0
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Due Date (Last),2019-03-26 00:00:00,2026-06-07 01:00:00,0,0
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Payment Date (Last),2025-12-04 00:00:00,2026-06-15 01:00:00,0,0

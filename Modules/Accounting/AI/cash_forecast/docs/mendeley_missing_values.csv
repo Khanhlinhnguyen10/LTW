@@ -1,0 +1,9 @@
+﻿column,missing_count,missing_percent
+invoice_code,0,0.0
+debtor_code,0,0.0
+creditor_code,0,0.0
+amount_cents,0,0.0
+issue_date,0,0.0
+due_date,0,0.0
+issue_cohort,0,0.0
+analysis_role,0,0.0

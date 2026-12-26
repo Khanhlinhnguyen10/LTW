@@ -1,0 +1,17 @@
+﻿check,affected_rows,severity,status
+invalid_account_dates,0,BLOCKER,PASS
+invalid_transaction_dates,0,BLOCKER,PASS
+missing_valid_opening_date,0,BLOCKER,PASS
+transactions_before_account_opening,0,BLOCKER,PASS
+invalid_amounts,0,BLOCKER,PASS
+negative_amounts,0,BLOCKER,PASS
+invalid_balances,0,BLOCKER,PASS
+unknown_transaction_types,0,BLOCKER,PASS
+duplicate_transaction_ids,0,BLOCKER,PASS
+zero_amounts,14,REVIEW,REVIEW
+high_amount_outliers,120215,REVIEW,REVIEW
+negative_balances,2999,REVIEW,REVIEW
+balance_outliers,34806,REVIEW,REVIEW
+identical_content_rows,2,REVIEW,REVIEW
+similar_transaction_rows,2739,REVIEW,REVIEW
+transactions_on_multi_transaction_days,461664,REVIEW,REVIEW

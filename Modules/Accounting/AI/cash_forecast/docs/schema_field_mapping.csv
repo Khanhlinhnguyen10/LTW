@@ -1,0 +1,59 @@
+schema_group,target_field,source,source_field,mapping_status,limitation,required_action,official_schema_token_present,mapping_approved,training_authorized,official_json_path_detected
+INPUT,request_id,ERP,request identifier,ERP_GENERATED,Not a historical dataset field,Generate and validate at request creation,True,False,False,True
+INPUT,idempotency_key,ERP,idempotency identifier,ERP_GENERATED,No integration implemented,Define retry and duplicate request behavior,True,False,False,True
+INPUT,entity_id,Berka,account_id,CONDITIONAL_PROXY,Bank account is not a verified business entity,Approve entity mapping and independence,True,False,False,True
+INPUT,currency,Berka,currency_candidate,CONDITIONAL,CZK candidate is not verified,Verify source currency,True,False,False,True
+INPUT,cutoff_date,Experiment design / ERP,selection_cutoff or forecast origin,DESIGN_ONLY,Pilot selection cutoff is not every forecast origin,Define per-request cutoff and as-of rules,True,False,False,True
+INPUT,period_snapshot_version,ERP,period snapshot version,ERP_GENERATED,Not available in historical datasets,Integrate immutable versioned MF-05 snapshot,True,False,False,True
+INPUT,opening_cash_balance,Berka / G5,observed_closing_balance_candidate,CONDITIONAL,Not verified at calendar cutoff,Resolve balance target and as-of approval,True,False,False,True
+INPUT,horizons_weeks,Experiment protocol,"4, 8, 12",DESIGN_ONLY,H12 final test coverage is insufficient,Review G8 split and target availability,True,False,False,True
+INPUT,weekly_history,Berka / G4,account-week records,CONDITIONAL,Missing and boundary weeks remain,Validate history completeness and cutoff,True,False,False,True
+INPUT,weekly_history.week_start,Berka / G4,week_start,AVAILABLE_PILOT,Monday calendar key,Preserve date semantics,True,False,False,True
+INPUT,weekly_history.inflow_actual,Berka / G4,inflow_actual,CONDITIONAL,Observed totals with provisional direction,Verify dictionary and source completeness,True,False,False,True
+INPUT,weekly_history.outflow_actual,Berka / G4,outflow_actual,CONDITIONAL,Observed nonnegative outflow totals,Verify dictionary and source completeness,True,False,False,True
+INPUT,weekly_history.is_holiday_week,Business calendar,holiday calendar,MISSING,Applicable historical calendar not verified,Define and verify calendar source,True,False,False,True
+INPUT,weekly_history.is_period_change,ERP,accounting period event,MISSING,Historical period changes unavailable,Obtain actual accounting period metadata,True,False,False,True
+INPUT,open_invoices_as_of_cutoff,Barnet / Mendeley,invoice records,BLOCKED,No complete historical open invoice snapshot,Obtain linked as-of AR/AP data or approved scope,True,False,False,True
+INPUT,open_invoices_as_of_cutoff.invoice_ref,Barnet / Mendeley,Invoice Number / invoice_code,CONDITIONAL_PROXY,No verified link to Berka accounts,Keep datasets separate,True,False,False,True
+INPUT,open_invoices_as_of_cutoff.direction,Barnet / Mendeley,supplier / debtor / creditor role,CONDITIONAL_PROXY,Role does not establish cashflow entity linkage,Verify receivable and payable mapping,True,False,False,True
+INPUT,open_invoices_as_of_cutoff.due_date,Barnet / Mendeley,Due Date (Last) / due_date,CONDITIONAL,Latest due date may not be historical as-of value,Verify original due dates and revisions,True,False,False,True
+INPUT,open_invoices_as_of_cutoff.open_amount,Barnet / Mendeley,invoice amount / payment records,BLOCKED,Historical outstanding amount cannot be established,Obtain dated settlement events,True,False,False,True
+INPUT,open_invoices_as_of_cutoff.is_partial_paid,Barnet / Mendeley,payment information,BLOCKED,Partial payment state at cutoff unavailable,Obtain payment history and snapshot state,True,False,False,True
+INPUT,open_invoices_as_of_cutoff.created_at,Barnet / Mendeley,Invoice Creation Date / issue_date,BLOCKED,Issue date is not verified creation timestamp,Obtain reliable creation and availability timestamps,True,False,False,True
+TARGET,inflow_actual,Berka / G4,inflow_actual,CONDITIONAL,Incomplete target windows remain,Lock eligible targets in G8,True,False,False,False
+TARGET,outflow_actual,Berka / G4,outflow_actual,CONDITIONAL,Incomplete target windows remain,Lock eligible targets in G8,True,False,False,False
+TARGET,ending_balance,Berka / G5,observed_closing_balance_candidate,BLOCKED,Internal reconstruction is not verified ground truth,Resolve target approval before G1,True,False,False,False
+OUTPUT,status,proposed / abstained,,DESIGN_ONLY,No approved inference service,Implement prediction lifecycle,True,False,False,True
+OUTPUT,task_code,ACC-AI-02,,DESIGN_ONLY,No approved inference service,Validate task identifier,True,False,False,True
+OUTPUT,model_version,Model registry,,DESIGN_ONLY,No approved inference service,Register trained artifact after approval,True,False,False,True
+OUTPUT,checkpoint_sha256,Artifact checksum,,DESIGN_ONLY,No approved inference service,Compute from actual trained checkpoint,True,False,False,True
+OUTPUT,schema_version,Versioned contract,,DESIGN_ONLY,No approved inference service,Agree schema version with integration team,True,False,False,True
+OUTPUT,cutoff_date,Input snapshot,,DESIGN_ONLY,No approved inference service,Preserve forecast cutoff,True,False,False,True
+OUTPUT,entity_id,Input snapshot,,DESIGN_ONLY,No approved inference service,Preserve authorized entity identifier,True,False,False,True
+OUTPUT,currency,Input snapshot,,DESIGN_ONLY,No approved inference service,Validate currency consistency,True,False,False,True
+OUTPUT,abstain_reason,Eligibility validator,,DESIGN_ONLY,No approved inference service,Define insufficient data reasons,True,False,False,True
+OUTPUT,forecasts,Model output,,DESIGN_ONLY,No approved inference service,Implement after G0 and G1 approval,True,False,False,True
+OUTPUT,forecasts.horizon_weeks,Forecast contract,,DESIGN_ONLY,No approved inference service,"Validate 4, 8 and 12 week outputs",True,False,False,True
+OUTPUT,forecasts.inflow.p10,Future trained model,quantile forecast,NOT_IMPLEMENTED,No trained or evaluated model,Train and evaluate after approval,True,False,False,True
+OUTPUT,forecasts.inflow.p50,Future trained model,quantile forecast,NOT_IMPLEMENTED,No trained or evaluated model,Train and evaluate after approval,True,False,False,True
+OUTPUT,forecasts.inflow.p90,Future trained model,quantile forecast,NOT_IMPLEMENTED,No trained or evaluated model,Train and evaluate after approval,True,False,False,True
+OUTPUT,forecasts.outflow.p10,Future trained model,quantile forecast,NOT_IMPLEMENTED,No trained or evaluated model,Train and evaluate after approval,True,False,False,True
+OUTPUT,forecasts.outflow.p50,Future trained model,quantile forecast,NOT_IMPLEMENTED,No trained or evaluated model,Train and evaluate after approval,True,False,False,True
+OUTPUT,forecasts.outflow.p90,Future trained model,quantile forecast,NOT_IMPLEMENTED,No trained or evaluated model,Train and evaluate after approval,True,False,False,True
+OUTPUT,forecasts.ending_balance.p10,Future trained model,quantile forecast,NOT_IMPLEMENTED,No trained or evaluated model,Define joint balance uncertainty without subtracting marginal quantiles,True,False,False,True
+OUTPUT,forecasts.ending_balance.p50,Future trained model,quantile forecast,NOT_IMPLEMENTED,No trained or evaluated model,Define joint balance uncertainty without subtracting marginal quantiles,True,False,False,True
+OUTPUT,forecasts.ending_balance.p90,Future trained model,quantile forecast,NOT_IMPLEMENTED,No trained or evaluated model,Define joint balance uncertainty without subtracting marginal quantiles,True,False,False,True
+OUTPUT,forecasts.planned_net_from_due_dates,Historical AR/AP or ERP snapshot,due schedule,BLOCKED,Historical open invoice snapshots unavailable,Resolve B2 and due schedule inputs,True,False,False,True
+OUTPUT,warnings,Validation and inference service,warning codes,DESIGN_ONLY,Warning contract not implemented,Define warning and abstention behavior,True,False,False,True
+OUTPUT,evidence_summary,Input and model evidence,evidence metadata,DESIGN_ONLY,Inference evidence not implemented,Preserve source and snapshot traceability,True,False,False,True
+OUTPUT,evidence_summary.history_weeks_used,Weekly history,,DESIGN_ONLY,Final evidence semantics not approved,Count eligible historical weeks,True,False,False,True
+OUTPUT,evidence_summary.open_ar_count,Open receivable snapshot,,DESIGN_ONLY,Final evidence semantics not approved,Count verified receivable records,True,False,False,True
+OUTPUT,evidence_summary.open_ap_count,Open payable snapshot,,DESIGN_ONLY,Final evidence semantics not approved,Count verified payable records,True,False,False,True
+OUTPUT,evidence_summary.data_completeness_ratio,Input validation,,DESIGN_ONLY,Final evidence semantics not approved,Define completeness denominator,True,False,False,True
+REQUIREMENT_METADATA,input_snapshot,ACC-AI-02-RQ-04,,CONTRACT_REVIEW,"Requirement concept, not a confirmed JSON field name",Preserve immutable source snapshot reference,False,False,False,False
+REQUIREMENT_METADATA,source_version,ACC-AI-02-RQ-04,,CONTRACT_REVIEW,"Requirement concept, not a confirmed JSON field name",Agree source version field and location,False,False,False,False
+REQUIREMENT_METADATA,uncertainty,ACC-AI-02-RQ-04,,CONTRACT_REVIEW,"Requirement concept, not a confirmed JSON field name",Define quantile interpretation and calibration,False,False,False,False
+REQUIREMENT_METADATA,plan_actual_comparison,ACC-AI-02-RQ-04,,CONTRACT_REVIEW,"Requirement concept, not a confirmed JSON field name",Define comparison against actual outcomes,False,False,False,False
+OFFICIAL_EXAMPLE_REVIEW,forecasts.ending_balance,Official JSON example,,CONTRACT_REVIEW,Automatically detected field needs manual classification,Review actual schema before G6.2 or G6.3,True,False,False,True
+OFFICIAL_EXAMPLE_REVIEW,forecasts.inflow,Official JSON example,,CONTRACT_REVIEW,Automatically detected field needs manual classification,Review actual schema before G6.2 or G6.3,True,False,False,True
+OFFICIAL_EXAMPLE_REVIEW,forecasts.outflow,Official JSON example,,CONTRACT_REVIEW,Automatically detected field needs manual classification,Review actual schema before G6.2 or G6.3,True,False,False,True

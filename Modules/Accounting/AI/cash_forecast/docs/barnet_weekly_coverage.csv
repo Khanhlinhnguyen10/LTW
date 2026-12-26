@@ -1,0 +1,5 @@
+﻿date_field,start_date,end_date,calendar_weeks,observed_weeks
+Invoice Date,2019-03-26 00:00:00,2026-05-29 01:00:00,375,143
+Invoice Creation Date,2024-04-02 17:45:15,2026-05-30 08:01:12,113,108
+Due Date (Last),2019-03-26 00:00:00,2026-06-07 01:00:00,376,145
+Payment Date (Last),2024-05-03 01:00:00,2026-06-15 01:00:00,112,111

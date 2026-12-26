@@ -1,0 +1,31 @@
+test_id,category,scenario,expected_result,requirement_reference,execution_environment,expected_result_approved,executed,actual_result,evidence_reference,status
+IT01,REQUEST,Valid request,Create one authorized forecast job,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT02,REQUEST,Invalid schema,Reject invalid request,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT03,REQUEST,Invalid monetary string,Reject invalid monetary input,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT04,REQUEST,Unsupported horizon,Reject invalid horizon configuration,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT05,REQUEST,Future-created invoice,Reject future information,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT06,REQUEST,Duplicate invoice reference,Reject duplicate input,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT07,ABSTENTION,Insufficient history,Return abstained with reason,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT08,ABSTENTION,Incomplete weekly history,Return abstained under approved policy,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT09,ABSTENTION,Missing required feature,No fabricated prediction,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT10,ABSTENTION,Unverified opening balance,No unsupported balance forecast,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT11,OUTPUT,Valid proposed response,Persist valid prediction and evidence,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT12,OUTPUT,Crossed quantiles,Reject invalid response,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT13,OUTPUT,Invalid checkpoint hash,Reject invalid model metadata,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT14,OUTPUT,Mismatched entity or cutoff,Reject mismatched response,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT15,OUTPUT,Abstained with forecast values,Reject inconsistent response,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT16,REVIEW,Authorized acceptance,Record authorized review decision,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT17,REVIEW,Authorized rejection,Record rejection and audit trail,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT18,REVIEW,Repeated review decision,Prevent conflicting duplicate decision,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT19,ACL,Unauthorized forecast request,Deny access,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT20,ACL,Unauthorized acceptance,Deny access,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT21,ACL,Cross-entity prediction access,Deny cross-entity access,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT22,SNAPSHOT,Snapshot changes before review,Mark stale prediction expired,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT23,SNAPSHOT,Snapshot changes during inference,Prevent stale result from becoming active,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT24,RETRY,Duplicate idempotency key,Do not create duplicate prediction,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT25,RETRY,Queue retry after interruption,Preserve idempotent processing,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT26,FAILURE,Model service unavailable,Record controlled technical failure,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT27,FAILURE,Inference timeout,Record controlled timeout,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT28,FAILURE,Corrupt model checkpoint,Reject checkpoint; no external fallback,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT29,OFFLINE,Internet disconnected,Run local pipeline with network evidence,SYS-05,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN
+IT30,ACCOUNTING_SAFETY,Accepted forecast,No automatic journal or ledger mutation,ACC-AI-02-RQ-08,REAL_ERP_CORE,False,False,,,PLANNED_NOT_RUN

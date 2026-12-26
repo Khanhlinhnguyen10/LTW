@@ -1,0 +1,9 @@
+﻿column,dtype,unique_values
+invoice_code,str,751192
+debtor_code,str,73900
+creditor_code,str,7658
+amount_cents,int64,375674
+issue_date,str,3468
+due_date,str,3835
+issue_cohort,int64,13
+analysis_role,str,2

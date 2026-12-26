@@ -1,0 +1,2 @@
+﻿total_rows,invalid_issue_dates,invalid_due_dates,negative_terms,zero_day_terms,terms_over_365_days,terms_over_1825_days,due_year_over_2100,due_year_over_2200,cohort_year_mismatch,max_payment_term_days
+751192,0,0,0,71258,4981,170,10,5,0,1328067
