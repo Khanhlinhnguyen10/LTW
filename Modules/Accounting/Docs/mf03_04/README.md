@@ -7,21 +7,21 @@ Tài liệu thiết kế ban đầu cho hai luồng nghiệp vụ:
 
 ## Cấu trúc
 ```text
-Modules/Accounting/
-└── docs/
-    └── week-1/
-        ├── README.md
-        ├── 01_scope_and_deliverables.md
-        ├── 02_mf03_payment_approval.md
-        ├── 03_mf04_bank_reconciliation.md
-        ├── 04_database_design.md
-        ├── 05_erd.md
-        ├── 06_wireframes.md
-        ├── 07_ai01_integration_contract.md
-        ├── 08_open_questions.md
-        ├── 09_acceptance_test_cases.md
-        └── diagrams/
-            └── business_flows.md
+Modules/Accounting/Docs/mf03_04/
+├── README.md
+└── week-1/
+    ├── README.md
+    ├── 01_scope_and_deliverables.md
+    ├── 02_mf03_payment_approval.md
+    ├── 03_mf04_bank_reconciliation.md
+    ├── 04_database_design.md
+    ├── 05_erd.md
+    ├── 06_wireframes.md
+    ├── 07_ai01_integration_contract.md
+    ├── 08_open_questions.md
+    ├── 09_acceptance_test_cases.md
+    └── diagrams/
+        └── business_flows.md
 ```
 
 ## Thứ tự đọc
