@@ -1,0 +1,2 @@
+﻿total_transactions,valid_balances,invalid_balances,negative_balances,zero_balances,positive_balances,accounts_with_negative_balance,minimum,maximum,mean,median,p95,p99,iqr_lower_bound,iqr_upper_bound,balance_outliers
+1056320,1056320,0,2999,0,1053321,288,-41125.7,209637.0,38518.33080316571,33143.4,82672.82499999997,108334.70499999997,-18399.1875,90405.3125,34806

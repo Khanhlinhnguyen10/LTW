@@ -1,0 +1,2 @@
+﻿total_transactions,duplicate_transaction_ids,identical_content_affected_rows,identical_content_excess_rows,similar_transaction_affected_rows,accounts_with_identical_content,compared_source_fields
+1056320,0,2,1,2739,1,account_id|date|type|operation|amount|balance|k_symbol|bank|account

@@ -1,0 +1,111 @@
+feature_name,source_dataset_or_provider,source_fields,availability_status,limitation,cross_dataset_merge_allowed,source_approved
+inflow_lag_01,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_lag_02,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_lag_04,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_lag_08,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_lag_13,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_lag_26,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_lag_52,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_lag_01,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_lag_02,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_lag_04,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_lag_08,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_lag_13,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_lag_26,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_lag_52,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_mean_04,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_std_04,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_median_04,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_min_04,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_max_04,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_zero_ratio_04,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_mean_08,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_std_08,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_median_08,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_min_08,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_max_08,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_zero_ratio_08,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_mean_13,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_std_13,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_median_13,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_min_13,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_max_13,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_zero_ratio_13,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_mean_26,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_std_26,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_median_26,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_min_26,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_max_26,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+inflow_rolling_zero_ratio_26,Berka weekly pilot,inflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_mean_04,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_std_04,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_median_04,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_min_04,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_max_04,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_zero_ratio_04,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_mean_08,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_std_08,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_median_08,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_min_08,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_max_08,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_zero_ratio_08,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_mean_13,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_std_13,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_median_13,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_min_13,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_max_13,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_zero_ratio_13,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_mean_26,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_std_26,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_median_26,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_min_26,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_max_26,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+outflow_rolling_zero_ratio_26,Berka weekly pilot,outflow_actual,CONDITIONAL_PILOT,Historical availability not verified,False,False
+missing_ratio_04,Berka weekly pilot,has_transaction;observation_status,CONDITIONAL_PILOT,Historical availability not verified,False,False
+missing_ratio_08,Berka weekly pilot,has_transaction;observation_status,CONDITIONAL_PILOT,Historical availability not verified,False,False
+missing_ratio_13,Berka weekly pilot,has_transaction;observation_status,CONDITIONAL_PILOT,Historical availability not verified,False,False
+missing_ratio_26,Berka weekly pilot,has_transaction;observation_status,CONDITIONAL_PILOT,Historical availability not verified,False,False
+opening_cash_balance_at_cutoff,Berka balance reconstruction; ERP snapshot,Conditional balance candidate; opening_cash_balance,CONDITIONAL_UNAPPROVED_BALANCE,External cutoff balance not verified,False,False
+ar_due_h01,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ar_due_h02,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ar_due_h03,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ar_due_h04,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ar_due_h05,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ar_due_h06,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ar_due_h07,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ar_due_h08,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ar_due_h09,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ar_due_h10,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ar_due_h11,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ar_due_h12,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ap_due_h01,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ap_due_h02,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ap_due_h03,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ap_due_h04,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ap_due_h05,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ap_due_h06,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ap_due_h07,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ap_due_h08,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ap_due_h09,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ap_due_h10,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ap_due_h11,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ap_due_h12,ERP historical invoice snapshot required,direction;due_date;open_amount;created_at,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ar_overdue_1_30,ERP historical invoice snapshot required,direction;due_date;open_amount;cutoff_date,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ar_overdue_31_60,ERP historical invoice snapshot required,direction;due_date;open_amount;cutoff_date,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ar_overdue_gt60,ERP historical invoice snapshot required,direction;due_date;open_amount;cutoff_date,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ap_overdue_1_30,ERP historical invoice snapshot required,direction;due_date;open_amount;cutoff_date,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ap_overdue_31_60,ERP historical invoice snapshot required,direction;due_date;open_amount;cutoff_date,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ap_overdue_gt60,ERP historical invoice snapshot required,direction;due_date;open_amount;cutoff_date,BLOCKED_HISTORICAL_AR_AP,Barnet and Mendeley are separate references; no verified linked historical open AR/AP,False,False
+ar_collection_ratio,ERP invoice and settlement event history required,invoice_history;settlement_events;event_timestamps,BLOCKED_SETTLEMENT_HISTORY,Point-in-time settlement history unavailable,False,False
+ar_on_time_ratio,ERP invoice and settlement event history required,invoice_history;settlement_events;event_timestamps,BLOCKED_SETTLEMENT_HISTORY,Point-in-time settlement history unavailable,False,False
+ap_on_time_ratio,ERP invoice and settlement event history required,invoice_history;settlement_events;event_timestamps,BLOCKED_SETTLEMENT_HISTORY,Point-in-time settlement history unavailable,False,False
+ar_partial_paid_ratio,ERP invoice and settlement event history required,invoice_history;settlement_events;event_timestamps,BLOCKED_SETTLEMENT_HISTORY,Point-in-time settlement history unavailable,False,False
+ap_partial_paid_ratio,ERP invoice and settlement event history required,invoice_history;settlement_events;event_timestamps,BLOCKED_SETTLEMENT_HISTORY,Point-in-time settlement history unavailable,False,False
+calendar_week_of_year,Gregorian calendar,Forecast origin and horizon,DETERMINISTIC_CALENDAR,Not equivalent to fiscal calendar,False,False
+calendar_month,Gregorian calendar,Forecast origin and horizon,DETERMINISTIC_CALENDAR,Not equivalent to fiscal calendar,False,False
+calendar_quarter,Gregorian calendar,Forecast origin and horizon,DETERMINISTIC_CALENDAR,Not equivalent to fiscal calendar,False,False
+calendar_is_month_end_week,Gregorian calendar,Forecast origin and horizon,DETERMINISTIC_CALENDAR,Not equivalent to fiscal calendar,False,False
+calendar_is_quarter_end_week,Gregorian calendar,Forecast origin and horizon,DETERMINISTIC_CALENDAR,Not equivalent to fiscal calendar,False,False
+calendar_is_year_end_week,Gregorian calendar,Forecast origin and horizon,DETERMINISTIC_CALENDAR,Not equivalent to fiscal calendar,False,False
+is_holiday_week,Versioned holiday or ERP period calendar,verified_holiday_calendar,BLOCKED_HOLIDAY_CALENDAR,Applicable calendar not verified,False,False
+is_period_change,Versioned holiday or ERP period calendar,erp_period_calendar;period_snapshot_version,BLOCKED_ERP_PERIOD_HISTORY,Applicable calendar not verified,False,False

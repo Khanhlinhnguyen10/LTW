@@ -1,0 +1,6 @@
+method_id,method_name,family,target,ar_ap_required,design_feature_count,status,blocker,method_approved,experiment_executed,training_authorized
+B1,Seasonal Naive,BASELINE,INFLOW_OUTFLOW,False,,POTENTIAL_NOT_EVALUATED,Exact seasonal reference availability not audited,False,False,False
+B2,AR/AP Due Schedule,BASELINE,INFLOW_OUTFLOW,True,,BLOCKED_HISTORICAL_AR_AP,Historical open AR/AP and settlement data missing,False,False,False
+MAIN,LightGBM Quantile Regression,MAIN,INFLOW_OUTFLOW,True,110,BLOCKED_FULL_MODEL,Required AR/AP and approved balance inputs missing,False,False,False
+ABL1,Remove AR/AP,ABLATION,INFLOW_OUTFLOW,False,75,BLOCKED_VALID_COMPARISON,Full MAIN unavailable; AR/AP contribution unmeasurable,False,False,False
+ABL2,Direct Net Quantile Forecast,ABLATION,NET_CASHFLOW,True,110,BLOCKED_VALID_COMPARISON,Comparable MAIN feature set and net distribution missing,False,False,False

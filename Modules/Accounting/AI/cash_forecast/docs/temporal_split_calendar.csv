@@ -1,0 +1,5 @@
+fold_id,evaluation_type,train_start_policy,train_end,evaluation_start,evaluation_end,evaluation_weeks,expanding_window,random_split,split_approved,training_authorized
+FOLD_1,VALIDATION,ACCOUNT_FIRST_CALENDAR_WEEK,1998-01-25,1998-01-26,1998-04-19,12,True,False,False,False
+FOLD_2,VALIDATION,ACCOUNT_FIRST_CALENDAR_WEEK,1998-04-19,1998-04-20,1998-07-12,12,True,False,False,False
+FOLD_3,VALIDATION,ACCOUNT_FIRST_CALENDAR_WEEK,1998-07-12,1998-07-13,1998-10-04,12,True,False,False,False
+FINAL_TEST,TEST,ACCOUNT_FIRST_CALENDAR_WEEK,1998-10-04,1998-10-05,1998-12-27,12,True,False,False,False

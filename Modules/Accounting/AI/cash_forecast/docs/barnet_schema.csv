@@ -1,0 +1,280 @@
+﻿file_name,sheet_name,column,data_type,non_null_count,unique_count
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Supplier Name,str,935,267
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Supplier Number,str,935,267
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Supplier Type,str,935,14
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Invoice Source,str,935,1
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Invoice Number,str,935,935
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Invoice Amount,float64,935,729
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Total Paid,float64,858,675
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Fully Paid,str,935,2
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Invoice Date,datetime64[us],935,178
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Invoice Received Date,float64,0,0
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Invoice Creation Date,datetime64[us],935,203
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Due Date (Last),datetime64[us],935,195
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Payment Date (Last),datetime64[us],858,120
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Due Date to Payment Date (Rcvd Date),float64,858,74
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Days in Dispute (on Holds),int64,935,7
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Days that Interest is Due (Rcvd Date),float64,858,73
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Notional Interest Due (Rcvd Date),float64,858,464
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Terms Name,str,935,7
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Pay Band (from Received Date),str,935,4
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Paid Within Terms (Due Date),str,935,2
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Paid Within Terms (Rcvd Date),str,935,2
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Payment Status Flag,str,935,3
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Check LE and BU,str,935,1
+Late Payment of Finance Invoice 01.06.25 - 30.11.25.xlsx,Sheet1,Business Unit,str,935,1
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Supplier Name,str,554,141
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Supplier Number,str,554,141
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Supplier Type,str,554,13
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Invoice Source,str,554,4
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Invoice Number,str,554,554
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Invoice Amount,float64,554,454
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Total Paid,float64,554,454
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Fully Paid,str,554,1
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Invoice Date,datetime64[us],554,203
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Invoice Received Date,datetime64[us],43,19
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Invoice Creation Date,datetime64[us],554,322
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Due Date (Last),datetime64[us],554,214
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Payment Date (Last),datetime64[us],554,147
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Due Date to Payment Date (Rcvd Date),int64,554,89
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Days in Dispute (on Holds),int64,554,24
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Days that Interest is Due (Rcvd Date),int64,554,107
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Notional Interest Due (Rcvd Date),float64,554,380
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Terms Name,str,554,5
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Pay Band (from Received Date),str,554,2
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Paid Within Terms (Due Date),str,554,1
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Paid Within Terms (Rcvd Date),str,554,1
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Payment Status Flag,str,554,1
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Check LE and BU,str,554,1
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Business Unit,str,554,1
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Supplier address  1,str,554,140
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Supplier address  2,object,554,86
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Supplier address  3,object,554,39
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Supplier address  4,object,554,12
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,City,str,554,60
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,State,int64,554,1
+Late payment of finance invoice from 01.04.24-30.05.25.xlsx,Sheet1,Postal Code,str,554,139
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Transaction Reference,int64,506,329
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Transaction Type,str,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Line Number,int64,506,6
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Company Number,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Supplier Number,int64,506,103
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,PO Line,float64,266,121
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,PO Type,str,266,2
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,GRN Reference,float64,266,145
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,GRN Amount,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Line Quantity,float64,506,8
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Line Value,float64,506,342
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Job GL Code,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,GL Code,int64,506,119
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Amount,float64,506,241
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Value,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Rate 0,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Rate 1,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Rate 2,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Rate 3,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Rate 4,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Rate 5,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Terms 0,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Terms 1,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Terms 2,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Terms 3,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Terms 4,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Terms 5,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,GL Posted,str,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Hold Payment,str,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Clearance Reference,str,24,14
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Clearance Date,int64,506,7
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Description,str,499,267
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Extra Narrative,str,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Document Date,int64,506,140
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Line,str,506,2
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Abeyance GL Code,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount Posted Local,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount Posted Base 0,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount Posted Base 1,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount Posted Base 2,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Non-recoverable V.A.T.,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Non-recoverable V.A.T. Code,str,153,4
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Code,str,153,4
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Amount,float64,506,102
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Amount Posted,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Non-rec. V.A.T. Amount Posted,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,User Area,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Job costing ledger code,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Fleet management system code,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Forsync Y/N,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Company Number2,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Supplier Number3,int64,506,103
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Reference,int64,506,329
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Transaction Type4,str,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Type Number,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Sundry Supplier,str,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Supplier Reference,str,506,329
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Payment Method,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Transaction Date,int64,506,140
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Local Value,float64,506,221
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Value Base 0,float64,506,221
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Value Base 1,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Value Base 2,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Balance Local,float64,506,22
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Balance Base 0,float64,506,22
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Balance Base 1,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Balance Base 2,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Currency Code,str,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Value Total,float64,506,105
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Code 0,str,506,5
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Code 1,str,96,2
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Code 2,str,64,3
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Code 3,str,49,2
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Code 4,str,2,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Code 5,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Exclusive Value 0,float64,506,203
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Exclusive Value 1,float64,506,16
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Exclusive Value 2,float64,506,16
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Exclusive Value 3,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Exclusive Value 4,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Exclusive Value 5,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Value 0,float64,506,105
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Value 1,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Value 2,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Value 3,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Value 4,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Value 5,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Year,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Period,int64,506,11
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Certification Date,int64,506,123
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Certificate Reference,str,10,4
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Original Credit Terms,str,506,6
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Flag,str,506,2
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Re-flag Date,int64,506,9
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Date Due,int64,506,143
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Rem Date Due,int64,506,2
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Rem Credit Terms,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,A Flag,int64,506,2
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,P Flag,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Exchange Rate 0,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Exchange Rate 1,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Exchange Rate 2,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Narrative,str,427,223
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Status,str,452,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Clearance Date5,int64,506,76
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Days 0,float64,494,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Days 1,float64,494,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Days 2,float64,494,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Days 3,float64,494,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Days 4,float64,494,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Days 5,float64,494,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Amount 0,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Amount 1,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Amount 2,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Amount 3,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Amount 4,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Settlement Discount Amount 5,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Clearence Reference,str,452,107
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Schedule,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount Cleared 0,float64,506,191
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount Cleared 1,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount Cleared 2,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount Cleared 3,float64,506,2
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount Cleared 4,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount Cleared 5,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount Cleared 6,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount Cleared 7,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount Cleared 8,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount Cleared 9,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount Cleared 10,float64,506,2
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount Cleared 11,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount Cleared 12,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Covered Invoice,str,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Re-flag Amount,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Discount Amount,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,GL Posted Y/N,str,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Due Date(String),int64,506,101
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Batch Number,float64,274,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Supplier Short Name,str,506,103
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Registration Date,int64,506,123
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,In Date,int64,506,140
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Tax Code,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Abeyance Posted Local,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Abeyance Posted Base 0,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Abeyance Posted Base 1,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Abeyance Posted Base 2,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Abeyance Posted Local,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Abeyance Posted Base 0,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Abeyance Posted Base 1,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,V.A.T. Abeyance Posted Base 2,int64,506,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Credit Note Reason,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Payments Bank Acount,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Reversal Date,int64,506,140
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Time Entered,int64,506,329
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Who Entered,str,506,11
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Indicator (Y/N) for late pay. in,str,470,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Credit terms before interest app,float64,6,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Date invoice received,float64,470,126
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Date from which interest applies,float64,470,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,No. of days interest applied,float64,470,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount of interest for late pay,float64,470,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Rate of interest for late paymen,float64,470,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Amount Liable to Tax,float64,470,2
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,The amount of tax deducted,float64,470,2
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Type of income tax cert/card,float64,50,4
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Already Processed Flag,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,String for users to do anything,str,138,50
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Single Payment Invoice Y/N,str,248,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Security Number,str,54,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Has Transaction been profiled,str,230,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Query Entry Date,float64,21,3
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Query Release Date,float64,19,3
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,Invoice Category Code,float64,3,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,trx_merge,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,supplier_merge,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,interest_days_1,float64,470,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,interest_days_2,float64,470,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,interest_rate_1,float64,470,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,interest_rate_2,float64,470,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,interest_amt_1,float64,470,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,interest_amt_2,float64,470,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,simple_supp_ref,str,470,310
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,tax_calc_date,float64,470,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,interest_calculated,float64,470,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,recharge_vatposted,float64,470,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,recharge_vat_inprl,str,230,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,rct_contract_id,float64,470,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,compensation_amt,float64,470,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,stop_compensation,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,ext009_status,str,470,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,ext009_procdt,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,ext009_errtxt,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,ext009_auto_num,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,forsync_yn,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,rev_can_reason,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,pay_can_reason,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,ext060_auto_num,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,ext060_status,str,470,1
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,ext060_procdt,float64,0,0
+Late Payment of Finance Invoices 23-24.xlsx,Sheet1,ext060_errtxt,float64,0,0
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Supplier Name,str,954,314
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Supplier Number,str,954,314
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Supplier Type,str,954,13
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Invoice Source,str,954,1
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Invoice Number,str,954,951
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Invoice Amount,float64,954,718
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Total Paid,float64,954,718
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Fully Paid,str,954,1
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Invoice Date,datetime64[us],954,182
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Invoice Received Date,float64,0,0
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Invoice Creation Date,datetime64[us],954,218
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Due Date (Last),datetime64[us],954,207
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Payment Date (Last),datetime64[us],954,127
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Due Date to Payment Date (Rcvd Date),int64,954,71
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Days in Dispute (on Holds),int64,954,5
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Days that Interest is Due (Rcvd Date),int64,954,72
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Notional Interest Due (Rcvd Date),float64,954,517
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Terms Name,str,954,6
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Pay Band (from Received Date),str,954,3
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Paid Within Terms (Due Date),str,954,1
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Paid Within Terms (Rcvd Date),str,954,1
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Payment Status Flag,str,954,1
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Check LE and BU,str,954,1
+Late Payment of Finance Invoices from 01.12.25 -31.05.26.xlsx,Sheet1,Business Unit,str,954,1

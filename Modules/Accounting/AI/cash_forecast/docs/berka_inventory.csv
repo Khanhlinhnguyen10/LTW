@@ -1,0 +1,9 @@
+﻿file,rows,columns,column_names,missing_cells,duplicate_rows,status
+account.csv,4500,4,"account_id, district_id, frequency, date",0,0,OK
+card.csv,892,4,"card_id, disp_id, type, issued",0,0,OK
+client.csv,5369,3,"client_id, birth_number, district_id",0,0,OK
+disp.csv,5369,4,"disp_id, client_id, account_id, type",0,0,OK
+district.csv,77,16,"a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16",2,0,OK
+loan.csv,682,7,"loan_id, account_id, date, amount, duration, payments, status",0,0,OK
+order.csv,6471,6,"order_id, account_id, bank_to, account_to, amount, k_symbol",0,0,OK
+trans.csv,1056320,10,"trans_id, account_id, date, type, operation, amount, balance, k_symbol, bank, account",2208738,0,OK

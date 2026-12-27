@@ -1,0 +1,9 @@
+child_table,foreign_key,parent_table,parent_key,total_child_rows,matched_rows,missing_foreign_keys,orphan_rows,unique_orphan_keys,parent_missing_keys,parent_duplicate_keys,status
+trans,account_id,account,account_id,1056320,1056320,0,0,0,0,0,PASS
+loan,account_id,account,account_id,682,682,0,0,0,0,0,PASS
+order,account_id,account,account_id,6471,6471,0,0,0,0,0,PASS
+disp,account_id,account,account_id,5369,5369,0,0,0,0,0,PASS
+disp,client_id,client,client_id,5369,5369,0,0,0,0,0,PASS
+card,disp_id,disp,disp_id,892,892,0,0,0,0,0,PASS
+account,district_id,district,a1,4500,4500,0,0,0,0,0,PASS
+client,district_id,district,a1,5369,5369,0,0,0,0,0,PASS

@@ -1,0 +1,2 @@
+tables_checked,total_source_rows,primary_key_checks,primary_key_passed,primary_key_failed,foreign_key_checks,foreign_key_passed,foreign_key_failed,total_missing_primary_keys,total_duplicate_primary_keys,total_missing_foreign_keys,total_orphan_references,total_checks,total_passed,overall_status
+8,1079680,8,8,0,8,8,0,0,0,0,0,16,16,PASS

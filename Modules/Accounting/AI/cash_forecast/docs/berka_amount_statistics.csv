@@ -1,0 +1,2 @@
+﻿total_transactions,valid_amounts,invalid_amounts,negative_amounts,zero_amounts,positive_amounts,minimum,maximum,mean,median,standard_deviation,p25,p75,p95,p99,iqr,iqr_upper_bound,high_amount_outliers
+1056320,1056320,0,0,14,1056306,0.0,87400.0,5924.145675836867,2100.0,9522.735373120253,135.9,6800.0,25700.0,45454.80999999994,6664.1,16796.15,120215

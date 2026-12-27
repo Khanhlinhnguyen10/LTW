@@ -1,0 +1,9 @@
+table,primary_key,total_rows,missing_keys,duplicate_keys,duplicate_affected_rows,unique_keys,status
+account,account_id,4500,0,0,0,4500,PASS
+card,card_id,892,0,0,0,892,PASS
+client,client_id,5369,0,0,0,5369,PASS
+disp,disp_id,5369,0,0,0,5369,PASS
+district,a1,77,0,0,0,77,PASS
+loan,loan_id,682,0,0,0,682,PASS
+order,order_id,6471,0,0,0,6471,PASS
+trans,trans_id,1056320,0,0,0,1056320,PASS

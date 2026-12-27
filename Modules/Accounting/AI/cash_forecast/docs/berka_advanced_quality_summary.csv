@@ -1,0 +1,2 @@
+﻿total_accounts,total_transactions,total_quality_checks,passed_checks,failed_checks,review_checks,overall_status,raw_data_modified,records_deleted,records_imputed,transaction_dictionary_verified,balance_reconciliation_completed,training_authorized
+4500,1056320,16,9,0,7,REVIEW_REQUIRED,False,0,0,False,False,False

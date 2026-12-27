@@ -1,0 +1,7 @@
+case_id,case_group,required_evidence,expected_control,availability_status,real_test_sample_verified,fixture_allowed_for_stress_test,fixture_replaces_real_holdout,executed,result
+HC01,PARTIAL_PAYMENT,Historical invoice settlement and open amount as-of,Do not count paid portion as outstanding,BLOCKED_HISTORICAL_AR_AP,False,True,False,False,NOT_RUN
+HC02,HOLIDAY_TET,Versioned applicable holiday calendar,Use only calendar information available at cutoff,BLOCKED_CALENDAR_EVIDENCE,False,True,False,False,NOT_RUN
+HC03,ONE_OFF_SPIKE,Observed unusual inflow or outflow,Evaluate spike error without future-based filtering,POTENTIAL_NOT_VERIFIED,False,True,False,False,NOT_RUN
+HC04,SHORT_HISTORY,New entity or insufficient historical weeks,Abstain when approved minimum is not met,FIXTURE_DESIGN_ONLY,False,True,False,False,NOT_RUN
+HC05,PERIOD_BOUNDARY,ERP period change and snapshot version history,Reject stale snapshot and avoid future period leakage,BLOCKED_ERP_HISTORY,False,True,False,False,NOT_RUN
+HC06,COMBINED_CONDITIONS,Partial payment plus holiday,Apply both as-of and calendar controls,BLOCKED_MULTIPLE_SOURCES,False,True,False,False,NOT_RUN

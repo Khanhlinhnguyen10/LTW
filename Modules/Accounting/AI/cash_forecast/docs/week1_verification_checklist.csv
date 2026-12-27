@@ -1,0 +1,77 @@
+check_id,check_name,status,evidence,note
+V001,Inventory generated,PASS,201,Pre-report inventory; not a Git allowlist
+V002,Python syntax,PASS,33/33,
+V003,Python minimum version,PASS,3.13.12,
+V004,Installed dependency consistency,PASS,No broken requirements found.,
+V005,Existing unit test suite,PASS,40 passed in 0.15s,Unit tests are not real ERP integration tests
+V006,Fresh environment reproduction,REVIEW_REQUIRED,NOT_EXECUTED,pip check does not prove reproducible installation
+V007,JSON syntax,PASS,15/15,JSON syntax is not full JSON Schema validation
+V008,Documentation CSV structure,PASS,92 files; 11796 rows,
+V009,Record count: docs/candidate_accounts.csv,PASS,20/20,
+V010,Record count: data/processed/weekly_cashflow_candidates.csv,PASS,4814/4814,
+V011,Record count: data/processed/weekly_balance_candidates.csv,PASS,4814/4814,
+V012,Record count: docs/weekly_cashflow_horizon_coverage.csv,PASS,300/300,
+V013,Record count: docs/balance_horizon_coverage.csv,PASS,300/300,
+V014,Record count: docs/schema_field_mapping.csv,PASS,58/58,
+V015,Record count: docs/feature_registry.csv,PASS,110/110,
+V016,Record count: docs/temporal_split_calendar.csv,PASS,4/4,
+V017,Record count: docs/horizon_eligibility_by_fold.csv,PASS,480/480,
+V018,Record count: docs/horizon_eligibility_summary.csv,PASS,24/24,
+V019,Record count: docs/forecast_target_registry.csv,PASS,12/12,
+V020,Record count: docs/experiment_method_registry.csv,PASS,5/5,
+V021,Record count: docs/experiment_matrix.csv,PASS,60/60,
+V022,Record count: docs/experiment_feasibility_report.csv,PASS,60/60,
+V023,Record count: docs/metric_registry.csv,PASS,12/12,
+V024,Record count: docs/evaluation_slice_registry.csv,PASS,12/12,
+V025,Record count: docs/hard_case_registry.csv,PASS,6/6,
+V026,Record count: docs/error_analysis_template.csv,PASS,20/20,
+V027,Record count: docs/integration_test_plan.csv,PASS,30/30,
+V028,Record count: docs/manifest_field_review.csv,PASS,15/15,
+V029,Record count: docs/g0_g1_readiness_checklist.csv,PASS,27/27,
+V030,Weekly cashflow and balance keys,PASS,4814,
+V031,Fixed candidate account set,PASS,20,
+V032,Weekly observation counts,PASS,observed=4006; missing=808,
+V033,Missing money not imputed,PASS,808,
+V034,Observed cashflow equations,PASS,4006,
+V035,Recorded design audit: docs/feature_design_summary.csv,PASS,PASS,Reads previous audit evidence
+V036,Training restriction: docs/feature_design_summary.csv,PASS,False,
+V037,Recorded design audit: docs/leakage_audit_summary.csv,PASS,PASS,Reads previous audit evidence
+V038,Training restriction: docs/leakage_audit_summary.csv,PASS,False,
+V039,Recorded design audit: docs/temporal_split_summary.csv,PASS,PASS,Reads previous audit evidence
+V040,Training restriction: docs/temporal_split_summary.csv,PASS,False,
+V041,Recorded design audit: docs/horizon_boundary_audit_summary.csv,PASS,PASS,Reads previous audit evidence
+V042,Training restriction: docs/horizon_boundary_audit_summary.csv,PASS,False,
+V043,Recorded design audit: docs/split_reproducibility_summary.csv,PASS,PASS,Reads previous audit evidence
+V044,Training restriction: docs/split_reproducibility_summary.csv,PASS,False,
+V045,Recorded design audit: docs/experiment_design_summary.csv,PASS,PASS,Reads previous audit evidence
+V046,Training restriction: docs/experiment_design_summary.csv,PASS,False,
+V047,Recorded design audit: docs/evaluation_readiness_summary.csv,PASS,PASS,Reads previous audit evidence
+V048,Training restriction: docs/evaluation_readiness_summary.csv,PASS,False,
+V049,Recorded contract validation,PASS,PASS,
+V050,No executed experiments,PASS,0 authorized; 0 executed,
+V051,No fabricated evaluation results,PASS,No measured metrics or integration results,
+V052,Final evaluation horizons,PASS,"[4, 8, 12]",
+V053,H4 conditional coverage,PASS,cashflow=37; joint=18,
+V054,H8 conditional coverage,PASS,cashflow=5; joint=1,
+V055,H12 conditional coverage,PASS,cashflow=0; joint=0,
+V056,G8 hash inventory count,PASS,40,
+V057,G8 historical hash verification,PASS,40/40,
+V058,Official documents tracked,PASS,4 official documents,
+V059,Official documents unchanged from HEAD,PASS,4 official documents,Local HEAD comparison only
+V060,Ignore protection: data/raw/__week1_probe__.csv,PASS,IGNORED,
+V061,Ignore protection: data/processed/__week1_probe__.csv,PASS,IGNORED,
+V062,Ignore protection: data/splits/__week1_probe__.csv,PASS,IGNORED,
+V063,Ignore protection: artifacts/__week1_probe__.pkl,PASS,IGNORED,
+V064,Ignore protection: .venv/__week1_probe__.txt,PASS,IGNORED,
+V065,Ignore protection: .env,PASS,IGNORED,
+V066,Ignore protection: __week1_probe__.bak,PASS,IGNORED,
+V067,Ignore protection: __week1_probe__.tmp,PASS,IGNORED,
+V068,Ignore protection: __week1_probe__.log,PASS,IGNORED,
+V069,No tracked protected local data,PASS,0,
+V070,Temporary and backup files,PASS,0,
+V071,Privacy and secret review,REVIEW_REQUIRED,MANUAL_REVIEW_REQUIRED,Ignore checks do not prove absence of sensitive content
+V072,Dataset license evidence,REVIEW_REQUIRED,APPROVAL_PENDING,Preliminary license review is not final approval
+V073,Official manifest not created,PASS,ABSENT,
+V074,G0 and G1 remain pending,PASS,G0=PENDING; G1=PENDING,
+V075,Git synchronization and publication,REVIEW_REQUIRED,DEFERRED_BY_USER,"No fetch, stage, commit or push"
+V076,Week 2 plan excluded,PASS,OUT_OF_SCOPE,

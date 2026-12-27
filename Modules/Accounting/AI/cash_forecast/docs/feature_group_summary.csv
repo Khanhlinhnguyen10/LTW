@@ -1,0 +1,10 @@
+feature_group,feature_count,possible_feature_origin_pairs,conditionally_available_pairs,conditional_pair_coverage_percent,approved_features,training_authorized
+LAG,14,67396,52720,78.224227,0,False
+ROLLING,48,231072,44136,19.10054,0,False
+MISSINGNESS,4,19256,18316,95.118405,0,False
+BALANCE,1,4814,0,0.0,0,False
+AR_AP_DUE,24,115536,0,0.0,0,False
+AR_AP_AGING,6,28884,0,0.0,0,False
+AR_AP_BEHAVIOR,5,24070,0,0.0,0,False
+CALENDAR,6,28884,28884,100.0,0,False
+CALENDAR_EXTERNAL,2,9628,0,0.0,0,False

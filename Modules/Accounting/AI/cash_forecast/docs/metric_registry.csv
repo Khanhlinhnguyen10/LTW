@@ -1,0 +1,13 @@
+metric_id,metric_name,formula,direction,rule,design_origin,value,computed,approved
+M01,WAPE,sum(abs(y-p50))/sum(abs(y)),LOWER,NA when denominator is zero; use MASE,OFFICIAL_PROTOCOL,,False,False
+M02,MASE,mean(abs(y-p50))/train_naive_scale,LOWER,NA if train scale is zero or unavailable,OFFICIAL_PROTOCOL,,False,False
+M03,RELATIVE_IMPROVEMENT,(baseline_error-model_error)/baseline_error,HIGHER,Target >= 0.10; NA if baseline error is zero,OFFICIAL_PROTOCOL,,False,False
+M04,PINBALL_P10,"mean(max(0.1*e,-0.9*e)); e=y-p10",LOWER,Quantile 0.10,OFFICIAL_PROTOCOL,,False,False
+M05,PINBALL_P50,"mean(max(0.5*e,-0.5*e)); e=y-p50",LOWER,Quantile 0.50,OFFICIAL_PROTOCOL,,False,False
+M06,PINBALL_P90,"mean(max(0.9*e,-0.1*e)); e=y-p90",LOWER,Quantile 0.90,OFFICIAL_PROTOCOL,,False,False
+M07,INTERVAL_COVERAGE,mean(p10<=y<=p90),RANGE,Nominal 0.80; target 0.70 to 0.90,OFFICIAL_PROTOCOL,,False,False
+M08,INTERVAL_WIDTH,mean(p90-p10),DIAGNOSTIC,Supplementary diagnostic,SUPPLEMENTARY_DESIGN,,False,False
+M09,BOOTSTRAP_CI95,paired block bootstrap percentile 2.5 and 97.5,DIAGNOSTIC,Preserve temporal dependence,OFFICIAL_PROTOCOL,,False,False
+M10,ABSTENTION_RATE,abstained_count/eligible_request_count,DIAGNOSTIC,Report denominator and reasons,SUPPLEMENTARY_DESIGN,,False,False
+M11,QUANTILE_CROSSING_RATE,crossing_count/proposed_forecast_count,LOWER,Target zero crossings,SUPPLEMENTARY_DESIGN,,False,False
+M12,EVALUATION_COVERAGE,evaluated_count/possible_sample_count,DIAGNOSTIC,Report excluded and missing samples,SUPPLEMENTARY_DESIGN,,False,False
