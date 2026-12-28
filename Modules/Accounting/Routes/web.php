@@ -1,10 +1,16 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Training\Routes as ExampleRoutes;
+use Illuminate\Support\Facades\Route;
+use Modules\Accounting\Http\Controllers\AccountingDashboardController;
 
-// Đây là điểm vào thực hành, không tuyên bố module nghiệp vụ đã hoàn thành.
-// Scanner lõi đã bọc web + module.active:Accounting; vẫn phải thêm auth/can ở đây.
-Route::redirect('/modules/accounting', '/modules/accounting/examples')
-    ->middleware(['auth', 'can:access Accounting'])->name('modules.accounting.index');
+// Scanner lõi đã bọc web + module.active:Accounting; luôn yêu cầu auth + can:access Accounting.
+Route::prefix('modules/accounting')
+    ->name('modules.accounting.')
+    ->middleware(['auth', 'can:access Accounting'])
+    ->group(function () {
+        Route::get('/', [AccountingDashboardController::class, 'index'])->name('index');
+    });
+
+// Giữ nguyên vùng thực hành mẫu tại /modules/accounting/examples để không ảnh hưởng bài kiểm tra mẫu.
 ExampleRoutes::register('Accounting', 'accounting');
