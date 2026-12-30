@@ -60,6 +60,8 @@ class AccountingDashboardController
             'userRoles' => $user->roles()->whereIn('name', AccountingAuthorizationService::ALL_ROLES)->pluck('name')->all(),
             'canWriteDraft' => $this->auth->canCreateOrEditDraft($user),
             'canClosePeriod' => $this->auth->canCloseOrReopenPeriod($user),
+            'canManageMasterData' => $this->auth->canManageMasterData($user),
+            'accountTypes' => Account::ALLOWED_TYPES,
             'policy' => config('accounting_options', []),
         ]);
     }

@@ -55,6 +55,18 @@
                 </select>
             </form>
         </div>
+        @if($canManageMasterData)
+            <details style="margin-bottom:12px;">
+                <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--acc-primary);">+ Thêm đơn vị kế toán mới</summary>
+                <form method="post" action="{{ route('modules.accounting.entities.store') }}" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                    @csrf
+                    <input name="code" placeholder="Mã (VD: BRANCH-HCM)" required class="acc-select" style="width:170px;">
+                    <input name="name" placeholder="Tên đơn vị kế toán" required class="acc-select" style="width:240px;">
+                    <input name="base_currency" value="{{ $policy['default_currency'] ?? 'VND' }}" class="acc-select" style="width:90px;">
+                    <button type="submit" style="background:var(--acc-primary);color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;">Lưu đơn vị</button>
+                </form>
+            </details>
+        @endif
         <table class="acc-table">
             <thead>
                 <tr>
@@ -89,6 +101,23 @@
         <div class="acc-panel-header">
             <h2>2. Kỳ kế toán (<code>acc_periods</code>)</h2>
         </div>
+        @if($canManageMasterData && $entities->isNotEmpty())
+            <details style="margin-bottom:12px;">
+                <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--acc-primary);">+ Mở kỳ kế toán mới</summary>
+                <form method="post" action="{{ route('modules.accounting.periods.store') }}" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                    @csrf
+                    <select name="entity_id" required class="acc-select">
+                        @foreach($entities as $entity)
+                            <option value="{{ $entity->id }}" @selected((int) $selectedEntityId === (int) $entity->id)>{{ $entity->code }}</option>
+                        @endforeach
+                    </select>
+                    <input name="code" placeholder="Mã kỳ (VD: 2027-01)" required class="acc-select" style="width:150px;">
+                    <input name="start_date" type="date" required class="acc-select">
+                    <input name="end_date" type="date" required class="acc-select">
+                    <button type="submit" style="background:var(--acc-primary);color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;">Tạo kỳ</button>
+                </form>
+            </details>
+        @endif
         <table class="acc-table">
             <thead>
                 <tr>
@@ -125,6 +154,27 @@
         <div class="acc-panel-header">
             <h2>3. Danh mục tài khoản TT200 (<code>acc_accounts</code>)</h2>
         </div>
+        @if($canManageMasterData && $entities->isNotEmpty())
+            <details style="margin-bottom:12px;">
+                <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--acc-primary);">+ Thêm tài khoản kế toán</summary>
+                <form method="post" action="{{ route('modules.accounting.accounts.store') }}" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                    @csrf
+                    <select name="entity_id" required class="acc-select">
+                        @foreach($entities as $entity)
+                            <option value="{{ $entity->id }}" @selected((int) $selectedEntityId === (int) $entity->id)>{{ $entity->code }}</option>
+                        @endforeach
+                    </select>
+                    <input name="code" placeholder="Số hiệu (VD: 156)" required class="acc-select" style="width:130px;">
+                    <input name="name" placeholder="Tên tài khoản" required class="acc-select" style="width:220px;">
+                    <select name="account_type" required class="acc-select">
+                        @foreach($accountTypes as $type)
+                            <option value="{{ $type }}">{{ $type }}</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" style="background:var(--acc-primary);color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;">Lưu tài khoản</button>
+                </form>
+            </details>
+        @endif
         <table class="acc-table">
             <thead>
                 <tr>

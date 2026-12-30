@@ -91,6 +91,11 @@ class AccountingAuthorizationService
         return $user->hasRole(self::ROLE_CHIEF_ACCOUNTANT) || (bool) $user->is_super_admin;
     }
 
+    public function canManageMasterData(User $user): bool
+    {
+        return $this->canCloseOrReopenPeriod($user);
+    }
+
     public function canRequestAiPrediction(User $user, string $taskCode): bool
     {
         if (! $this->canAccessModule($user) || $this->isReadOnlyController($user)) {
