@@ -2,7 +2,12 @@
 
 namespace Modules\Accounting\Providers;
 
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Modules\Accounting\Models\AccountingPeriod;
+use Modules\Accounting\Models\AiPrediction;
+use Modules\Accounting\Policies\AccountingPeriodPolicy;
+use Modules\Accounting\Policies\AiPredictionPolicy;
 
 class ModuleServiceProvider extends ServiceProvider
 {
@@ -25,5 +30,8 @@ class ModuleServiceProvider extends ServiceProvider
         if (is_dir($migrationsPath)) {
             $this->loadMigrationsFrom($migrationsPath);
         }
+
+        Gate::policy(AccountingPeriod::class, AccountingPeriodPolicy::class);
+        Gate::policy(AiPrediction::class, AiPredictionPolicy::class);
     }
 }
