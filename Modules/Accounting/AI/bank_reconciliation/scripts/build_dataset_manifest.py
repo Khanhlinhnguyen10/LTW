@@ -1316,6 +1316,96 @@ def build_final_review_manifest(data_root, manifest):
     return manifest
 
 
+def build_supplemental_manifest(data_root, manifest):
+    if manifest.get('manifest_version') != '0.5':
+        raise ValueError('Use the existing v0.5 manifest.')
+    old = [e for s in manifest['sources'] for e in s['files']] + manifest['assessment_files']
+    known = {e['path'] for e in old}
+    verification = verify_manifest_files(manifest, data_root)
+    if len(old) != 134 or len(known) != 134 or not verification['passed']:
+        raise ValueError('v0.5 inventory verification failed')
+    def append(target, folder, names, stage):
+        for name in names:
+            path = Path(folder) / name
+            if path.as_posix() in known:
+                raise ValueError(f'Duplicate inventory path: {path}')
+            target.append(describe_file(data_root,path,stage))
+            known.add(path.as_posix())
+    mote = next(s for s in manifest['sources'] if s['name']=='MoteML')
+    append(mote['files'],'MoteML/splits/week2_source_partition/review_evidence', ['G1_benchmark_evidence_review.csv','G1_benchmark_labels_provisional.csv','G1_benchmark_labels_audit.json'],'benchmark_evidence')
+    balt = {'name':'Baltimore','role':'external_development_evidence_only','version':'sample pinned by SHA256','url':'https://services1.arcgis.com/UWYHeuuJISiGmgXx/arcgis/rest/services/OpenCheckbookFY2022_Through_Present/FeatureServer/0/query','license_verified':False,'source_rights':'PENDING_VERIFICATION','official_split_status':'NOT_CREATED','bank_data_origin':'PAYMENT_REGISTER_PROXY','files':[]}
+    for folder,names in {
+        'raw':['payment_sample.json','group_completeness.csv','group_balance_audit.csv','eligible_payment_groups.csv'],
+        'evidence':['group_screening.csv','payment_contexts.csv','allocation_records.csv','historical_allocation_references.csv','baltimore_evidence_summary.json'],
+        'candidate_preparation':['draft_candidate_pool.csv','candidate_context_statistics.csv','candidate_generation_summary.json','draft_candidate_label_audit.csv','candidate_reference_coverage.csv','candidate_coverage_summary.json']
+    }.items():
+        append(balt['files'],'Baltimore/'+folder,names,'external_development_evidence')
+    manifest['sources'].append(balt)
+    append(manifest['assessment_files'],'assessment_reports/cross_source_leakage',['cross_source_comparisons.csv','cross_source_transaction_review.csv','cross_source_leakage_summary.json'],'cross_source_screening')
+    append(manifest['assessment_files'],'assessment_reports',['g1_supplemental_requirement_matrix.csv','g1_supplemental_requirement_summary.json'],'supplemental_audit')
+    audit = read_json(data_root/'assessment_reports/g1_supplemental_requirement_summary.json')
+    entries = [e for s in manifest['sources'] for e in s['files']] + manifest['assessment_files']
+    hashes = {e['path']:e['sha256'] for e in entries}
+    if len(entries)!=157 or len(hashes)!=157 or any(hashes.get(path)!=value for path,value in audit['checked_sha256'].items()):
+        raise ValueError('Supplemental inventory or audit checksum mismatch')
+    if audit['scope']!='WEEK_2_SUPPLEMENTAL_G1_READINESS' or audit['requirements_satisfied'] or audit['verified_labels']['total'] or audit['official_test_contexts']:
+        raise ValueError('Unexpected supplemental audit state')
+    ev = audit['supplemental_evidence']
+    balt.update({'exploratory_contexts':ev['baltimore_evidence']['screened_contexts'],'exploratory_candidate_objects':ev['baltimore_generation']['candidate_objects'],'amount_basis':'RECORDED_PAYMENT_ALLOCATION_NOT_OPEN_BALANCE'})
+    manifest.update({'manifest_version':'0.6','updated_at_utc':datetime.now(timezone.utc).isoformat(),'g1_supplemental_audit':audit,'previous_inventory_verification':verification})
+    manifest['dataset_requirements'].update({'moteml_benchmark_pairs':ev['moteml_benchmark']['pairs'],'baltimore_exploratory_contexts':balt['exploratory_contexts'],'baltimore_exploratory_candidate_objects':balt['exploratory_candidate_objects'],'verified_labeled_pairs':0,'verified_test_contexts':0,'requirements_satisfied':False})
+    manifest['inventory_summary'].update({'supplemental_additional_files':23,'total_files':len(entries),'dataset_sources':3,'by_source':{s['name']:len(s['files']) for s in manifest['sources']},'assessment_files':len(manifest['assessment_files'])})
+    manifest['remaining_issues'].extend(['Baltimore uses payment allocations rather than open invoices; one-to-many coverage is limited.','Cross-source screening does not certify entity, invoice or semantic independence.','Benchmark exact-group labels are not official business labels.','Baltimore dataset-specific rights remain pending.'])
+    manifest['approval'].update({'G0':'PENDING','G1':'NOT_COMPLETED','approved_at':None})
+    return manifest
+
+
+def build_benchmark_final_manifest(data_root, manifest):
+    if manifest.get('manifest_version') != '0.6':
+        raise ValueError('Use verified v0.6 manifest.')
+    old = [e for source in manifest['sources'] for e in source['files']] + manifest['assessment_files']
+    hashes = {e['path']: e['sha256'] for e in old}
+    verification = verify_manifest_files(manifest, data_root)
+    if len(old) != 157 or len(hashes) != 157 or not verification['passed']:
+        raise ValueError('v0.6 inventory verification failed')
+    path = Path('assessment_reports/G1_full_benchmark_recomputation.json')
+    report = read_json(data_root / path)
+    if report['scope'] != 'PUBLISHED_EXACT_GROUP_RECOMPUTATION_NOT_OFFICIAL' or any(report[k] for k in ('primary_completed','secondary_completed','official_labels','official_test_contexts','no_match_verified')) or report['g0'] != 'PENDING' or report['g1'] != 'NOT_COMPLETED':
+        raise ValueError('Unexpected benchmark review state')
+    if (report['candidate_pairs_recomputed'], report['selected_pairs_recomputed'], report['reference_amounts_recomputed']) != (73515, 5000, 2486):
+        raise ValueError('Unexpected benchmark counts')
+    aliases = {'pool':'splits/week2_source_partition/candidates/draft_candidate_pool.csv','provisional':'splits/week2_source_partition/review_evidence/G1_benchmark_labels_provisional.csv'}
+    for key, value in report['input_sha256'].items():
+        name = 'MoteML/' + aliases.get(key,key)
+        if hashes.get(name) != value:
+            raise ValueError(f'Benchmark input checksum mismatch: {name}')
+    if sum(x['contexts'] for x in report['splits'].values()) != 2486 or sum(x['exact_group_pairs'] + x['disjoint_group_pairs'] + x['partial_overlap_unknown_pairs'] for x in report['splits'].values()) != 73515:
+        raise ValueError('Benchmark split totals mismatch')
+    if path.as_posix() in hashes:
+        raise ValueError('Duplicate evidence path')
+    manifest['assessment_files'].append(describe_file(data_root,path,'benchmark_recomputation'))
+    manifest.update({'manifest_version':'0.7','updated_at_utc':datetime.now(timezone.utc).isoformat(),'benchmark_recomputation':report,'previous_inventory_verification':verification})
+    manifest['inventory_summary'].update({'benchmark_final_additional_files':1,'total_files':158,'assessment_files':len(manifest['assessment_files'])})
+    return manifest
+
+
+def build_scope_manifest(data_root, manifest):
+    if manifest.get('manifest_version') != '0.7':
+        raise ValueError('Use verified v0.7 manifest.')
+    verification = verify_manifest_files(manifest, data_root)
+    if not verification['passed'] or verification['checked_files'] != 158:
+        raise ValueError('v0.7 checksum verification failed')
+    path = Path('assessment_reports/G1_benchmark_scope_audit.json')
+    report = read_json(data_root / path)
+    from audit_dataset_requirements import audit_benchmark_scope
+    if report != audit_benchmark_scope(data_root):
+        raise ValueError('Scope audit differs from recomputation')
+    manifest['assessment_files'].append(describe_file(data_root,path,'benchmark_scope_audit'))
+    manifest.update({'manifest_version':'0.8','updated_at_utc':datetime.now(timezone.utc).isoformat(),'benchmark_scope_audit':report,'previous_inventory_verification':verification})
+    manifest['inventory_summary'].update({'total_files':159,'assessment_files':len(manifest['assessment_files'])})
+    return manifest
+
+
 def main():
 
     parser = argparse.ArgumentParser()
@@ -1341,6 +1431,9 @@ def main():
     modes.add_argument("--week2", action="store_true")
     modes.add_argument("--g1", action="store_true")
     modes.add_argument("--final-review", action="store_true")
+    modes.add_argument("--supplemental", action="store_true")
+    modes.add_argument("--benchmark-final", action="store_true")
+    modes.add_argument("--benchmark-scope", action="store_true")
     args = parser.parse_args()
 
     if args.verify_only:
@@ -1366,7 +1459,13 @@ def main():
 
         return
 
-    if args.final_review:
+    if args.benchmark_scope:
+        manifest = build_scope_manifest(args.data_root, read_json(args.output))
+    elif args.benchmark_final:
+        manifest = build_benchmark_final_manifest(args.data_root, read_json(args.output))
+    elif args.supplemental:
+        manifest = build_supplemental_manifest(args.data_root, read_json(args.output))
+    elif args.final_review:
         manifest = build_final_review_manifest(args.data_root, read_json(args.output))
     elif args.g1:
         manifest = build_g1_manifest(args.data_root, read_json(args.output))

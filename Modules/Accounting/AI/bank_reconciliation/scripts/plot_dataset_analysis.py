@@ -2398,7 +2398,52 @@ def run_plot_final_review_summary():
     print('No training performed.')
 
 
+def run_plot_supplemental_summary():
+    import argparse
+    import hashlib
+    import json
+    from pathlib import Path
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    parser = argparse.ArgumentParser()
+    for option in ('data-root','manifest','output-dir'):
+        parser.add_argument('--'+option, required=True, type=Path)
+    args = parser.parse_args()
+    manifest = json.loads(args.manifest.read_text(encoding='utf-8-sig'))
+    entries = [e for source in manifest['sources'] for e in source['files']] + manifest['assessment_files']
+    hashes = {e['path']:e['sha256'] for e in entries}
+    if manifest['manifest_version'] not in ('0.6','0.7') or len(hashes)!=len(entries) or not manifest['checksum_verification']['passed']:
+        raise ValueError('Verified supplemental manifest required')
+    def load(name):
+        content=(args.data_root/name).read_bytes()
+        if hashlib.sha256(content).hexdigest()!=hashes.get(name):
+            raise ValueError('Checksum mismatch: '+name)
+        return json.loads(content.decode('utf-8-sig'))
+    b=load('MoteML/splits/week2_source_partition/review_evidence/G1_benchmark_labels_audit.json')
+    balt=load('Baltimore/candidate_preparation/candidate_coverage_summary.json')
+    cross=load('assessment_reports/cross_source_leakage/cross_source_leakage_summary.json')
+    args.output_dir.mkdir(parents=True,exist_ok=True)
+    fig,ax=plt.subplots(figsize=(11,5.5))
+    values=[b['benchmark_labels']['1'],b['draft_hard_negatives'],b['benchmark_labels']['0']-b['draft_hard_negatives']]
+    bars=ax.barh(['Exact group','Proposed hard negatives','Other disjoint groups'],values)
+    ax.bar_label(bars,padding=5); ax.set_xlim(0,max(values)*1.25); ax.invert_yaxis()
+    ax.set_title('MoteML | Published benchmark labels (5,000 pairs)',loc='left')
+    ax.set_xlabel('Pairs; benchmark only, not verified business labels')
+    fig.text(.1,.015,f"Proposed hard-negative share: {b['draft_hard_negative_percent']:.2f}% | Independent human reviews: 0")
+    fig.tight_layout(rect=(0,.05,1,1)); fig.savefig(args.output_dir/'19_moteml_review_preparation.png',dpi=180); plt.close(fig)
+    fig,ax=plt.subplots(figsize=(12,6.5)); ax.axis('off')
+    rows=[['MoteML benchmark pairs','5,000','Benchmark only'],['Baltimore contexts / candidates',f"{balt['total_contexts']:,} / {balt['total_candidates']:,}",'Development only'],['Baltimore reference coverage',f"{balt['reference_coverage_percent']:.2f}%",'Exploratory'],['Cross-source flags',str(cross['total_review_flags']),'Partial screening'],['Official labels / test contexts','0 / 0','Not met'],['Independent review / agreement','0 / not measured','Not met'],['Manifest',f"{len(entries)}/{len(entries)} recorded",'Checksum pass'],['G0 / G1','Pending / Not completed','Not approved']]
+    table=ax.table(cellText=rows,colLabels=['Requirement / evidence','Observed','Status'],cellLoc='left',colWidths=[.43,.28,.29],bbox=[0,.05,1,.88]); table.auto_set_font_size(False); table.set_fontsize(10)
+    for (i,j),cell in table.get_celld().items():
+        cell.set_edgecolor('white'); cell.set_facecolor('#315c7d' if i==0 else ('#edf1f4' if i%2 else '#f7f8fa'))
+        if i==0: cell.set_text_props(color='white',weight='bold')
+    ax.set_title('G1 | Supplemental evidence and remaining requirements',loc='left'); fig.tight_layout(); fig.savefig(args.output_dir/'20_g1_requirement_status.png',dpi=180); plt.close(fig)
+    print('SUPPLEMENTAL FIGURES UPDATED: 2')
+
+
 WORKFLOWS = {
+    "plot_supplemental_summary": run_plot_supplemental_summary,
     "plot_final_review_summary": run_plot_final_review_summary,
     "plot_g1_summary": run_plot_g1_summary,
     "plot_week2_summary": run_plot_week2_summary,

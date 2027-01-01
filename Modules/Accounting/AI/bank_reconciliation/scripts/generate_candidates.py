@@ -1557,7 +1557,107 @@ def run_generate_moteml_partitioned_candidates():
     run_generate_moteml_candidates(partitioned=True)
 
 
+def run_generate_baltimore_candidates():
+    """Amount-only exploratory search over published allocations, not open invoices."""
+    import argparse
+    import csv
+    import hashlib
+    import json
+    from decimal import Decimal
+    from itertools import combinations
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--data-root', required=True, type=Path)
+    parser.add_argument('--max-single', type=int, default=20)
+    parser.add_argument('--group-pool-size', type=int, default=12)
+    parser.add_argument('--max-group', type=int, default=10)
+    args = parser.parse_args()
+    if min(args.max_single, args.group_pool_size, args.max_group) <= 0 or args.group_pool_size > 16:
+        parser.error('Positive limits required; group pool size must not exceed 16')
+    base = args.data_root / 'Baltimore'
+    evidence = base / 'evidence'
+    summary_path = evidence / 'baltimore_evidence_summary.json'
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    metadata = json.loads(summary_path.read_text(encoding='utf-8-sig'))
+    if metadata['scope'] != 'BALTIMORE_EXTERNAL_DEVELOPMENT_EVIDENCE_NOT_OFFICIAL_TEST':
+        raise ValueError('Unexpected evidence scope')
+    hashes = {'baltimore_evidence_summary.json': digest(summary_path)}
+    def load(name, key):
+        path = evidence / name
+        hashes[name] = digest(path)
+        if hashes[name] != metadata['output_sha256'][name]:
+            raise ValueError('Checksum mismatch: ' + name)
+        with path.open(encoding='utf-8-sig', newline='') as stream:
+            rows = list(csv.DictReader(stream))
+        if not rows or any(not row[key] for row in rows) or len({row[key] for row in rows}) != len(rows):
+            raise ValueError('Empty or duplicate IDs: ' + name)
+        return rows
+    contexts = load('payment_contexts.csv', 'context_id')
+    allocations = load('allocation_records.csv', 'allocation_id')
+    if len(contexts) != metadata['screened_contexts'] or len(allocations) != metadata['screened_allocation_rows']:
+        raise ValueError('Evidence count mismatch')
+    def positive(value):
+        result = Decimal(value)
+        if not result.is_finite() or result <= 0:
+            raise ValueError('Invalid positive amount')
+        return result
+    ledger = []
+    for row in allocations:
+        if row['amount_status'] != 'RECORDED_PAYMENT_ALLOCATION_NOT_OPEN_BALANCE' or row['invoice_date'] or row['open_amount']:
+            raise ValueError('Unexpected allocation semantics')
+        ledger.append((row['allocation_id'], positive(row['recorded_allocated_amount'])))
+    results, stats = [], []
+    for context in sorted(contexts, key=lambda row: row['context_id']):
+        if context['split'] != 'external_development_evidence' or context['currency'] or context['open_balance_status'] != 'UNVERIFIED' or context['cutoff_status'] != 'UNVERIFIED':
+            raise ValueError('Unexpected context semantics')
+        cid = context['context_id']
+        target = positive(context['recorded_payment_amount'])
+        def option(members):
+            ids = tuple(sorted(m[0] for m in members))
+            total = sum((m[1] for m in members), Decimal(0))
+            return (abs(target-total), len(ids), ids, total)
+        # No reference groups, invoice identities, or inferred dates enter the search.
+        singles = sorted(option((m,)) for m in ledger)[:args.max_single]
+        group_pool = sorted((m for m in ledger if m[1] <= target), key=lambda m: (abs(target-m[1]), m[0]))[:args.group_pool_size]
+        groups = sorted(option(members) for size in range(2, 6) for members in combinations(group_pool, size))[:args.max_group]
+        for rank, (gap, count, ids, total) in enumerate(sorted(singles+groups), 1):
+            payload = json.dumps(['Baltimore', cid, ids], separators=(',', ':'))
+            results.append(dict(source='Baltimore', region='baltimore', context_id=cid,
+                candidate_id=hashlib.sha256(payload.encode()).hexdigest(), candidate_type='ONE_TO_ONE' if count==1 else 'ONE_TO_MANY',
+                ledger_ids=json.dumps(ids), ledger_count=count, currency='', currency_match='UNKNOWN',
+                bank_amount=str(target), ledger_total=str(total), amount_difference=str(gap), relative_amount_difference=str(gap/target),
+                date_difference_days='', vendor_similarity='', cutoff_status='UNVERIFIED', open_balance_status='UNVERIFIED',
+                candidate_status='ALLOCATION_PROXY_NOT_OFFICIAL', heuristic_rank=rank, split='external_development_evidence'))
+        stats.append(dict(context_id=cid, eligible_ledger_count=len(ledger), single_candidates=len(singles), group_candidates=len(groups), total_candidates=len(singles)+len(groups)))
+    if not results or len({r['candidate_id'] for r in results}) != len(results):
+        raise ValueError('Empty pool or duplicate candidate IDs')
+    for name, expected in hashes.items():
+        if digest(evidence / name) != expected:
+            raise ValueError('Input changed during generation: ' + name)
+    out = base / 'candidate_preparation'
+    out.mkdir(parents=True, exist_ok=True)
+    for name, rows in [('draft_candidate_pool.csv', results), ('candidate_context_statistics.csv', stats)]:
+        with (out / name).open('w', encoding='utf-8-sig', newline='') as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows(rows)
+    summary = dict(source='Baltimore', scope='EXTERNAL_DEVELOPMENT_ALLOCATION_PROXY_NOT_OFFICIAL_TEST',
+        configuration=dict(max_single=args.max_single, group_pool_size=args.group_pool_size, max_group=args.max_group, group_sizes=[2,3,4,5]),
+        total_contexts=len(contexts), contexts_with_candidates=sum(r['total_candidates']>0 for r in stats),
+        candidate_objects=len(results), one_to_one_candidates=sum(r['ledger_count']==1 for r in results),
+        one_to_many_candidates=sum(r['ledger_count']>1 for r in results), exact_amount_candidates=sum(Decimal(r['amount_difference'])==0 for r in results),
+        duplicate_candidate_ids=0, historical_reference_file_loaded=False, amount_basis='RECORDED_PAYMENT_ALLOCATION_NOT_OPEN_BALANCE',
+        date_filter_applied=False, realistic_open_ledger_pool_verified=False, cross_source_leakage_verified=False,
+        official_labels=0, official_test_contexts=0, g0='PENDING', g1='NOT_COMPLETED', input_sha256=hashes,
+        output_sha256={name:digest(out/name) for name in ['draft_candidate_pool.csv','candidate_context_statistics.csv']})
+    (out/'candidate_generation_summary.json').write_text(json.dumps(summary, indent=2)+'\n', encoding='utf-8')
+    print(json.dumps(summary, indent=2))
+
+
 WORKFLOWS = {
+    'generate_baltimore_candidates': run_generate_baltimore_candidates,
     'generate_moteml_partitioned_candidates': run_generate_moteml_partitioned_candidates,
     'generate_moteml_candidates': run_generate_moteml_candidates,
     'generate_benchrec_candidates': run_generate_benchrec_candidates,

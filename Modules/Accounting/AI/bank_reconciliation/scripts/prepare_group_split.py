@@ -1938,7 +1938,160 @@ def run_audit_moteml_partition_leakage():
     print('Output:',out)
 
 
+def run_audit_cross_source_leakage():
+    """Screen observable cross-source similarities; never certify independence."""
+    import argparse
+    import csv
+    import hashlib
+    import json
+    from collections import defaultdict
+    from datetime import datetime, timezone, date, timedelta
+    from decimal import Decimal
+    from itertools import combinations
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--data-root', type=Path, required=True)
+    args = parser.parse_args()
+    root = args.data_root
+    hashes = {}
+
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    def checked(path, expected=None):
+        value = digest(path)
+        if expected is not None and value != expected:
+            raise ValueError(f'Checksum mismatch: {path}')
+        hashes[path.relative_to(root).as_posix()] = value
+        return path
+
+    def read(path, expected=None):
+        with checked(path, expected).open(encoding='utf-8-sig', newline='') as f:
+            return list(csv.DictReader(f))
+
+    def load(path):
+        return json.loads(checked(path).read_text(encoding='utf-8-sig'))
+
+    def amount(value):
+        n = Decimal(value)
+        if not n.is_finite():
+            raise ValueError('Non-finite amount')
+        return abs(n)
+
+    def day(value):
+        return date.fromisoformat(value[:10])
+
+    def add(index, key, record):
+        if not key or key in index:
+            raise ValueError(f'Missing or duplicate ID: {key}')
+        index[key] = record
+
+    m = root / 'MoteML'
+    partition = m / 'splits/week2_source_partition'
+    meta = load(partition / 'split_metadata.json')
+    m_rows = read(m / 'transformed/bank_transactions.csv', meta['input_sha256']['bank'])
+    assignments = read(partition / 'context_assignments.csv', meta['output_sha256']['context_assignments'])
+    splits = {}
+    for r in assignments:
+        add(splits, r['context_id'], r['split'])
+    if set(splits.values()) - {'draft_train', 'draft_validation', 'draft_test'}:
+        raise ValueError('Invalid MoteML partition')
+    mot = {}
+    for r in m_rows:
+        add(mot, r['context_id'], (amount(r['amount']), day(r['transaction_date']), splits[r['context_id']]))
+    if set(mot) != set(splits):
+        raise ValueError('MoteML context assignment mismatch')
+
+    b = root / 'Baltimore'
+    evidence = b / 'evidence'
+    summary = load(evidence / 'baltimore_evidence_summary.json')
+    for name, expected in summary['input_sha256'].items():
+        checked(b / 'raw' / name, expected)
+    for name, expected in summary['output_sha256'].items():
+        checked(evidence / name, expected)
+    balt = {}
+    for r in read(evidence / 'payment_contexts.csv', summary['output_sha256']['payment_contexts.csv']):
+        if r['split'] != 'external_development_evidence':
+            raise ValueError('Unexpected Baltimore split')
+        d = datetime.fromtimestamp(int(r['payment_date_epoch_ms']) / 1000, timezone.utc).date()
+        add(balt, r['context_id'], (amount(r['recorded_payment_amount']), d, r['split']))
+    if len(balt) != summary['screened_contexts']:
+        raise ValueError('Baltimore context count mismatch')
+
+    # Read both previously explored BenchRec partitions, not just selected contexts.
+    bench = {}
+    bench_skipped = 0
+    for part in ('train', 'eval'):
+        path = root / 'BenchRec/raw' / f'BenchRec_cash_v1.0_{part}.csv'
+        for r in read(path):
+            key = r['B_id'].strip()
+            if not key:
+                continue
+            if not r['B_amount'].strip() or not r['B_valueDate'].strip():
+                bench_skipped += 1
+                continue
+            try:
+                record = (amount(r['B_amount']), day(r['B_valueDate']), part)
+            except (ValueError, ArithmeticError):
+                bench_skipped += 1
+                continue
+            add(bench, part + ':' + key, record)
+    sources = {'BenchRec': bench, 'MoteML': mot, 'Baltimore': balt}
+    if any(not rows for rows in sources.values()):
+        raise ValueError('Empty source')
+    # Amount and date only. Equal values are review flags, not proof of duplication.
+    flags, comparisons = [], []
+    for left, right in combinations(sources, 2):
+        a, c = sources[left], sources[right]
+        lookup = defaultdict(list)
+        for key, (value, d, split) in c.items():
+            lookup[(value, d)].append((key, split))
+        exact = near = 0
+        for key, (value, d, split) in a.items():
+            for offset in range(-3, 4):
+                for other, other_split in lookup.get((value, d + timedelta(days=offset)), []):
+                    exact += int(offset == 0)
+                    near += int(offset != 0)
+                    flags.append(dict(source_a=left, context_a=key, split_a=split,
+                                      source_b=right, context_b=other, split_b=other_split,
+                                      amount=str(value), date_gap_days=abs(offset),
+                                      reason='EQUAL_AMOUNT_DATE' if offset == 0 else 'EQUAL_AMOUNT_NEAR_DATE',
+                                      review_status='PENDING_NOT_CONFIRMED_DUPLICATE'))
+        comparisons.append(dict(source_a=left, source_b=right, contexts_a=len(a), contexts_b=len(c),
+                                exact_amount_date_flags=exact, near_date_flags=near,
+                                literal_context_id_overlap=len(set(a) & set(c)),
+                                entity_identity_check='NOT_COMPARABLE',
+                                invoice_identity_check='NOT_COMPARABLE',
+                                semantic_duplicate_check='NOT_PERFORMED'))
+    for name, expected in hashes.items():
+        if digest(root / name) != expected:
+            raise ValueError(f'Input changed during audit: {name}')
+    out = root / 'assessment_reports/cross_source_leakage'
+    out.mkdir(parents=True, exist_ok=True)
+    files = {'cross_source_comparisons.csv': (comparisons, list(comparisons[0])),
+             'cross_source_transaction_review.csv': (flags, ['source_a','context_a','split_a','source_b','context_b','split_b','amount','date_gap_days','reason','review_status'])}
+    for name, (rows, fields) in files.items():
+        with (out / name).open('w', encoding='utf-8-sig', newline='') as f:
+            writer = csv.DictWriter(f, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(rows)
+    result = dict(scope='CROSS_SOURCE_AMOUNT_DATE_SCREENING_NOT_OFFICIAL',
+                  source_context_counts={name:len(rows) for name,rows in sources.items()},
+                  benchrec_unparseable_rows=bench_skipped, source_pairs=len(comparisons),
+                  comparisons=comparisons, total_review_flags=len(flags),
+                  date_window_days=3, amount_basis='ABSOLUTE_RECORDED_AMOUNT',
+                  currency_comparability_verified=False, entity_identity_verified=False,
+                  invoice_identity_verified=False, semantic_duplicate_audit_completed=False,
+                  cross_source_leakage_verified=False, official_test_contexts=0,
+                  g0='PENDING', g1='NOT_COMPLETED', input_sha256=hashes,
+                  output_sha256={name:digest(out/name) for name in files})
+    (out/'cross_source_leakage_summary.json').write_text(json.dumps(result,indent=4)+'\n',encoding='utf-8')
+    print(json.dumps(result,indent=4))
+
+
 WORKFLOWS = {
+    "audit_cross_source_leakage": run_audit_cross_source_leakage,
     "audit_moteml_partition_leakage": run_audit_moteml_partition_leakage,
     "prepare_moteml_source_split": run_prepare_moteml_source_split,
     'prepare_moteml_group_split': run_prepare_moteml_group_split,

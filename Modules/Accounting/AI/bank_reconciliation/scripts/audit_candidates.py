@@ -2138,7 +2138,144 @@ def run_audit_moteml_partitioned_candidates():
     run_audit_moteml_candidates(partitioned=True)
 
 
+def run_audit_baltimore_candidates():
+    """Audit historical allocation proxies; never assign official accounting labels."""
+    import argparse
+    import csv
+    import hashlib
+    import json
+    from collections import Counter, defaultdict
+    from decimal import Decimal
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--data-root', type=Path, required=True)
+    parser.add_argument('--hard-amount-ratio', default='0.01')
+    args = parser.parse_args()
+    ratio = Decimal(args.hard_amount_ratio)
+    if not ratio.is_finite() or not 0 <= ratio <= 1:
+        parser.error('Invalid amount threshold')
+    base = args.data_root / 'Baltimore'
+    evidence, prepared = base / 'evidence', base / 'candidate_preparation'
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    def require(condition, message):
+        if not condition:
+            raise ValueError(message)
+    def read(path, key):
+        with path.open(encoding='utf-8-sig', newline='') as stream:
+            rows = list(csv.DictReader(stream))
+        require(rows and all(r[key] for r in rows) and len({r[key] for r in rows}) == len(rows), 'Invalid IDs: '+path.name)
+        return {r[key]: r for r in rows}
+    def ids(value):
+        items = json.loads(value)
+        require(isinstance(items, list) and items and all(isinstance(x,str) and x for x in items) and len(set(items)) == len(items), 'Invalid allocation IDs')
+        return frozenset(items)
+    def amount(value):
+        x = Decimal(value)
+        require(x.is_finite() and x > 0, 'Invalid positive amount')
+        return x
+    ep = evidence / 'baltimore_evidence_summary.json'
+    gp = prepared / 'candidate_generation_summary.json'
+    meta = json.loads(ep.read_text(encoding='utf-8-sig'))
+    gen = json.loads(gp.read_text(encoding='utf-8-sig'))
+    require(meta['scope']=='BALTIMORE_EXTERNAL_DEVELOPMENT_EVIDENCE_NOT_OFFICIAL_TEST' and gen['scope']=='EXTERNAL_DEVELOPMENT_ALLOCATION_PROXY_NOT_OFFICIAL_TEST', 'Unexpected scope')
+    paths = {ep: digest(ep), gp: digest(gp)}
+    for folder, mapping in [(base/'raw',meta['input_sha256']), (evidence,meta['output_sha256']), (evidence,gen['input_sha256']), (prepared,gen['output_sha256'])]:
+        for name, expected in mapping.items():
+            path = folder / name
+            require(digest(path)==expected, 'Checksum mismatch: '+str(path))
+            paths[path] = expected
+    contexts = read(evidence/'payment_contexts.csv','context_id')
+    allocations = read(evidence/'allocation_records.csv','allocation_id')
+    refs = read(evidence/'historical_allocation_references.csv','context_id')
+    pool = read(prepared/'draft_candidate_pool.csv','candidate_id')
+    stats = read(prepared/'candidate_context_statistics.csv','context_id')
+    require(set(contexts)==set(refs)==set(stats), 'Context mismatch')
+    require(len(contexts)==meta['screened_contexts']==gen['total_contexts'] and len(allocations)==meta['screened_allocation_rows'] and len(pool)==gen['candidate_objects'], 'Count mismatch')
+    ledger = {k:amount(v['recorded_allocated_amount']) for k,v in allocations.items()}
+    require(all(v['amount_status']=='RECORDED_PAYMENT_ALLOCATION_NOT_OPEN_BALANCE' and not v['invoice_date'] and not v['open_amount'] for v in allocations.values()), 'Invalid allocation semantics')
+    groups = defaultdict(list)
+    for row in pool.values():
+        require(row['context_id'] in contexts, 'Unknown context')
+        groups[row['context_id']].append(row)
+    labels, coverage = [], []
+    counts, misses, types, hits = Counter(), Counter(), Counter(), Counter()
+    used_refs = set()
+    hit3 = hit5 = exact_amount = 0
+    reciprocal = 0.0
+    for cid, ctx in sorted(contexts.items()):
+        target = amount(ctx['recorded_payment_amount'])
+        ref = ids(refs[cid]['allocation_ids'])
+        require(ref <= ledger.keys() and not ref & used_refs, 'Unknown or reused reference allocation')
+        used_refs.update(ref)
+        require(sum((ledger[x] for x in ref),Decimal(0))==target, 'Reference amount mismatch')
+        require(refs[cid]['evidence_status']=='PUBLISHED_ALLOCATION_GROUP' and not refs[cid]['official_label'] and not refs[cid]['reviewer_id'], 'Unexpected official reference')
+        kind = 'ONE_TO_ONE' if len(ref)==1 else 'ONE_TO_MANY'
+        types[kind] += 1
+        rows = sorted(groups[cid],key=lambda r:int(r['heuristic_rank']))
+        require(len(rows)==int(stats[cid]['total_candidates']), 'Statistics mismatch')
+        require([int(r['heuristic_rank']) for r in rows]==list(range(1,len(rows)+1)), 'Rank mismatch')
+        seen, checked = set(), []
+        for row in rows:
+            members = ids(row['ledger_ids'])
+            require(members <= ledger.keys() and members not in seen, 'Unknown or duplicate candidate group')
+            seen.add(members)
+            total = sum((ledger[x] for x in members),Decimal(0))
+            gap = abs(target-total)
+            payload = json.dumps(['Baltimore',cid,sorted(members)],separators=(',',':'))
+            require(row['candidate_id']==hashlib.sha256(payload.encode()).hexdigest(), 'Candidate ID mismatch')
+            require(int(row['ledger_count'])==len(members) and row['candidate_type']==('ONE_TO_ONE' if len(members)==1 else 'ONE_TO_MANY'), 'Candidate type mismatch')
+            require(Decimal(row['bank_amount'])==target and Decimal(row['ledger_total'])==total and Decimal(row['amount_difference'])==gap and Decimal(row['relative_amount_difference'])==gap/target, 'Candidate amount mismatch')
+            require(row['source']=='Baltimore' and row['split']=='external_development_evidence' and row['candidate_status']=='ALLOCATION_PROXY_NOT_OFFICIAL' and row['currency_match']=='UNKNOWN' and row['cutoff_status']=='UNVERIFIED' and row['open_balance_status']=='UNVERIFIED' and not row['date_difference_days'] and not row['currency'] and not row['vendor_similarity'], 'Unexpected candidate semantics')
+            exact_amount += int(gap==0)
+            checked.append((row,members,gap))
+        rank = next((int(r['heuristic_rank']) for r,m,g in checked if m==ref),None)
+        reason = ''
+        if rank is not None:
+            hits[kind] += 1
+            hit3 += int(rank<=3)
+            hit5 += int(rank<=5)
+            reciprocal += 1/rank
+        else:
+            reason = 'EMPTY_POOL' if not rows else ('GROUP_SIZE_LIMIT' if len(ref)>1 and len(ref) not in gen['configuration']['group_sizes'] else 'POOL_LIMIT_OR_SEARCH_RESTRICTION')
+            misses[reason] += 1
+        for row,members,gap in checked:
+            hard = False
+            draft = ''
+            if members==ref:
+                status,draft = 'HISTORICAL_POSITIVE_CANDIDATE',1
+            elif rank is None:
+                status = 'UNKNOWN_REFERENCE_NOT_IN_POOL'
+            elif members & ref:
+                status = 'UNKNOWN_PARTIAL_REFERENCE'
+            else:
+                hard = gap/target <= ratio
+                status = 'HARD_NEGATIVE_REVIEW_CANDIDATE' if hard else 'NEGATIVE_REVIEW_CANDIDATE'
+            counts[status] += 1
+            labels.append(dict(source='Baltimore',context_id=cid,candidate_id=row['candidate_id'],candidate_type=row['candidate_type'],draft_reference_label=draft,draft_label_status=status,historical_reference_overlap=len(members&ref),hard_negative_candidate=hard,review_status='PENDING',relevance_label='',is_hard_negative=''))
+        coverage.append(dict(source='Baltimore',context_id=cid,reference_type=kind,reference_ledger_count=len(ref),candidate_count=len(rows),reference_found=rank is not None,reference_rank=rank if rank is not None else '',miss_reasons=reason,review_status='PENDING'))
+    require(used_refs==set(ledger) and len(labels)==len(pool) and exact_amount==gen['exact_amount_candidates'], 'Audit total mismatch')
+    require(all(digest(p)==h for p,h in paths.items()), 'Input changed during audit')
+    outputs = [('draft_candidate_label_audit.csv',labels),('candidate_reference_coverage.csv',coverage)]
+    for name,rows in outputs:
+        with (prepared/name).open('w',encoding='utf-8-sig',newline='') as stream:
+            writer=csv.DictWriter(stream,fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows(rows)
+    def percent(a,b):
+        return round(100*a/b,4) if b else None
+    n=len(contexts)
+    found=sum(hits.values())
+    hard=counts['HARD_NEGATIVE_REVIEW_CANDIDATE']
+    neg=counts['NEGATIVE_REVIEW_CANDIDATE']
+    summary=dict(source='Baltimore',scope='EXTERNAL_DEVELOPMENT_ALLOCATION_REFERENCE_AUDIT_NOT_OFFICIAL_TEST',total_contexts=n,total_candidates=len(pool),reference_found_contexts=found,reference_missing_contexts=n-found,reference_coverage_percent=percent(found,n),reference_hit_at_3_percent=percent(hit3,n),reference_hit_at_5_percent=percent(hit5,n),exploratory_reference_mrr=reciprocal/n,coverage_by_reference_type={k:dict(total=v,found=hits[k],coverage_percent=percent(hits[k],v)) for k,v in types.items()},draft_label_distribution=dict(counts),reference_miss_reasons=dict(misses),hard_negative_review_candidates=hard,negative_review_candidates=neg,hard_negative_review_percent=percent(hard,hard+neg),hard_negative_rule=dict(relative_amount_threshold=str(ratio),amount_only=True),verified_labels=0,official_test_contexts=0,open_balance_verified=False,official_cutoff_verified=False,cross_source_leakage_verified=False,g0='PENDING',g1='NOT_COMPLETED',input_sha256={str(p.relative_to(base)):h for p,h in paths.items()},output_sha256={name:digest(prepared/name) for name,_ in outputs})
+    (prepared/'candidate_coverage_summary.json').write_text(json.dumps(summary,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+    print(json.dumps(summary,indent=2,allow_nan=False))
+
+
 WORKFLOWS = {
+    'audit_baltimore_candidates': run_audit_baltimore_candidates,
     'audit_moteml_partitioned_candidates': run_audit_moteml_partitioned_candidates,
     'audit_moteml_candidates': run_audit_moteml_candidates,
     'audit_candidate_coverage': run_audit_candidate_coverage,

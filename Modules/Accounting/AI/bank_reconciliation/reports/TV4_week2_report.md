@@ -11,7 +11,7 @@
 | Main Flow | ACC-MF-06 |
 | Truy vết | ACC-FR-06 → ACC-MF-06 → ACC-AC-06 |
 | Luồng tích hợp | ACC-MF-04 |
-| Phiên bản | 1.1 |
+| Phiên bản | 1.2 |
 | Ngày lập | 01/01/2027 |
 | Trạng thái | Draft – Pending G0; G1 NOT_COMPLETED |
 
@@ -268,7 +268,7 @@ Checksum xác nhận tính toàn vẹn file, không xác nhận quyền sử d�
 
 | Chỉ tiêu | Yêu cầu | Kết quả | Trạng thái |
 |---|---|---|---|
-| DATA-01: nguồn và manifest | Truy vết, quyền sử dụng, checksum | 134/134; quyền còn chờ | PARTIAL |
+| DATA-01: nguồn và manifest | Truy vết, quyền sử dụng, checksum | 157/157 (v0.6); quyền còn chờ | PARTIAL |
 | Context độc lập | ≥500 | 2.486 dự thảo | DRAFT_COUNT_MET |
 | Candidate objects | ≥2.000 | 73.515 dự thảo | DRAFT_COUNT_MET |
 | DATA-02: labeled pairs | ≥5.000 | 0 xác minh; 5.000 chờ review | NOT_MET |
@@ -279,7 +279,7 @@ Checksum xác nhận tính toàn vẹn file, không xác nhận quyền sử d�
 | DATA-04: hard cases | Ca khó và kết hợp | 8 fixture chưa chạy | NOT_VERIFIED |
 | No-match/cold-start | Có bằng chứng phù hợp | Chưa xác minh | NOT_VERIFIED |
 | Independent review | Agreement và phân xử | 1.000 phiếu kép chuẩn bị; 0 review thực tế | NOT_VERIFIED |
-| Manifest | Checksum hợp lệ | 134/134 | VERIFIED |
+| Manifest v0.6 | Checksum hợp lệ | 157/157 | VERIFIED |
 
 ![G1 readiness](figures/20_g1_requirement_status.png)
 
@@ -293,7 +293,7 @@ Bổ sung tám biểu đồ (Figure 13–20), giữ tám biểu đồ tuần 1. 
 
 Cập nhật [README](../README.md), [schema và nguồn](../data_schema_and_sources.md), [hướng dẫn nhãn](../labeling_guidelines.md), [giao thức thực nghiệm](../experiment_protocol.md) lên v0.5 và lập báo cáo này. Không thay đổi báo cáo tuần 1.
 
-Các workflow mới đã được chạy theo log terminal tuần 2. Audit phiếu trống, audit cuối và verify-only 134/134 đã chạy trên dữ liệu thực tế. Chưa kiểm thử đầy đủ agreement có nhãn hoặc tái lập toàn bộ từ clean checkout. Hai commit chuẩn bị dữ liệu và candidate/split đã push; các cập nhật cuối chưa commit/push tại thời điểm lập báo cáo.
+Các workflow mới đã được chạy theo log terminal tuần 2. Audit phiếu trống, audit cuối và verify-only 134/134 đã chạy trên dữ liệu thực tế. Chưa kiểm thử đầy đủ agreement có nhãn hoặc tái lập toàn bộ từ clean checkout. Năm commit tuần 2 đến 5dfb335 đã push; đợt bổ sung sau đó chưa commit/push.
 
 ## 15. Hạn chế và kế hoạch tiếp theo
 
@@ -319,3 +319,36 @@ Source-first partition giải quyết tình trạng validation/test rỗng của
 - Integration Performed: False.
 
 Hồ sơ được trình Leader xem xét tiến độ tuần 2 và xác nhận điều kiện còn thiếu trước thực nghiệm chính thức.
+
+## Bổ sung minh chứng benchmark và liên nguồn (v0.6–v0.7)
+
+### Kết quả bổ sung ngày 01/01/2027
+
+MoteML là nguồn benchmark chính; BenchRec dùng khảo sát phát triển, Baltimore dùng minh chứng khảo sát bên ngoài. Không gộp các nguồn thành một tập test chính thức. Kiểm chứng lại 73.515 candidate, 5.000 cặp benchmark đã chọn và tổng tiền tham chiếu của 2.486 context bằng dữ liệu công bố. Kết quả 1.462 cặp trùng chính xác nhóm hóa đơn và 3.538 cặp không giao nhóm tham chiếu; 1.182 mẫu âm khó đề xuất (33,4087% của 3.538). Đây là nhãn theo định nghĩa benchmark, không khẳng định mọi nhóm khác là sai nghiệp vụ.
+
+| Phân vùng MoteML | Context | Candidate | Nhóm tham chiếu tìm được |
+|---|---:|---:|---:|
+| Draft train | 1.740 | 51.444 | 1.471 |
+| Draft validation | 373 | 11.098 | 319 |
+| Draft test | 373 | 10.973 | 323 |
+
+Baltimore: 2.000 dòng mẫu, 723 nhóm quan sát, 717 nhóm đầy đủ và cân bằng, 704 context qua sàng lọc, 1.805 dòng phân bổ. Sinh 21.120 ứng viên, audit tìm được 474/704 nhóm (67,3295%); một–một 473/474, một–nhiều 1/230. Tỷ lệ âm khó đề xuất 15,9618%. Dữ liệu là khoản phân bổ thanh toán lịch sử, không phải danh sách bút toán mở tại cutoff; không có căn cứ xác nhận số dư mở, tiền tệ, no-match hay cold-start. Quyền sử dụng cấp dataset còn chờ xác minh.
+
+Sàng lọc liên nguồn trên 104.213 dòng/context (101.023 BenchRec, 2.486 MoteML, 704 Baltimore) không phát hiện trùng ID hoặc trùng trị tuyệt đối số tiền trong cửa sổ ngày ±3. Không kết luận độc lập về nhà cung cấp, hóa đơn, tiền tệ hoặc trùng lặp ngữ nghĩa.
+
+Manifest v0.6 đã chạy verify-only PASS 157/157 (43 BenchRec, 80 MoteML, 15 Baltimore, 19 assessment). Audit bổ sung kiểm tra 65 file. Báo cáo `assessment_reports/G1_full_benchmark_recomputation.json` được tạo sau v0.6; quy trình v0.7 bổ sung đúng báo cáo này (dự kiến 158 file), không sửa các minh chứng đã hash. Chỉ ghi PASS v0.7 sau khi chạy xác minh thực tế.
+
+Hai bảng hỗ trợ phân loại 5.000 và 1.000 lượt dựa trên nhãn benchmark được giữ ngoài inventory nghiệm thu; không phải hai lượt gán nhãn độc lập. Review thực tế = 0; Cohen’s Kappa chưa đo được; nhãn nghiệp vụ xác minh = 0; test chính thức = 0. G0 PENDING, G1 NOT_COMPLETED. Chưa train, chưa baseline chính thức, chưa tích hợp.
+
+### Tình trạng bàn giao
+
+Năm commit tuần 2 đã được đồng bộ trước đợt bổ sung; các thay đổi sau commit `5dfb335` chưa được push tại thời điểm ghi nhận. Các lệnh nâng cấp và biểu đồ mới cần xác minh trên máy làm việc trước khi ghi nhận thành công. Báo cáo không thay cho phê duyệt G0/G1.
+
+
+## Bổ sung phạm vi benchmark lịch sử (01/01/2027)
+
+Theo thông tin Như Thảo cung cấp, Leader Phước đã đồng ý hướng benchmark lịch sử MoteML. Cần lưu văn bản/tin nhắn xác nhận phạm vi ngoại lệ DATA-04; chưa kiểm tra trực tiếp minh chứng này. Phạm vi nhãn là khớp chính xác nhóm hóa đơn lịch sử (1) hoặc không giao với nhóm lịch sử (0), không phải kết luận đúng/sai nghiệp vụ. Nhãn chủ quan và đánh giá độc lập không được giả lập.
+
+Audit phạm vi kiểm tra lại ID context, ledger, entity, candidate và 5.000 nhãn train; ngưỡng số lượng và hard negative đề xuất là tiêu chí kỹ thuật benchmark. Tập draft_test 373 context đã được khảo sát, không phải holdout chưa mở; 323 context tìm được nhóm lịch sử, 50 context thiếu nhóm không được gọi là no-match. Currency, open balance, cutoff, alias ngữ nghĩa và no-match chưa xác minh. G0 PENDING, G1 NOT_COMPLETED cho tới khi có nghiệm thu đúng thẩm quyền. Không train trong bước này.
+
+Lệnh mới: `audit_dataset_requirements.py --benchmark-scope --data-root <data-root> --output <data-root>/assessment_reports/G1_benchmark_scope_audit.json`; sau đó `build_dataset_manifest.py --benchmark-scope --data-root <data-root> --output <manifest>` nâng v0.7 lên v0.8 nếu toàn bộ checksum hợp lệ.
