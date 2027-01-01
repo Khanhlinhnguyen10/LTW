@@ -352,3 +352,17 @@ Theo thông tin Như Thảo cung cấp, Leader Phước đã đồng ý hướng
 Audit phạm vi kiểm tra lại ID context, ledger, entity, candidate và 5.000 nhãn train; ngưỡng số lượng và hard negative đề xuất là tiêu chí kỹ thuật benchmark. Tập draft_test 373 context đã được khảo sát, không phải holdout chưa mở; 323 context tìm được nhóm lịch sử, 50 context thiếu nhóm không được gọi là no-match. Currency, open balance, cutoff, alias ngữ nghĩa và no-match chưa xác minh. G0 PENDING, G1 NOT_COMPLETED cho tới khi có nghiệm thu đúng thẩm quyền. Không train trong bước này.
 
 Lệnh mới: `audit_dataset_requirements.py --benchmark-scope --data-root <data-root> --output <data-root>/assessment_reports/G1_benchmark_scope_audit.json`; sau đó `build_dataset_manifest.py --benchmark-scope --data-root <data-root> --output <manifest>` nâng v0.7 lên v0.8 nếu toàn bộ checksum hợp lệ.
+
+## Final benchmark scope
+
+- Scope status: COMPLETED_BENCHMARK_SCOPE
+- Leader agreement: reported by TV4.
+- Benchmark technical audit: PASS (6/6).
+- Contexts: 2486.
+- Candidate pairs: 73515.
+- Benchmark labeled pairs: 5000.
+- Proposed hard negatives: 33.41%.
+- Benchmark test contexts: 373.
+- Manifest checksum: 159/159 PASS.
+- Original gate acceptance and dataset limitations remain
+  separately documented in the audit and manifest.
