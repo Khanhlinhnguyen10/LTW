@@ -1,0 +1,3 @@
+target,direction,interval_position,observed_pattern,case_count
+y_inflow,UNDERFORECAST,ABOVE_P90,ACTUAL_ABOVE_2X_MEAN4,10
+y_outflow,UNDERFORECAST,ABOVE_P90,ACTUAL_ABOVE_2X_MEAN4,10
