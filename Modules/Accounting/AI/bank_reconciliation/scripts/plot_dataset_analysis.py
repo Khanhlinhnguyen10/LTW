@@ -1975,7 +1975,433 @@ def run_plot_week1_summary():
     main()
 
 
+def run_plot_week2_summary():
+    import argparse
+    import hashlib
+    import json
+    from pathlib import Path
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import StrMethodFormatter, PercentFormatter
+
+    parser = argparse.ArgumentParser(description='Week 2 exploratory dataset figures')
+    parser.add_argument('--data-root', required=True, type=Path)
+    parser.add_argument('--manifest', required=True, type=Path)
+    parser.add_argument('--output-dir', required=True, type=Path)
+    args = parser.parse_args()
+    manifest = json.loads(args.manifest.read_text(encoding='utf-8-sig'))
+    if manifest['manifest_version'] != '0.3' or not manifest['checksum_verification']['passed']:
+        raise ValueError('Verified manifest v0.3 required')
+    entries = [e for s in manifest['sources'] for e in s['files']] + manifest['assessment_files']
+    inventory = {e['path']: e['sha256'] for e in entries}
+
+    def read_evidence(relative):
+        content = (args.data_root / relative).read_bytes()
+        if hashlib.sha256(content).hexdigest() != inventory.get(relative):
+            raise ValueError(f'Evidence checksum mismatch: {relative}')
+        return json.loads(content.decode('utf-8-sig'))
+
+    coverage = read_evidence('MoteML/reports/candidate_coverage_summary.json')
+    hard = read_evidence('assessment_reports/week2_hard_case_summary.json')
+    split = read_evidence('MoteML/splits/week2_strict/split_metadata.json')
+    total = coverage['total_contexts']
+    candidates = coverage['total_candidates']
+    groups = coverage['coverage_by_reference_type']
+    distribution = coverage['draft_label_distribution']
+    exact = hard['exact_amount_hard_negative_candidates']
+    near = hard['near_amount_hard_negative_candidates']
+    hard_total = hard['hard_negative_review_candidates']
+    negative_total = hard_total + hard['negative_review_candidates']
+    counts = {r['split']: r['contexts'] for r in split['split_distribution']}
+    if (sum(distribution.values()) != candidates or sum(counts.values()) != total
+            or sum(g['total'] for g in groups.values()) != total
+            or sum(g['found'] for g in groups.values()) != coverage['reference_found_contexts']
+            or exact + near != hard_total or hard['total_candidates'] != candidates
+            or split['total_candidates'] != candidates or negative_total <= 0 or hard_total <= 0):
+        raise ValueError('Inconsistent week 2 evidence totals')
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    blue, teal, amber, gray, dark = '#315D7D', '#559A96', '#D5A04A', '#A5AFB8', '#263746'
+    plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 11,
+                         'axes.titlesize': 15, 'axes.titleweight': 'bold',
+                         'axes.spines.top': False, 'axes.spines.right': False,
+                         'text.color': dark, 'axes.axisbelow': True})
+
+    def save(fig, name, source, note):
+        fig.text(.03, .065, 'Source: ' + source, fontsize=9, color=dark)
+        fig.text(.03, .03, note, fontsize=9, color=dark)
+        fig.tight_layout(rect=(.02, .12, .98, .97))
+        path = args.output_dir / name
+        fig.savefig(path, dpi=220, facecolor='white')
+        plt.close(fig)
+        print(f'[OK] {path.name}')
+
+    rows = [groups['ONE_TO_ONE'], groups['ONE_TO_MANY'],
+            {'found': coverage['reference_found_contexts'], 'total': total}]
+    rates = [100 * r['found'] / r['total'] for r in rows]
+    fig, ax = plt.subplots(figsize=(10, 5.5))
+    bars = ax.bar(['One-to-one', 'One-to-many', 'Overall'], rates, color=[blue, teal, gray], width=.55)
+    ax.bar_label(bars, labels=[f"{v:.2f}%\n({r['found']:,}/{r['total']:,})" for v, r in zip(rates, rows)], padding=5)
+    ax.set_ylim(0, 120)
+    ax.yaxis.set_major_formatter(PercentFormatter(100))
+    ax.set_ylabel('Historical reference coverage')
+    ax.set_title('MoteML | Candidate reference coverage', loc='left')
+    ax.grid(axis='y', alpha=.18)
+    save(fig, '13_moteml_candidate_coverage.png', 'Week 2 candidate coverage audit.', 'Exploratory coverage, not model accuracy or official test performance.')
+
+    labels = {'NEGATIVE_REVIEW_CANDIDATE': 'Negative review',
+              'HARD_NEGATIVE_REVIEW_CANDIDATE': 'Hard negative review',
+              'UNKNOWN_REFERENCE_NOT_IN_POOL': 'Unknown - reference missing',
+              'UNKNOWN_PARTIAL_REFERENCE': 'Unknown - partial reference',
+              'HISTORICAL_POSITIVE_CANDIDATE': 'Historical positive'}
+    values = [distribution[k] for k in labels]
+    fig, ax = plt.subplots(figsize=(11, 5.8))
+    bars = ax.barh(list(labels.values()), values, color=[blue, amber, gray, gray, teal])
+    ax.bar_label(bars, labels=[f'{v:,} ({v/candidates:.2%})' for v in values], padding=5)
+    ax.set_xlim(0, max(values)*1.4)
+    ax.invert_yaxis()
+    ax.xaxis.set_major_formatter(StrMethodFormatter('{x:,.0f}'))
+    ax.set_xlabel('Candidate objects')
+    ax.set_title(f'MoteML | Draft labels (n={candidates:,})', loc='left')
+    ax.grid(axis='x', alpha=.18)
+    save(fig, '14_moteml_draft_labels.png', 'Week 2 candidate coverage audit.', 'Historical and review categories are not verified relevance labels.')
+
+    fig, ax = plt.subplots(figsize=(10, 5.5))
+    bars = ax.barh(['Exact amount', 'Near amount'], [exact, near], color=[blue, teal], height=.48)
+    ax.bar_label(bars, labels=[f'{v:,} ({v/hard_total:.2%})' for v in [exact, near]], padding=6)
+    ax.set_xlim(0, max(exact, near)*1.4)
+    ax.invert_yaxis()
+    ax.xaxis.set_major_formatter(StrMethodFormatter('{x:,.0f}'))
+    ax.set_xlabel('Hard negative review candidates')
+    ax.set_title(f'MoteML | Hard negative review ({hard_total/negative_total:.2%} of negative review pool)', loc='left', fontsize=13)
+    ax.grid(axis='x', alpha=.18)
+    save(fig, '15_moteml_hard_negative_review.png', 'Week 2 hard case audit.', 'Official hard negative ratio is not measurable without verified negative labels.')
+
+    actual = [100*counts['draft_'+k]/total for k in ['train', 'validation', 'test']]
+    fig, ax = plt.subplots(figsize=(10, 5.5))
+    x = range(3)
+    b1 = ax.bar([i-.18 for i in x], [70, 15, 15], .36, color=gray, label='Target')
+    b2 = ax.bar([i+.18 for i in x], actual, .36, color=blue, label='Actual draft')
+    ax.bar_label(b1, fmt='%.0f%%', padding=4)
+    ax.bar_label(b2, fmt='%.1f%%', padding=4)
+    ax.set_xticks(list(x), ['Train', 'Validation', 'Test'])
+    ax.set_ylim(0, 120)
+    ax.yaxis.set_major_formatter(PercentFormatter(100))
+    ax.set_ylabel('Share of contexts')
+    ax.set_title('MoteML | Strict group split feasibility', loc='left')
+    ax.legend(frameon=False)
+    ax.grid(axis='y', alpha=.18)
+    save(fig, '16_moteml_strict_group_split.png', 'Week 2 strict split metadata.', f"Components: {split['strict_components']}; official split: {split['official_training_split']}. Zero overlap alone is insufficient.")
+    print('WEEK 2 SUMMARY FIGURES COMPLETED: 4')
+    print('Evidence checksums verified: 3')
+    print('No training performed.')
+
+
+def run_plot_g1_summary():
+    import argparse
+    import csv
+    import hashlib
+    import io
+    import json
+    from pathlib import Path
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import PercentFormatter, StrMethodFormatter
+
+    parser = argparse.ArgumentParser(description='G1 readiness evidence figures')
+    for option in ('data-root', 'manifest', 'output-dir'):
+        parser.add_argument('--' + option, required=True, type=Path)
+    args = parser.parse_args()
+    manifest = json.loads(args.manifest.read_text(encoding='utf-8-sig'))
+    verification = manifest['checksum_verification']
+    entries = [e for s in manifest['sources'] for e in s['files']] + manifest['assessment_files']
+    inventory = {e['path']: e['sha256'] for e in entries}
+    if (manifest['manifest_version'] != '0.4' or not verification['passed']
+            or len(entries) != 119 or len(inventory) != 119 or verification['checked_files'] != 119):
+        raise ValueError('Verified manifest v0.4 with 119 unique entries required')
+    checked = []
+
+    def read_evidence(relative):
+        content = (args.data_root / relative).read_bytes()
+        if hashlib.sha256(content).hexdigest() != inventory.get(relative):
+            raise ValueError(f'Evidence checksum mismatch: {relative}')
+        checked.append(relative)
+        text = content.decode('utf-8-sig')
+        return json.loads(text) if relative.endswith('.json') else list(csv.DictReader(io.StringIO(text)))
+
+    base = 'MoteML/splits/week2_source_partition/'
+    split = read_evidence(base + 'split_metadata.json')
+    coverage = read_evidence(base + 'candidates/candidate_coverage_summary.json')
+    review = read_evidence(base + 'review_preparation/review_preparation_summary.json')
+    matrix = read_evidence('assessment_reports/g1_dataset_requirement_matrix.csv')
+    leakage = read_evidence(base + 'extended_leakage_audit/extended_leakage_summary.json')
+    total = coverage['total_contexts']
+    counts = {r['split']: r['contexts'] for r in split['split_distribution']}
+    split_names = ['draft_train', 'draft_validation', 'draft_test']
+    groups = coverage['coverage_by_reference_type']
+    selected = review['selection_distribution']
+    keys = ['HISTORICAL_POSITIVE_CANDIDATE', 'HARD_NEGATIVE_REVIEW_CANDIDATE', 'NEGATIVE_REVIEW_CANDIDATE']
+    values = [selected[k] for k in keys]
+    requirements = {r['requirement_id']: r for r in matrix}
+    if (set(counts) != set(split_names) or sum(counts.values()) != total
+            or split['total_contexts'] != total or not all(counts.values())
+            or not split['source_partition_feasible']
+            or sum(g['total'] for g in groups.values()) != total
+            or sum(g['found'] for g in groups.values()) != coverage['reference_found_contexts']
+            or sum(coverage['draft_label_distribution'].values()) != coverage['total_candidates']
+            or sum(values) != review['selected_pairs'] or values[1] + values[2] <= 0
+            or abs(100 * values[1] / (values[1] + values[2]) - review['proposed_hard_negative_percent']) > .001
+            or int(requirements['DATA-CONTEXT']['observed']) != total
+            or int(requirements['DATA-CANDIDATE']['observed']) != coverage['total_candidates']
+            or int(requirements['DATA-LABEL']['observed']) != review['verified_labels_generated']
+            or int(requirements['DATA-TEST']['observed']) != coverage['official_test_contexts']
+            or coverage['official_test_evaluation'] or review['validation_test_resampled']):
+        raise ValueError('Inconsistent G1 evidence')
+
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    blue, teal, amber, gray, dark = '#315D7D', '#559A96', '#D5A04A', '#A5AFB8', '#263746'
+    plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 11,
+                         'axes.titlesize': 15, 'axes.titleweight': 'bold',
+                         'axes.spines.top': False, 'axes.spines.right': False,
+                         'text.color': dark, 'axes.axisbelow': True})
+
+    def save(fig, name, source, note):
+        fig.text(.03, .065, 'Source: ' + source, fontsize=9, color=dark)
+        fig.text(.03, .03, note, fontsize=9, color=dark)
+        fig.tight_layout(rect=(.02, .12, .98, .97))
+        path = args.output_dir / name
+        fig.savefig(path, dpi=220, facecolor='white')
+        plt.close(fig)
+        print(f'[OK] {path.name}')
+
+    fig, ax = plt.subplots(figsize=(10, 5.5))
+    x = range(3)
+    actual = [100 * counts[k] / total for k in split_names]
+    b1 = ax.bar([i-.18 for i in x], [70, 15, 15], .36, color=gray, label='Target')
+    b2 = ax.bar([i+.18 for i in x], actual, .36, color=blue, label='Draft partition')
+    ax.bar_label(b1, fmt='%.0f%%', padding=4)
+    ax.bar_label(b2, labels=[f'{counts[k]:,}\n({v:.2f}%)' for k, v in zip(split_names, actual)], padding=4)
+    ax.set_xticks(list(x), ['Train', 'Validation', 'Test'])
+    ax.set_ylim(0, 110)
+    ax.yaxis.set_major_formatter(PercentFormatter(100))
+    ax.set_ylabel('Share of contexts')
+    ax.set_title('MoteML | Source-first partition', loc='left')
+    ax.legend(frameon=False)
+    ax.grid(axis='y', alpha=.18)
+    save(fig, '17_moteml_source_partition.png', 'Source partition metadata.',
+         f"Components: {split['context_components']:,}; unresolved alias flags: {leakage['entity_alias_flags']}. Not an official split.")
+
+    rows = [groups['ONE_TO_ONE'], groups['ONE_TO_MANY'],
+            {'found': coverage['reference_found_contexts'], 'total': total}]
+    rates = [100 * r['found'] / r['total'] for r in rows]
+    fig, ax = plt.subplots(figsize=(10, 5.5))
+    bars = ax.bar(['One-to-one', 'One-to-many', 'Overall'], rates, color=[blue, teal, gray], width=.55)
+    ax.bar_label(bars, labels=[f"{v:.2f}%\n({r['found']:,}/{r['total']:,})" for v, r in zip(rates, rows)], padding=5)
+    ax.set_ylim(0, 120)
+    ax.yaxis.set_major_formatter(PercentFormatter(100))
+    ax.set_ylabel('Historical reference coverage')
+    ax.set_title('MoteML | Partitioned candidate coverage', loc='left')
+    ax.grid(axis='y', alpha=.18)
+    save(fig, '18_moteml_partitioned_coverage.png', 'Partitioned candidate coverage audit.',
+         'Exploratory reference coverage, not model accuracy or official test performance.')
+
+    fig, ax = plt.subplots(figsize=(10, 5.5))
+    bars = ax.barh(['Historical positive', 'Hard negative review', 'Ordinary negative review'], values, color=[teal, amber, blue])
+    ax.bar_label(bars, labels=[f'{v:,} ({v/sum(values):.2%})' for v in values], padding=5)
+    ax.set_xlim(0, max(values)*1.4)
+    ax.invert_yaxis()
+    ax.xaxis.set_major_formatter(StrMethodFormatter('{x:,.0f}'))
+    ax.set_xlabel('Selected training review pairs')
+    ax.set_title(f'MoteML | Review preparation (n={sum(values):,})', loc='left')
+    ax.grid(axis='x', alpha=.18)
+    save(fig, '19_moteml_review_preparation.png', 'Training review preparation summary.',
+         f"Proposed hard negatives: {review['proposed_hard_negative_percent']:.2f}% of proposed negatives; verified labels: {review['verified_labels_generated']:,}.")
+
+    fig, ax = plt.subplots(figsize=(12, 7))
+    ax.axis('off')
+    ax.set_title('G1 | Dataset requirement status', loc='left', pad=15)
+    cells = [[r['requirement'], r['threshold'], r['observed'], r['status'].replace('_', ' ')] for r in matrix]
+    for r, cell in zip(matrix, cells):
+        if r['requirement_id'] == 'DATA-MANIFEST':
+            cell[2], cell[3] = f"{verification['checked_files']} / {len(entries)} files", 'CHECKSUM PASS'
+    table = ax.table(cellText=cells, colLabels=['Requirement', 'Threshold', 'Observed', 'Status'],
+                     colWidths=[.32, .13, .20, .35], cellLoc='left', bbox=[0, .02, 1, .92])
+    table.auto_set_font_size(False)
+    table.set_fontsize(9)
+    for (row, col), cell in table.get_celld().items():
+        cell.set_edgecolor('white')
+        cell.set_facecolor(blue if row == 0 else ('#E8EDF1' if row % 2 else '#F5F7F9'))
+        if row == 0:
+            cell.set_text_props(color='white', weight='bold')
+        elif col == 3:
+            cell.set_text_props(color=dark, weight='bold')
+    save(fig, '20_g1_requirement_status.png', 'G1 readiness matrix and manifest v0.4 verification.',
+         'Manifest status updated from verified inventory; G0 pending, G1 not completed.')
+    print('G1 SUMMARY FIGURES COMPLETED: 4')
+    print('Evidence checksums verified:', len(checked))
+    print('No training performed.')
+
+
+def run_plot_final_review_summary():
+    """Update figures 19 and 20 using the final Week 2 evidence."""
+    import argparse
+    import csv
+    import hashlib
+    import io
+    import json
+    from pathlib import Path
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import StrMethodFormatter
+
+    parser = argparse.ArgumentParser(description=run_plot_final_review_summary.__doc__)
+    for option in ('data-root', 'manifest', 'output-dir'):
+        parser.add_argument('--' + option, required=True, type=Path)
+    args = parser.parse_args()
+    manifest = json.loads(args.manifest.read_text(encoding='utf-8-sig'))
+    verification = manifest['checksum_verification']
+    entries = [e for s in manifest['sources'] for e in s['files']] + manifest['assessment_files']
+    inventory = {e['path']: e['sha256'] for e in entries}
+    if (manifest['manifest_version'] != '0.5' or not verification['passed']
+            or verification['failures'] or len(entries) != 134 or len(inventory) != 134
+            or verification['checked_files'] != len(entries)):
+        raise ValueError('Verified manifest v0.5 with 134 unique entries required')
+
+    checked = []
+    def read_evidence(relative):
+        content = (args.data_root / relative).read_bytes()
+        if hashlib.sha256(content).hexdigest() != inventory.get(relative):
+            raise ValueError(f'Evidence checksum mismatch: {relative}')
+        checked.append(relative)
+        text = content.decode('utf-8-sig')
+        return json.loads(text) if relative.endswith('.json') else list(csv.DictReader(io.StringIO(text)))
+
+    base = 'MoteML/splits/week2_source_partition/'
+    original = read_evidence(base + 'review_preparation/review_preparation_summary.json')
+    revised = read_evidence(base + 'ambiguity_review/ambiguity_review_summary.json')
+    plan = read_evidence(base + 'independent_review/review_plan.json')
+    pending = read_evidence(base + 'independent_review/pending_review_audit.json')
+    audit = read_evidence('assessment_reports/g1_final_requirement_summary.json')
+    matrix = read_evidence('assessment_reports/g1_final_requirement_matrix.csv')
+    keys = ['HISTORICAL_POSITIVE_CANDIDATE', 'HARD_NEGATIVE_REVIEW_CANDIDATE', 'NEGATIVE_REVIEW_CANDIDATE']
+    before = [original['selection_distribution'][key] for key in keys]
+    after = [revised['revised_selection_distribution'][key] for key in keys]
+    held = revised['held_unknown_pairs']
+    total = revised['revised_review_pairs']
+    if (set(original['selection_distribution']) != set(keys)
+            or set(revised['revised_selection_distribution']) != set(keys)
+            or any(v < 0 for v in before + after)
+            or sum(before) != original['selected_pairs']
+            or sum(before) != total or total != 5000
+            or sum(after) != total or revised['original_pairs'] != total
+            or not 0 <= held <= before[1]
+            or revised['held_distribution'] != {keys[1]: held}
+            or before[0] != after[0] or before[1] - after[1] != held
+            or after[2] - before[2] != held or revised['replacement_pairs'] != held
+            or revised['validation_test_resampled'] or not revised['original_queue_preserved']
+            or before[1] + before[2] <= 0 or after[1] + after[2] <= 0):
+        raise ValueError('Inconsistent review preparation counts')
+    rates = [100 * v[1] / (v[1] + v[2]) for v in (before, after)]
+    if (abs(rates[0] - original['proposed_hard_negative_percent']) > .001
+            or abs(rates[1] - revised['proposed_hard_negative_percent']) > .001
+            or plan['primary_pairs'] != total or not 0 <= plan['double_review_pairs'] <= total
+            or abs(100 * plan['double_review_pairs'] / total - plan['double_review_percent']) > .001):
+        raise ValueError('Inconsistent hard negative or review plan statistics')
+    if (audit['scope'] != 'WEEK_2_FINAL_REVIEW_READINESS'
+            or manifest['g1_final_review_audit'] != audit
+            or audit['requirements_satisfied'] or audit['approval'] != {'G0': 'PENDING', 'G1': 'NOT_COMPLETED'}
+            or any(audit['final_review'][k] != v for k, v in (
+                ('ambiguity', revised), ('review_plan', plan), ('pending_review_audit', pending)))
+            or any(pending[k] != 0 for k in ('primary_completed', 'secondary_completed', 'paired_completed', 'verified_labels_generated', 'official_test_contexts'))
+            or pending['reviewed_hard_negative_percent'] is not None
+            or pending['relevance_agreement']['cohen_kappa'] is not None
+            or revised['verified_labels_generated'] != 0 or revised['official_hard_negative_percent'] is not None):
+        raise ValueError('Unexpected final readiness state')
+    # Compare CSV and JSON audit records, including empty cells representing null.
+    expected = [{key: '' if value is None else str(value) for key, value in row.items()}
+                for row in audit['requirements']]
+    if matrix != expected:
+        raise ValueError('Final audit matrix differs from JSON summary')
+    requirements = {r['requirement_id']: r for r in matrix}
+    if (len(requirements) != len(matrix)
+            or requirements['DATA-LABEL']['observed'] != '0'
+            or requirements['DATA-TEST']['observed'] != '0'
+            or requirements['DATA-HARD-NEGATIVE']['observed'] != ''
+            or requirements['DATA-MANIFEST']['status'] != 'UPDATE_REQUIRED'):
+        raise ValueError('Unexpected requirement matrix values')
+
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    blue, teal, amber, gray, dark = '#315D7D', '#559A96', '#D5A04A', '#A5AFB8', '#263746'
+    plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 11,
+                         'axes.titlesize': 15, 'axes.titleweight': 'bold',
+                         'axes.spines.top': False, 'axes.spines.right': False,
+                         'text.color': dark, 'axes.axisbelow': True})
+
+    def save(fig, name, source, note):
+        fig.text(.03, .065, 'Source: ' + source, fontsize=9, color=dark)
+        fig.text(.03, .03, note, fontsize=9, color=dark)
+        fig.tight_layout(rect=(.02, .12, .98, .97))
+        path = args.output_dir / name
+        fig.savefig(path, dpi=220, facecolor='white')
+        plt.close(fig)
+        print(f'[OK] {path.name}')
+
+    fig, ax = plt.subplots(figsize=(11, 6.5))
+    positions = range(3)
+    bars1 = ax.barh([i-.18 for i in positions], before, .32, color=gray, label='Before screening')
+    bars2 = ax.barh([i+.18 for i in positions], after, .32, color=blue, label='After screening')
+    for bars, values in ((bars1, before), (bars2, after)):
+        ax.bar_label(bars, labels=[f'{v:,}' for v in values], padding=5)
+    ax.set_yticks(list(positions), ['Historical positive', 'Hard negative review', 'Ordinary negative review'])
+    ax.invert_yaxis()
+    ax.set_xlim(0, max(before + after) * 1.38)
+    ax.xaxis.set_major_formatter(StrMethodFormatter('{x:,.0f}'))
+    ax.set_xlabel('Draft training review pairs (5,000 per queue)')
+    ax.set_title('MoteML | Review preparation after ambiguity screening', loc='left', pad=16)
+    ax.legend(frameon=False, loc='upper right')
+    ax.grid(axis='x', alpha=.18)
+    ax.text(.98, .48, f'{held:,} ambiguous pairs held separately\n{held:,} ordinary replacements\n'
+            f'Proposed hard negative share:\n{rates[0]:.2f}% to {rates[1]:.2f}% (floor: 30%)',
+            transform=ax.transAxes, ha='right', va='center', fontsize=10,
+            bbox={'facecolor': 'white', 'edgecolor': '#D9E0E5', 'boxstyle': 'round,pad=.5'})
+    save(fig, '19_moteml_review_preparation.png', 'Original review and ambiguity screening summaries, manifest v0.5.',
+         f"Double review prepared: {plan['double_review_pairs']:,}/{total:,}; actual paired reviews: {pending['paired_completed']}; verified labels: 0.")
+
+    fig, ax = plt.subplots(figsize=(12, 7))
+    ax.axis('off')
+    ax.set_title('G1 | Final dataset requirement readiness', loc='left', pad=15)
+    cells = []
+    for row in matrix:
+        observed = row['observed'] or 'Not measurable'
+        status = row['status'].replace('_', ' ')
+        if row['requirement_id'] == 'DATA-MANIFEST':
+            observed = f"{verification['checked_files']} / {len(entries)} files"
+            status = 'CHECKSUM PASS'
+        cells.append([row['requirement'], row['threshold'], observed, status])
+    table = ax.table(cellText=cells, colLabels=['Requirement', 'Threshold', 'Observed', 'Status'],
+                     colWidths=[.32, .13, .20, .35], cellLoc='left', bbox=[0, .02, 1, .92])
+    table.auto_set_font_size(False)
+    table.set_fontsize(9)
+    for (row, col), cell in table.get_celld().items():
+        cell.set_edgecolor('white')
+        cell.set_facecolor(blue if row == 0 else ('#E8EDF1' if row % 2 else '#F5F7F9'))
+        if row == 0:
+            cell.set_text_props(color='white', weight='bold')
+        elif col == 3:
+            cell.set_text_props(color=dark, weight='bold')
+    save(fig, '20_g1_requirement_status.png', 'Final G1 readiness matrix and recorded manifest v0.5 verification.',
+         'Draft quantities are not verified labels or official test evidence. G0 pending; G1 not completed.')
+    print('FINAL REVIEW FIGURES UPDATED: 2')
+    print('Evidence checksums verified:', len(checked))
+    print('No training performed.')
+
+
 WORKFLOWS = {
+    "plot_final_review_summary": run_plot_final_review_summary,
+    "plot_g1_summary": run_plot_g1_summary,
+    "plot_week2_summary": run_plot_week2_summary,
     'eda_bank_reconciliation': run_eda_bank_reconciliation,
     'plot_reference_distribution': run_plot_reference_distribution,
     'plot_week1_summary': run_plot_week1_summary,
