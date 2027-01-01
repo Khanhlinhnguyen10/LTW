@@ -1890,7 +1890,257 @@ def run_audit_candidate_coverage_v2():
     main()
 
 
+def run_audit_moteml_candidates(partitioned=False):
+    """Compare the frozen exploratory pool with historical invoice references."""
+    import argparse
+    import json
+    import re
+    import hashlib
+    from itertools import combinations
+    from collections import Counter, defaultdict
+    from decimal import Decimal
+    from pathlib import Path
+
+    import pandas as pd
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--data-root', type=Path, required=True)
+    parser.add_argument('--hard-amount-ratio', default='0.01')
+    parser.add_argument('--hard-date-days', type=int, default=3)
+    args = parser.parse_args()
+    ratio = Decimal(args.hard_amount_ratio)
+    if not ratio.is_finite() or ratio < 0 or args.hard_date_days < 0:
+        parser.error('Invalid hard-negative thresholds')
+    base = args.data_root / 'MoteML'
+    prepared, transformed, reports = (base / name for name in ('candidate_preparation', 'transformed', 'reports'))
+
+    def read(path, key):
+        frame = pd.read_csv(path, dtype=str, keep_default_na=False)
+        if frame[key].str.strip().eq('').any() or frame[key].duplicated().any():
+            raise ValueError(f'Missing or duplicate {key}: {path.name}')
+        return frame
+
+    def normalize(value):
+        return re.sub(r'\s*&\s*', '&', ' '.join(value.upper().split()))
+
+    contexts = read(prepared / 'draft_contexts.csv', 'context_id')
+    context_path = prepared / 'draft_contexts.csv'
+    partition = base / 'splits' / 'week2_source_partition'
+    if partitioned:
+        prepared = reports = partition / 'candidates'
+    pool = read(prepared / 'draft_candidate_pool.csv', 'candidate_id')
+    refs = read(transformed / 'matching_references.csv', 'context_id')
+    ledger = read(transformed / 'ledger_invoices.csv', 'ledger_id')
+    generation_path = reports / 'candidate_generation_summary.json'
+    generation = json.loads(generation_path.read_text(encoding='utf-8'))
+    config = generation['configuration']
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    context_split, ledger_split = {}, {}
+    split_names = ('draft_train', 'draft_validation', 'draft_test')
+    input_hashes = {}
+    if partitioned:
+        metadata_path = partition / 'split_metadata.json'
+        metadata = json.loads(metadata_path.read_text(encoding='utf-8'))
+        if not metadata['source_partition_feasible'] or metadata['total_detected_overlap'] != 0:
+            raise ValueError('Source partition not feasible')
+        paths = {'context_assignments': partition / 'context_assignments.csv',
+                 'ledger_assignments': partition / 'ledger_assignments.csv',
+                 'partition_metadata': metadata_path, 'contexts': context_path,
+                 'ledger': transformed / 'ledger_invoices.csv',
+                 'bank': transformed / 'bank_transactions.csv'}
+        for name, path in paths.items():
+            if digest(path) != generation['input_sha256'][name]:
+                raise ValueError(f'Generation input checksum mismatch: {name}')
+            input_hashes[name] = digest(path)
+        for name, path in [('references', transformed / 'matching_references.csv'),
+                           ('payments', transformed / 'payment_references.csv')]:
+            if digest(path) != metadata['input_sha256'][name]:
+                raise ValueError(f'Source checksum mismatch: {name}')
+            input_hashes[name] = digest(path)
+        for name in ('draft_candidate_pool.csv', 'candidate_context_statistics.csv', 'candidate_leakage_report.csv'):
+            if digest(prepared / name) != generation['output_sha256'][name]:
+                raise ValueError(f'Generation output checksum mismatch: {name}')
+            input_hashes[name] = digest(prepared / name)
+        input_hashes['generation_summary'] = digest(generation_path)
+        for name, key, frame, mapping in [('context_assignments', 'context_id', contexts, context_split),
+                                           ('ledger_assignments', 'ledger_id', ledger, ledger_split)]:
+            assignments = read(paths[name], key)
+            if digest(paths[name]) != metadata['output_sha256'][name]:
+                raise ValueError(f'Partition checksum mismatch: {name}')
+            if set(assignments[key]) != set(frame[key]) or not assignments.split.isin(split_names).all():
+                raise ValueError(f'Invalid assignments: {name}')
+            if not assignments.set_index(key).region.sort_index().equals(frame.set_index(key).region.sort_index()):
+                raise ValueError(f'Assignment region mismatch: {name}')
+            mapping.update(zip(assignments[key], assignments.split))
+        if set(context_split.values()) != set(split_names) or set(ledger_split.values()) != set(split_names):
+            raise ValueError('Empty source partition')
+        if len(pool) != generation['candidate_objects'] or len(contexts) != generation['total_contexts']:
+            raise ValueError('Generation count mismatch')
+        if not pool.split.eq(pool.context_id.map(context_split)).all():
+            raise ValueError('Candidate context split mismatch')
+    used = defaultdict(set)
+    if contexts.empty or set(contexts.context_id) != set(refs.context_id) or not set(pool.context_id) <= set(contexts.context_id):
+        raise ValueError('Context/reference/pool mismatch')
+    ref_index = refs.set_index('context_id').to_dict('index')
+    ledger_index = ledger.set_index('ledger_id').to_dict('index')
+    lookup = defaultdict(list)
+    for row in ledger.itertuples(index=False):
+        lookup[(row.region, normalize(row.vendor), row.invoice_id)].append(row.ledger_id)
+    if any(len(ids) > 1 for ids in lookup.values()):
+        raise ValueError('Normalized invoice key collision')
+    pool['heuristic_rank'] = pool.heuristic_rank.map(int)
+    groups = {key: list(group.sort_values('heuristic_rank').itertuples(index=False)) for key, group in pool.groupby('context_id')}
+    labels, coverage = [], []
+    counts, misses, totals, hits = Counter(), Counter(), Counter(), Counter()
+    resolved = normalized = found = hit3 = hit5 = negative_refs = negative_misses = 0
+    reciprocal = 0.0
+    for ctx in contexts.itertuples(index=False):
+        ref = ref_index[ctx.context_id]
+        if ref['region'] != ctx.region:
+            raise ValueError('Reference region mismatch')
+        invoice_ids = [x.strip() for x in ref['reference_invoice_ids'].split(';')]
+        keys = [lookup.get((ctx.region, normalize(ref['reference_vendor']), x), []) for x in invoice_ids]
+        valid = bool(invoice_ids) and all(invoice_ids) and len(set(invoice_ids)) == len(invoice_ids) and all(len(x) == 1 for x in keys)
+        reference_ids = set(x[0] for x in keys) if valid else set()
+        if partitioned and valid and any(ledger_split[x] != context_split[ctx.context_id] for x in reference_ids):
+            raise ValueError('Cross-split reference ledger')
+        alias = valid and any(ledger_index[x]['vendor'] != ref['reference_vendor'] for x in reference_ids)
+        normalized += int(alias)
+        resolved += int(valid)
+        kind = 'ONE_TO_ONE' if len(invoice_ids) == 1 else 'ONE_TO_MANY'
+        totals[kind] += 1
+        rows = groups.get(ctx.context_id, [])
+        if [r.heuristic_rank for r in rows] != list(range(1, len(rows)+1)):
+            raise ValueError('Invalid candidate ranks')
+        sets = []
+        seen = set()
+        for row in rows:
+            ids = json.loads(row.ledger_ids)
+            if not isinstance(ids, list) or not ids or len(ids) != len(set(ids)) or not set(ids) <= ledger_index.keys():
+                raise ValueError('Invalid candidate ledger IDs')
+            if row.region != ctx.region or any(ledger_index[x]['region'] != ctx.region for x in ids):
+                raise ValueError('Candidate region mismatch')
+            if partitioned:
+                split = context_split[ctx.context_id]
+                if any(ledger_split[x] != split for x in ids):
+                    raise ValueError('Cross-split candidate ledger')
+                used[split].update(ids)
+            key = frozenset(ids)
+            if key in seen:
+                raise ValueError('Duplicate candidate group')
+            seen.add(key)
+            sets.append((row, key))
+        rank = next((r.heuristic_rank for r, ids in sets if valid and ids == reference_ids), None)
+        reasons = set()
+        negative = valid and any(Decimal(ledger_index[x]['recorded_amount']) < 0 for x in reference_ids)
+        negative_refs += int(negative)
+        if rank is not None:
+            found += 1
+            hits[kind] += 1
+            hit3 += int(rank <= 3)
+            hit5 += int(rank <= 5)
+            reciprocal += 1 / rank
+        else:
+            negative_misses += int(negative)
+            if not valid:
+                reasons.add('UNRESOLVED_REFERENCE')
+            else:
+                if not rows:
+                    reasons.add('EMPTY_POOL')
+                if len(reference_ids) > 1 and len(reference_ids) not in config['group_sizes']:
+                    reasons.add('GROUP_SIZE_LIMIT')
+                cutoff = pd.Timestamp(ctx.provisional_cutoff)
+                for lid in reference_ids:
+                    item = ledger_index[lid]
+                    value = Decimal(item['recorded_amount'])
+                    date = pd.to_datetime(item['invoice_date'], errors='coerce')
+                    if value <= 0:
+                        reasons.add('NONPOSITIVE_AMOUNT_FILTER')
+                    if pd.isna(date):
+                        reasons.add('INVALID_DATE')
+                    elif date > cutoff:
+                        reasons.add('FUTURE_INVOICE_FILTER')
+                    elif date < cutoff - pd.Timedelta(days=config['window_days']):
+                        reasons.add('DATE_WINDOW_FILTER')
+                if not reasons:
+                    reasons.add('POOL_LIMIT_OR_SEARCH_RESTRICTION')
+            misses.update(reasons)
+        for row, ids in sets:
+            overlap = len(ids & reference_ids)
+            hard = False
+            draft = None
+            if not valid:
+                status = 'UNKNOWN_UNRESOLVED_REFERENCE'
+            elif ids == reference_ids:
+                status, draft = 'HISTORICAL_POSITIVE_CANDIDATE', 1
+            elif rank is None:
+                status = 'UNKNOWN_REFERENCE_NOT_IN_POOL'
+            elif overlap:
+                status = 'UNKNOWN_PARTIAL_REFERENCE'
+            else:
+                gap = Decimal(row.amount_difference)
+                relative = Decimal(row.relative_amount_difference)
+                hard = gap == 0 or (relative <= ratio and float(row.date_difference_days) <= args.hard_date_days)
+                status = 'HARD_NEGATIVE_REVIEW_CANDIDATE' if hard else 'NEGATIVE_REVIEW_CANDIDATE'
+            counts[status] += 1
+            labels.append(dict(source='MoteML', region=ctx.region, context_id=ctx.context_id, candidate_id=row.candidate_id, candidate_type=row.candidate_type, draft_reference_label=draft, draft_label_status=status, historical_reference_overlap=overlap, hard_negative_candidate=hard, review_status='PENDING', relevance_label=None, is_hard_negative=None))
+        coverage.append(dict(source='MoteML', region=ctx.region, context_id=ctx.context_id, reference_type=kind, reference_ledger_count=len(invoice_ids), reference_resolved=valid, normalized_reference=alias, reference_contains_negative_amount=negative, candidate_count=len(rows), reference_found=rank is not None, reference_rank=rank, miss_reasons='|'.join(sorted(reasons)), review_status='PENDING'))
+    if len(labels) != len(pool) or len(coverage) != len(contexts):
+        raise ValueError('Audit count mismatch')
+    n = len(contexts)
+    hard = counts['HARD_NEGATIVE_REVIEW_CANDIDATE']
+    neg = counts['NEGATIVE_REVIEW_CANDIDATE']
+    def percent(a, b):
+        return round(100*a/b, 4) if b else None
+    summary = dict(source='MoteML', status='DRAFT_PENDING_G0', total_contexts=n, total_candidates=len(pool), resolved_reference_contexts=resolved, normalized_reference_contexts=normalized, unresolved_reference_contexts=n-resolved, reference_found_contexts=found, reference_missing_contexts=n-found, reference_coverage_percent=percent(found,n), reference_hit_at_3_percent=percent(hit3,n), reference_hit_at_5_percent=percent(hit5,n), exploratory_reference_mrr=reciprocal/n, coverage_by_reference_type={k: dict(total=v, found=hits[k], coverage_percent=percent(hits[k],v)) for k,v in totals.items()}, draft_label_distribution=dict(counts), negative_review_candidates=neg, hard_negative_review_candidates=hard, hard_negative_review_percent=percent(hard,hard+neg), hard_negative_rule=dict(relative_amount_threshold=str(ratio), date_threshold_days=args.hard_date_days, exact_amount=True), reference_miss_reasons=dict(misses), reference_contexts_with_negative_amount=negative_refs, missed_reference_contexts_with_negative_amount=negative_misses, verified_positive_labels=0, verified_negative_labels=0, verified_hard_negatives=0, official_test_evaluation=False, official_training_split=False, open_balance_verified=False, official_cutoff_verified=False)
+    label_frame = pd.DataFrame(labels)
+    coverage_frame = pd.DataFrame(coverage)
+    if partitioned:
+        for frame in (label_frame, coverage_frame):
+            frame['split'] = frame.context_id.map(context_split)
+        checks = [{'split_a': a, 'split_b': b, 'overlap_count': len(used[a] & used[b])}
+                  for a, b in combinations(split_names, 2)]
+        if any(item['overlap_count'] for item in checks):
+            raise ValueError('Candidate ledger overlap')
+        distribution = []
+        for split in split_names:
+            c = coverage_frame[coverage_frame.split.eq(split)]
+            l = label_frame[label_frame.split.eq(split)]
+            ranks = c.reference_rank.dropna()
+            counts_by_split = l.draft_label_status.value_counts().to_dict()
+            h = int(counts_by_split.get('HARD_NEGATIVE_REVIEW_CANDIDATE', 0))
+            ordinary = int(counts_by_split.get('NEGATIVE_REVIEW_CANDIDATE', 0))
+            distribution.append(dict(split=split, contexts=len(c), candidates=len(l),
+                resolved_references=int(c.reference_resolved.sum()), reference_found=int(c.reference_found.sum()),
+                reference_coverage_percent=percent(len(ranks), len(c)),
+                reference_hit_at_3_percent=percent(int(ranks.le(3).sum()), len(c)),
+                reference_hit_at_5_percent=percent(int(ranks.le(5).sum()), len(c)),
+                exploratory_reference_mrr=float((1/ranks).sum()/len(c)),
+                draft_label_distribution={k:int(v) for k,v in counts_by_split.items()},
+                hard_negative_review_candidates=h, negative_review_candidates=ordinary,
+                hard_negative_review_percent=percent(h,h+ordinary)))
+        summary.update(status='EXPLORATORY_NOT_OFFICIAL', split_distribution=distribution,
+                       candidate_ledger_overlap_checks=checks, cross_split_candidate_ledger_violations=0,
+                       official_test_contexts=0, input_sha256=input_hashes,
+                       entity_aliases_fully_verified=False, duplicate_paraphrase_audit_completed=False)
+    label_frame.to_csv(prepared / 'draft_candidate_label_audit.csv', index=False, encoding='utf-8-sig')
+    coverage_frame.to_csv(prepared / 'candidate_reference_coverage.csv', index=False, encoding='utf-8-sig')
+    if partitioned:
+        summary['output_sha256'] = {name: digest(prepared / name) for name in
+                                    ('draft_candidate_label_audit.csv', 'candidate_reference_coverage.csv')}
+    (reports / 'candidate_coverage_summary.json').write_text(json.dumps(summary, indent=4, allow_nan=False), encoding='utf-8')
+    print(json.dumps(summary, indent=4, allow_nan=False))
+
+
+def run_audit_moteml_partitioned_candidates():
+    run_audit_moteml_candidates(partitioned=True)
+
+
 WORKFLOWS = {
+    'audit_moteml_partitioned_candidates': run_audit_moteml_partitioned_candidates,
+    'audit_moteml_candidates': run_audit_moteml_candidates,
     'audit_candidate_coverage': run_audit_candidate_coverage,
     'diagnose_group_candidate_misses': run_diagnose_group_candidate_misses,
     'audit_candidate_coverage_v2': run_audit_candidate_coverage_v2,
