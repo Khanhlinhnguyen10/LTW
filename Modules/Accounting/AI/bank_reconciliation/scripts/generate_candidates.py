@@ -1364,7 +1364,202 @@ def run_generate_benchrec_candidates_v2():
     main()
 
 
+def run_generate_moteml_candidates(partitioned=False):
+    """Generate exploratory candidates from bank inputs and recorded invoices only."""
+    import argparse
+    import hashlib
+    import json
+    import re
+    from collections import defaultdict
+    from decimal import Decimal, InvalidOperation
+    from difflib import SequenceMatcher
+    from itertools import combinations
+    from pathlib import Path
+
+    import pandas as pd
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--data-root', type=Path, required=True)
+    parser.add_argument('--window-days', type=int, default=90)
+    parser.add_argument('--max-single', type=int, default=20)
+    parser.add_argument('--group-pool-size', type=int, default=12)
+    parser.add_argument('--max-group', type=int, default=10)
+    args = parser.parse_args()
+    if min(args.window_days, args.max_single, args.group_pool_size, args.max_group) <= 0 or args.group_pool_size > 16:
+        parser.error('Parameters must be positive; group pool size must not exceed 16.')
+    base = args.data_root.resolve() / 'MoteML'
+    prepared = base / 'candidate_preparation'
+    reports = base / 'reports'
+    contexts = pd.read_csv(prepared / 'draft_contexts.csv', dtype=str, keep_default_na=False)
+    ledger = pd.read_csv(base / 'transformed' / 'ledger_invoices.csv', dtype=str, keep_default_na=False)
+    for frame, key, required in [
+        (contexts, 'context_id', ['source', 'region', 'context_id', 'bank_amount', 'transaction_date', 'provisional_cutoff', 'description', 'bank_currency']),
+        (ledger, 'ledger_id', ['source', 'region', 'ledger_id', 'invoice_date', 'recorded_amount', 'vendor', 'currency'])
+    ]:
+        if set(required) - set(frame.columns):
+            raise ValueError(f'Missing columns: {set(required) - set(frame.columns)}')
+        if frame[key].str.strip().eq('').any() or frame[key].duplicated().any():
+            raise ValueError(f'Missing or duplicate {key}')
+        if not frame.source.eq('MoteML').all() or not frame.region.isin(['baton-rouge', 'urbana']).all():
+            raise ValueError('Unexpected source or region')
+
+    split_names = ['draft_train', 'draft_validation', 'draft_test']
+    context_split, ledger_split = {}, {}
+    input_hashes = {}
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    if partitioned:
+        partition = base / 'splits' / 'week2_source_partition'
+        metadata_path = partition / 'split_metadata.json'
+        metadata = json.loads(metadata_path.read_text(encoding='utf-8'))
+        if not metadata['source_partition_feasible'] or metadata['total_detected_overlap'] != 0:
+            raise ValueError('Source partition is not feasible')
+        ledger_path = base / 'transformed' / 'ledger_invoices.csv'
+        if digest(ledger_path) != metadata['input_sha256']['ledger']:
+            raise ValueError('Ledger changed since source partition')
+        bank_path = base / 'transformed' / 'bank_transactions.csv'
+        if digest(bank_path) != metadata['input_sha256']['bank']:
+            raise ValueError('Bank source changed since partition')
+        bank_source = pd.read_csv(bank_path, dtype=str, keep_default_na=False)
+        if set(bank_source.context_id) != set(contexts.context_id) or bank_source.context_id.duplicated().any():
+            raise ValueError('Bank/context ID mismatch')
+        for field, source_field in [('region', 'region'), ('bank_amount', 'amount'), ('transaction_date', 'transaction_date'), ('description', 'description'), ('bank_currency', 'currency')]:
+            left = contexts.set_index('context_id')[field].sort_index()
+            right = bank_source.set_index('context_id')[source_field].sort_index()
+            if field == 'bank_amount':
+                # Context preparation may normalize decimal formatting.
+                if any(Decimal(x) != Decimal(y) for x, y in zip(left, right)):
+                    raise ValueError('Bank amount mismatch')
+            elif not left.equals(right):
+                raise ValueError(f'Bank/context mismatch: {field}')
+        for name, frame, key, mapping in [
+            ('context_assignments', contexts, 'context_id', context_split),
+            ('ledger_assignments', ledger, 'ledger_id', ledger_split),
+        ]:
+            path = partition / f'{name}.csv'
+            if digest(path) != metadata['output_sha256'][name]:
+                raise ValueError(f'Partition checksum mismatch: {name}')
+            assignments = pd.read_csv(path, dtype=str, keep_default_na=False)
+            if assignments[key].duplicated().any() or set(assignments[key]) != set(frame[key]):
+                raise ValueError(f'Partition ID mismatch: {name}')
+            if not assignments.split.isin(split_names).all():
+                raise ValueError(f'Invalid split: {name}')
+            if not assignments.set_index(key).region.sort_index().equals(frame.set_index(key).region.sort_index()):
+                raise ValueError(f'Partition region mismatch: {name}')
+            mapping.update(zip(assignments[key], assignments.split))
+            input_hashes[name] = digest(path)
+        input_hashes.update({'partition_metadata': digest(metadata_path), 'contexts': digest(prepared / 'draft_contexts.csv'), 'ledger': digest(ledger_path), 'bank': digest(bank_path)})
+
+    def amount(value):
+        try:
+            result = Decimal(value)
+            return result if result.is_finite() else None
+        except InvalidOperation:
+            return None
+
+    def normalize(value):
+        return re.sub(r'\s*&\s*', '&', ' '.join(value.upper().split()))
+
+    by_region = defaultdict(list)
+    invalid_ledger = 0
+    for row in ledger.itertuples(index=False):
+        value = amount(row.recorded_amount)
+        date = pd.to_datetime(row.invoice_date, format='%Y-%m-%d', errors='coerce')
+        if value is None or value <= 0 or pd.isna(date):
+            invalid_ledger += 1
+            continue
+        by_region[(row.region, ledger_split.get(row.ledger_id))].append((row.ledger_id, value, date, normalize(row.vendor), row.currency.strip().upper()))
+
+    results, stats = [], []
+    columns = ['source', 'region', 'context_id', 'candidate_id', 'candidate_type', 'ledger_ids', 'ledger_count', 'currency', 'currency_match', 'bank_amount', 'ledger_total', 'amount_difference', 'relative_amount_difference', 'date_difference_days', 'vendor_similarity', 'cutoff_status', 'open_balance_status', 'candidate_status', 'heuristic_rank']
+    for index, ctx in enumerate(contexts.itertuples(index=False), 1):
+        bank = amount(ctx.bank_amount)
+        date = pd.to_datetime(ctx.transaction_date, format='%Y-%m-%d', errors='coerce')
+        cutoff = pd.to_datetime(ctx.provisional_cutoff, format='%Y-%m-%d', errors='coerce')
+        if bank is None or bank >= 0 or pd.isna(date) or pd.isna(cutoff) or cutoff != date:
+            raise ValueError(f'Invalid context: {ctx.context_id}')
+        target = -bank
+        currency = ctx.bank_currency.strip().upper()
+        name = normalize(ctx.description)
+        earliest = date - pd.Timedelta(days=args.window_days)
+        similarities = {}
+        eligible = []
+        for lid, value, issued, vendor, cur in by_region[(ctx.region, context_split.get(ctx.context_id))]:
+            if not earliest <= issued <= cutoff or (currency and cur and currency != cur):
+                continue
+            if vendor not in similarities:
+                similarities[vendor] = SequenceMatcher(None, name, vendor, autojunk=False).ratio() if name and vendor else 0.0
+            eligible.append((lid, value, (date-issued).days, vendor, cur, similarities[vendor]))
+
+        def option(members):
+            ids = tuple(sorted(m[0] for m in members))
+            total = sum((m[1] for m in members), Decimal('0'))
+            gap = abs(target-total)
+            similarity = min(m[5] for m in members)
+            days = max(m[2] for m in members)
+            return (gap, -similarity, days, ids, total, members)
+
+        singles = sorted(option((m,)) for m in eligible)[:args.max_single]
+        # Search within vendor groups, without consulting historical allocations.
+        vendors = defaultdict(list)
+        for m in eligible:
+            if m[3] and m[1] <= target:
+                vendors[m[3]].append(m)
+        group_pool = sorted((m for rows in vendors.values() for m in rows), key=lambda m: (-m[5], abs(target-m[1]), m[2], m[0]))[:args.group_pool_size]
+        group_vendors = defaultdict(list)
+        for m in group_pool:
+            group_vendors[m[3]].append(m)
+        groups = sorted(option(members) for rows in group_vendors.values() for size in range(2, 6) for members in combinations(rows, size))[:args.max_group]
+        for rank, (gap, neg_sim, days, ids, total, members) in enumerate(sorted(singles+groups), 1):
+            payload = json.dumps(['MoteML', ctx.context_id, list(ids)], separators=(',', ':'))
+            results.append(dict(zip(columns, ['MoteML', ctx.region, ctx.context_id, hashlib.sha256(payload.encode()).hexdigest(), 'ONE_TO_ONE' if len(ids)==1 else 'ONE_TO_MANY', json.dumps(ids), len(ids), currency, 'TRUE' if currency and all(m[4]==currency for m in members) else 'UNKNOWN', str(bank), str(total), str(gap), str(gap/target), days, round(-neg_sim, 6), 'PROVISIONAL', 'UNVERIFIED', 'DRAFT_PENDING_G0', rank])))
+        stats.append({'context_id': ctx.context_id, 'region': ctx.region, 'eligible_ledger_count': len(eligible), 'single_candidates': len(singles), 'group_candidates': len(groups), 'total_candidates': len(singles)+len(groups), 'status': 'POOL_CREATED' if singles or groups else 'EMPTY_POOL'})
+        if index % 250 == 0:
+            print(f'Processed {index}/{len(contexts)}', flush=True)
+    pool = pd.DataFrame(results, columns=columns)
+    statistics = pd.DataFrame(stats)
+    if contexts.empty or pool.empty or pool.candidate_id.duplicated().any():
+        raise ValueError('Empty inputs/pool or duplicate candidate IDs')
+    summary = {'source': 'MoteML', 'status': 'DRAFT_PENDING_G0', 'configuration': {'window_days': args.window_days, 'max_single': args.max_single, 'group_pool_size': args.group_pool_size, 'max_group': args.max_group, 'group_sizes': [2,3,4,5]}, 'total_contexts': len(contexts), 'contexts_with_candidates': int(statistics.total_candidates.gt(0).sum()), 'empty_contexts': int(statistics.total_candidates.eq(0).sum()), 'candidate_objects': len(pool), 'one_to_one_candidates': int(pool.candidate_type.eq('ONE_TO_ONE').sum()), 'one_to_many_candidates': int(pool.candidate_type.eq('ONE_TO_MANY').sum()), 'exact_amount_candidates': sum(Decimal(x)==0 for x in pool.amount_difference), 'invalid_ledger_rows': invalid_ledger, 'duplicate_candidate_ids': int(pool.candidate_id.duplicated().sum()), 'historical_reference_file_loaded': False, 'amount_basis': 'RECORDED_AMOUNT_NOT_OPEN_BALANCE', 'verified_labels_generated': 0, 'open_balance_verified': False, 'official_cutoff_verified': False, 'candidate_recall_measured': False, 'official_training_split': False}
+    if partitioned:
+        pool['split'] = pool.context_id.map(context_split)
+        statistics['split'] = statistics.context_id.map(context_split)
+        used = defaultdict(set)
+        for row in pool.itertuples(index=False):
+            for lid in json.loads(row.ledger_ids):
+                if ledger_split.get(lid) != row.split:
+                    raise ValueError('Cross-split candidate ledger')
+                used[row.split].add(lid)
+        checks = [{'split_a': a, 'split_b': b, 'check_type': 'candidate_ledger', 'overlap_count': len(used[a] & used[b])} for a, b in combinations(split_names, 2)]
+        if any(row['overlap_count'] for row in checks):
+            raise ValueError('Candidate ledger overlap')
+        distribution = []
+        for split in split_names:
+            part = statistics[statistics.split.eq(split)]
+            candidates = pool[pool.split.eq(split)]
+            distribution.append({'split': split, 'contexts': len(part), 'contexts_with_candidates': int(part.total_candidates.gt(0).sum()), 'empty_contexts': int(part.total_candidates.eq(0).sum()), 'candidate_objects': len(candidates), 'one_to_one_candidates': int(candidates.candidate_type.eq('ONE_TO_ONE').sum()), 'one_to_many_candidates': int(candidates.candidate_type.eq('ONE_TO_MANY').sum()), 'unique_candidate_ledgers': len(used[split])})
+        prepared = reports = base / 'splits' / 'week2_source_partition' / 'candidates'
+        prepared.mkdir(parents=True, exist_ok=True)
+        leakage_path = prepared / 'candidate_leakage_report.csv'
+        pd.DataFrame(checks).to_csv(leakage_path, index=False, encoding='utf-8-sig')
+        summary.update({'status': 'EXPLORATORY_NOT_OFFICIAL', 'split_distribution': distribution, 'candidate_ledger_overlap_checks': len(checks), 'cross_split_candidate_ledger_violations': 0, 'candidate_ledger_overlap_count': 0, 'input_sha256': input_hashes, 'official_test_contexts': 0, 'partition_uses_historical_reference_links': True})
+    reports.mkdir(parents=True, exist_ok=True)
+    pool.to_csv(prepared / 'draft_candidate_pool.csv', index=False, encoding='utf-8-sig')
+    statistics.to_csv(prepared / 'candidate_context_statistics.csv', index=False, encoding='utf-8-sig')
+    if partitioned:
+        summary['output_sha256'] = {name: digest(prepared / name) for name in ['draft_candidate_pool.csv', 'candidate_context_statistics.csv', 'candidate_leakage_report.csv']}
+    (reports / 'candidate_generation_summary.json').write_text(json.dumps(summary, indent=4), encoding='utf-8')
+    print(json.dumps(summary, indent=4))
+
+
+def run_generate_moteml_partitioned_candidates():
+    run_generate_moteml_candidates(partitioned=True)
+
+
 WORKFLOWS = {
+    'generate_moteml_partitioned_candidates': run_generate_moteml_partitioned_candidates,
+    'generate_moteml_candidates': run_generate_moteml_candidates,
     'generate_benchrec_candidates': run_generate_benchrec_candidates,
     'generate_benchrec_candidates_v2': run_generate_benchrec_candidates_v2,
 }

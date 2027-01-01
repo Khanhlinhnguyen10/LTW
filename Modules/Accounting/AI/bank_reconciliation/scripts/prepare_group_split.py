@@ -1530,7 +1530,418 @@ def run_prepare_benchrec_group_split():
     main()
 
 
+def run_prepare_moteml_group_split():
+    """Audit connected groups before any sampling or model training."""
+    import argparse
+    import hashlib
+    import json
+    import random
+    import re
+    from collections import defaultdict
+    from itertools import combinations
+    from pathlib import Path
+    import pandas as pd
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--data-root', type=Path, required=True)
+    parser.add_argument('--seed', type=int, default=42)
+    args = parser.parse_args()
+    base = args.data_root / 'MoteML'
+    prepared = base / 'candidate_preparation'
+    transformed = base / 'transformed'
+    paths = {
+        'contexts': prepared / 'draft_contexts.csv',
+        'candidates': prepared / 'draft_candidate_pool.csv',
+        'labels': prepared / 'draft_candidate_label_audit.csv',
+        'references': transformed / 'matching_references.csv',
+        'ledger': transformed / 'ledger_invoices.csv',
+        'payments': transformed / 'payment_references.csv',
+    }
+    def read(name, key):
+        frame = pd.read_csv(paths[name], dtype=str, keep_default_na=False)
+        if frame.empty or frame[key].eq('').any() or frame[key].duplicated().any():
+            raise ValueError(f'Invalid IDs: {name}')
+        return frame
+
+    def normalize(value):
+        return re.sub(r'\s*&\s*', '&', ' '.join(value.upper().split()))
+
+    contexts = read('contexts', 'context_id')
+    candidates = read('candidates', 'candidate_id')
+    labels = read('labels', 'candidate_id')
+    refs = read('references', 'context_id')
+    ledger = read('ledger', 'ledger_id')
+    payments = read('payments', 'context_id')
+    ids = set(contexts.context_id)
+    if ids != set(refs.context_id) or ids != set(payments.context_id) or not set(candidates.context_id) <= ids:
+        raise ValueError('Context mismatch')
+    if set(zip(candidates.candidate_id, candidates.context_id)) != set(zip(labels.candidate_id, labels.context_id)):
+        raise ValueError('Candidate/label mismatch')
+    if labels.relevance_label.ne('').any():
+        raise ValueError('Unexpected verified labels')
+    regions = contexts.set_index('context_id').region.to_dict()
+    ledger_regions = ledger.set_index('ledger_id').region.to_dict()
+    lookup = defaultdict(list)
+    for row in ledger.itertuples(index=False):
+        lookup[(row.region, normalize(row.vendor), row.invoice_id)].append(row.ledger_id)
+    if any(len(v) != 1 for v in lookup.values()):
+        raise ValueError('Normalized invoice key collision')
+    reference_sets = {}
+    entities = defaultdict(set)
+    for row in refs.itertuples(index=False):
+        if row.region != regions[row.context_id]:
+            raise ValueError('Reference region mismatch')
+        vendor = normalize(row.reference_vendor)
+        invoice_ids = [v.strip() for v in row.reference_invoice_ids.split(';')]
+        keys = [lookup.get((row.region, vendor, v), []) for v in invoice_ids]
+        if not vendor or not all(invoice_ids) or len(set(invoice_ids)) != len(invoice_ids) or not all(len(v) == 1 for v in keys):
+            raise ValueError(f'Unresolved reference: {row.context_id}')
+        reference_sets[row.context_id] = {v[0] for v in keys}
+        entities[row.context_id].add(vendor)
+    for row in payments.itertuples(index=False):
+        name = normalize(row.payee)
+        if not name:
+            raise ValueError('Missing payee')
+        entities[row.context_id].add(name)
+    candidate_sets = defaultdict(set)
+    for row in candidates.itertuples(index=False):
+        members = json.loads(row.ledger_ids)
+        if not isinstance(members, list) or not members or len(set(members)) != len(members):
+            raise ValueError('Invalid candidate ledger list')
+        if any(ledger_regions.get(v) != regions[row.context_id] for v in members):
+            raise ValueError('Unknown or cross-region ledger')
+        candidate_sets[row.context_id].update(members)
+
+    # Connected components: shared entity names or any shared ledger.
+    parent = {v: v for v in ids}
+    size = dict.fromkeys(ids, 1)
+    def find(v):
+        while parent[v] != v:
+            parent[v] = parent[parent[v]]
+            v = parent[v]
+        return v
+    def union(a, b):
+        a, b = find(a), find(b)
+        if a != b:
+            if size[a] < size[b]:
+                a, b = b, a
+            parent[b] = a
+            size[a] += size[b]
+    owners = {}
+    for ctx in sorted(ids):
+        keys = [('entity', v) for v in sorted(entities[ctx])]
+        keys += [('ledger', v) for v in sorted(reference_sets[ctx] | candidate_sets[ctx])]
+        for key in keys:
+            union(ctx, owners.setdefault(key, ctx))
+    groups = defaultdict(list)
+    for ctx in sorted(ids):
+        groups[find(ctx)].append(ctx)
+    members = sorted(groups.values(), key=lambda v: (-len(v), v[0]))
+    ratios = {'draft_train': .70, 'draft_validation': .15, 'draft_test': .15}
+    counts = dict.fromkeys(ratios, 0)
+    assignments, components = {}, {}
+    ordered = list(enumerate(members, 1))
+    random.Random(args.seed).shuffle(ordered)
+    ordered.sort(key=lambda v: -len(v[1]))
+    for number, group in ordered:
+        split = max(ratios, key=lambda s: 1 - counts[s] / (len(ids) * ratios[s]))
+        counts[split] += len(group)
+        for ctx in group:
+            assignments[ctx] = split
+            components[ctx] = f'STRICT_{number:06d}'
+    output = pd.DataFrame([{'context_id': ctx, 'region': regions[ctx], 'strict_component_id': components[ctx], 'split': assignments[ctx], 'split_status': 'EXPLORATORY_NOT_OFFICIAL'} for ctx in sorted(ids)])
+    candidate_output = candidates[['context_id', 'candidate_id']].copy()
+    candidate_output['split'] = candidate_output.context_id.map(assignments)
+    sets = {}
+    distribution = []
+    for split in ratios:
+        part = {ctx for ctx in ids if assignments[ctx] == split}
+        ref_ids = set().union(*(reference_sets[ctx] for ctx in part))
+        cand_ids = set().union(*(candidate_sets[ctx] for ctx in part))
+        sets[split] = {'context': part, 'component': {components[ctx] for ctx in part}, 'entity': set().union(*(entities[ctx] for ctx in part)), 'reference_ledger': ref_ids, 'candidate_ledger': cand_ids, 'combined_ledger': ref_ids | cand_ids, 'candidate': set(candidate_output.loc[candidate_output.split.eq(split), 'candidate_id'])}
+        statuses = labels.loc[labels.context_id.isin(part), 'draft_label_status'].value_counts()
+        distribution.append({'split': split, 'contexts': len(part), 'context_percent': round(100*len(part)/len(ids), 4), 'candidate_objects': len(sets[split]['candidate']), 'historical_positive_candidates': int(statuses.get('HISTORICAL_POSITIVE_CANDIDATE', 0)), 'hard_negative_review_candidates': int(statuses.get('HARD_NEGATIVE_REVIEW_CANDIDATE', 0))})
+    checks = [{'split_a': a, 'split_b': b, 'check_type': key, 'overlap_count': len(sets[a][key] & sets[b][key])} for a,b in combinations(ratios, 2) for key in sets[a]]
+    overlap = sum(v['overlap_count'] for v in checks)
+    if overlap or sum(counts.values()) != len(ids):
+        raise ValueError('Split consistency failure')
+    # Do not present empty or highly imbalanced partitions as a usable split.
+    feasible = all(counts[s] > 0 and abs(counts[s]/len(ids)-ratios[s]) <= .02 for s in ratios) and counts['draft_test'] >= 100
+    out = base / 'splits' / 'week2_strict'
+    out.mkdir(parents=True, exist_ok=True)
+    files = {'context_assignments': output, 'candidate_assignments': candidate_output, 'split_summary': pd.DataFrame(distribution), 'leakage_report': pd.DataFrame(checks)}
+    for name, frame in files.items():
+        frame.to_csv(out / f'{name}.csv', index=False, encoding='utf-8-sig')
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    summary = {'source': 'MoteML', 'status': 'DRAFT_PENDING_G0', 'seed': args.seed, 'total_contexts': len(ids), 'total_candidates': len(candidates), 'strict_components': len(members), 'largest_component': len(members[0]), 'largest_component_percent': round(100*len(members[0])/len(ids), 4), 'largest_10_component_sizes': [len(v) for v in members[:10]], 'split_distribution': distribution, 'leakage_checks': len(checks), 'total_detected_overlap': overlap, 'all_checked_id_overlaps_zero': overlap == 0, 'all_partitions_nonempty': all(counts.values()), 'target_split_feasible_by_greedy_assignment': feasible, 'ratio_tolerance_percentage_points': 2, 'draft_test_at_least_100': counts['draft_test'] >= 100, 'entity_aliases_fully_verified': False, 'duplicate_paraphrase_audit_completed': False, 'official_training_split': False, 'official_test_contexts': 0, 'resampling_performed': False, 'input_sha256': {k: digest(v) for k,v in paths.items()}, 'output_sha256': {k: digest(out / f'{k}.csv') for k in files}}
+    (out / 'split_metadata.json').write_text(json.dumps(summary, indent=4), encoding='utf-8')
+    print('MOTEML WEEK 2 STRICT GROUP SPLIT')
+    print(json.dumps(summary, indent=4))
+    print('Output:', out)
+
+
+def run_prepare_moteml_source_split():
+    """Exploratory source partition; never an official holdout."""
+    import argparse
+    import hashlib
+    import json
+    import random
+    import re
+    import unicodedata
+    from collections import defaultdict
+    from itertools import combinations
+    from pathlib import Path
+    import pandas as pd
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--data-root', type=Path, required=True)
+    parser.add_argument('--seed', type=int, default=42)
+    args = parser.parse_args()
+    base = args.data_root / 'MoteML'
+    paths = {name: base / 'transformed' / filename for name, filename in {
+        'bank': 'bank_transactions.csv', 'payments': 'payment_references.csv',
+        'references': 'matching_references.csv', 'ledger': 'ledger_invoices.csv'
+    }.items()}
+    def read(name, key):
+        frame = pd.read_csv(paths[name], dtype=str, keep_default_na=False)
+        if frame.empty or frame[key].eq('').any() or frame[key].duplicated().any():
+            raise ValueError(f'Invalid IDs: {name}')
+        return frame
+
+    def normalize(value):
+        name = re.sub(r'\s*&\s*', '&', ' '.join(value.upper().split()))
+        if not name:
+            raise ValueError('Missing entity name')
+        return name
+
+    bank = read('bank', 'context_id')
+    payments = read('payments', 'context_id')
+    refs = read('references', 'context_id')
+    ledger = read('ledger', 'ledger_id')
+    ids = set(bank.context_id)
+    if ids != set(payments.context_id) or ids != set(refs.context_id):
+        raise ValueError('Context sets differ')
+    regions = bank.set_index('context_id').region.to_dict()
+    payees = payments.set_index('context_id').payee.map(normalize).to_dict()
+    ledger['entity_group'] = ledger.vendor.map(normalize)
+    lookup = {}
+    for row in ledger.itertuples(index=False):
+        key = (row.region, row.entity_group, row.invoice_id)
+        if key in lookup or not row.invoice_id:
+            raise ValueError('Invalid or duplicate normalized invoice key')
+        lookup[key] = row.ledger_id
+    parent = {v: v for v in set(payees.values()) | set(ledger.entity_group)}
+    def find(v):
+        while parent[v] != v:
+            parent[v] = parent[parent[v]]
+            v = parent[v]
+        return v
+    def union(a, b):
+        a, b = find(a), find(b)
+        if a != b:
+            parent[max(a, b)] = min(a, b)
+    # Conservative grouping only: keep invoice lookup keys unchanged.
+    def alias_key(value):
+        words = re.sub(r'[^\w]+', ' ', unicodedata.normalize('NFKC', value).casefold()).split()
+        while len(words) > 1 and words[-1] in {'llc', 'inc', 'corp', 'corporation', 'ltd', 'limited', 'co', 'company'}:
+            words.pop()
+        return ' '.join(words)
+
+    alias_owners = {}
+    alias_merges = 0
+    for name in sorted(parent):
+        key = alias_key(name)
+        if not key:
+            raise ValueError('Empty entity grouping key')
+        owner = alias_owners.setdefault(key, name)
+        if find(owner) != find(name):
+            union(owner, name)
+            alias_merges += 1
+    reference_sets = {}
+    for row in payments.itertuples(index=False):
+        if row.region != regions[row.context_id]:
+            raise ValueError('Payment region mismatch')
+    for row in refs.itertuples(index=False):
+        if row.region != regions[row.context_id]:
+            raise ValueError('Reference region mismatch')
+        vendor = normalize(row.reference_vendor)
+        invoice_ids = [v.strip() for v in row.reference_invoice_ids.split(';')]
+        keys = [(row.region, vendor, v) for v in invoice_ids]
+        if not all(invoice_ids) or len(set(invoice_ids)) != len(invoice_ids) or not all(k in lookup for k in keys):
+            raise ValueError(f'Unresolved reference: {row.context_id}')
+        reference_sets[row.context_id] = {lookup[k] for k in keys}
+        union(payees[row.context_id], vendor)
+    groups = defaultdict(list)
+    for ctx in sorted(ids):
+        groups[find(payees[ctx])].append(ctx)
+    ratios = {'draft_train': .70, 'draft_validation': .15, 'draft_test': .15}
+    counts = dict.fromkeys(ratios, 0)
+    ordered = sorted(groups)
+    random.Random(args.seed).shuffle(ordered)
+    ordered.sort(key=lambda v: -len(groups[v]))
+    assignments = {}
+    for group in ordered:
+        split = max(ratios, key=lambda s: 1 - counts[s] / (len(ids)*ratios[s]))
+        assignments[group] = split
+        counts[split] += len(groups[group])
+    # Ledger-only entities are assigned deterministically without using labels.
+    for group in sorted({find(v) for v in parent} - set(assignments)):
+        assignments[group] = random.Random(f'{args.seed}:{group}').choices(list(ratios), weights=list(ratios.values()))[0]
+    context_output = pd.DataFrame([{'context_id': ctx, 'region': regions[ctx], 'entity_group': find(payees[ctx]), 'split': assignments[find(payees[ctx])]} for ctx in sorted(ids)])
+    ledger_output = ledger[['ledger_id', 'region', 'entity_group']].copy()
+    ledger_output['entity_group'] = ledger_output.entity_group.map(find)
+    ledger_output['split'] = ledger_output.entity_group.map(assignments)
+    ledger_output = ledger_output.sort_values('ledger_id')
+    sets, distribution = {}, []
+    for split in ratios:
+        c = context_output[context_output.split.eq(split)]
+        l = ledger_output[ledger_output.split.eq(split)]
+        ref_ids = set().union(*(reference_sets[v] for v in c.context_id))
+        if not ref_ids <= set(l.ledger_id):
+            raise ValueError('Reference outside assigned ledger partition')
+        sets[split] = {'context': set(c.context_id), 'entity': set(c.entity_group) | set(l.entity_group), 'ledger': set(l.ledger_id), 'reference_ledger': ref_ids}
+        distribution.append({'split': split, 'contexts': len(c), 'context_percent': round(100*len(c)/len(ids), 4), 'ledger_rows': len(l), 'entity_groups': len(sets[split]['entity'])})
+    checks = [{'split_a': a, 'split_b': b, 'check_type': k, 'overlap_count': len(sets[a][k] & sets[b][k])} for a,b in combinations(ratios, 2) for k in sets[a]]
+    overlap = sum(v['overlap_count'] for v in checks)
+    if overlap:
+        raise ValueError('Cross-partition overlap')
+    feasible = all(counts[s] > 0 and abs(counts[s]/len(ids)-ratios[s]) <= .02 for s in ratios) and counts['draft_test'] >= 100
+    out = base / 'splits' / 'week2_source_partition'
+    if out.exists():
+        raise FileExistsError('Archive the previous source partition before rebuilding.')
+    out.mkdir(parents=True, exist_ok=False)
+    files = {'context_assignments': context_output, 'ledger_assignments': ledger_output, 'split_summary': pd.DataFrame(distribution), 'leakage_report': pd.DataFrame(checks)}
+    for name, frame in files.items():
+        frame.to_csv(out / f'{name}.csv', index=False, encoding='utf-8-sig')
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    summary = {'status': 'EXPLORATORY_NOT_OFFICIAL', 'seed': args.seed, 'total_contexts': len(ids), 'total_ledger_rows': len(ledger), 'context_components': len(groups), 'largest_component': max(map(len, groups.values())), 'split_distribution': distribution, 'leakage_checks': len(checks), 'total_detected_overlap': overlap, 'source_partition_feasible': feasible, 'ratio_tolerance_percentage_points': 2, 'candidate_leakage_checked': False, 'entity_aliases_fully_verified': False, 'duplicate_paraphrase_audit_completed': False, 'official_training_split': False, 'official_test_contexts': 0, 'input_sha256': {k: digest(v) for k,v in paths.items()}, 'output_sha256': {k: digest(out / f'{k}.csv') for k in files}}
+    summary['entity_grouping_policy'] = 'conservative_punctuation_and_legal_suffix_aliases'
+    summary['alias_group_merges'] = alias_merges
+    summary['invoice_lookup_policy_unchanged'] = True
+    (out / 'split_metadata.json').write_text(json.dumps(summary, indent=4), encoding='utf-8')
+    print('MOTEML SOURCE PARTITION FEASIBILITY')
+    print(json.dumps(summary, indent=4))
+    print('Output:', out)
+
+
+def run_audit_moteml_partition_leakage():
+    """Screen potential leakage without changing the exploratory partitions."""
+    import argparse
+    import hashlib
+    import json
+    import re
+    import unicodedata
+    from decimal import Decimal
+    from difflib import SequenceMatcher
+    from itertools import combinations
+    from pathlib import Path
+    import pandas as pd
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--data-root', type=Path, required=True)
+    args = parser.parse_args()
+    base = args.data_root / 'MoteML'
+    folder = base / 'splits' / 'week2_source_partition'
+    cand = folder / 'candidates'
+    review = folder / 'review_preparation'
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    def load(path):
+        return json.loads(path.read_text(encoding='utf-8-sig'))
+    inputs = {}
+    def checked(path, expected):
+        actual = digest(path)
+        if actual != expected:
+            raise ValueError(f'Checksum mismatch: {path.name}')
+        inputs[str(path.relative_to(base))] = actual
+        return pd.read_csv(path, dtype=str, keep_default_na=False)
+    meta = load(folder / 'split_metadata.json')
+    audit = load(cand / 'candidate_coverage_summary.json')
+    prep = load(review / 'review_preparation_summary.json')
+    assignments = checked(folder / 'context_assignments.csv', meta['output_sha256']['context_assignments'])
+    ledger_assign = checked(folder / 'ledger_assignments.csv', meta['output_sha256']['ledger_assignments'])
+    bank = checked(base / 'transformed/bank_transactions.csv', meta['input_sha256']['bank'])
+    ledger = checked(base / 'transformed/ledger_invoices.csv', meta['input_sha256']['ledger'])
+    payments = checked(base / 'transformed/payment_references.csv', meta['input_sha256']['payments'])
+    refs = checked(base / 'transformed/matching_references.csv', meta['input_sha256']['references'])
+    queue = checked(review / 'train_review_queue.csv', prep['output_sha256']['train_review_queue.csv'])
+    key = checked(review / 'train_selection_key.csv', prep['output_sha256']['train_selection_key.csv'])
+    labels = checked(cand / 'draft_candidate_label_audit.csv', audit['output_sha256']['draft_candidate_label_audit.csv'])
+    pool = checked(cand / 'draft_candidate_pool.csv', audit['input_sha256']['draft_candidate_pool.csv'])
+    for frame, col in [(assignments,'context_id'),(bank,'context_id'),(payments,'context_id'),(refs,'context_id'),(ledger,'ledger_id'),(ledger_assign,'ledger_id'),(queue,'candidate_id'),(key,'candidate_id'),(labels,'candidate_id'),(pool,'candidate_id')]:
+        if frame.empty or frame[col].eq('').any() or frame[col].duplicated().any():
+            raise ValueError(f'Invalid IDs: {col}')
+    if not set(assignments.context_id) == set(bank.context_id) == set(payments.context_id) == set(refs.context_id) or set(ledger.ledger_id) != set(ledger_assign.ledger_id):
+        raise ValueError('Source assignment mismatch')
+    mapping = assignments.set_index('context_id').split
+    for frame in (queue, labels, pool):
+        if not frame.split.eq(frame.context_id.map(mapping)).all():
+            raise ValueError('Split mismatch')
+    if len(queue) != prep['selected_pairs'] or not queue.split.eq('draft_train').all() or set(queue.candidate_id) != set(key.candidate_id):
+        raise ValueError('Review queue mismatch')
+    cols = ['candidate_id','context_id','draft_label_status']
+    if set(map(tuple,key[cols].values)) != set(map(tuple,labels.loc[labels.candidate_id.isin(key.candidate_id),cols].values)):
+        raise ValueError('Selection key mismatch')
+    if set(zip(queue.candidate_id,queue.context_id)) != set(zip(key.candidate_id,key.context_id)) or set(zip(pool.candidate_id,pool.context_id)) != set(zip(labels.candidate_id,labels.context_id)):
+        raise ValueError('Candidate context mismatch')
+    if key.draft_label_status.value_counts().to_dict() != prep['selection_distribution']:
+        raise ValueError('Selection distribution mismatch')
+    if queue.relevance_label.ne('').any() or queue.is_hard_negative.ne('').any():
+        raise ValueError('Expected original pending review queue')
+    def norm(value):
+        return ' '.join(re.sub(r'[^\w]+',' ',unicodedata.normalize('NFKC',value).casefold()).split())
+    def alias(value):
+        words = norm(value).split()
+        while len(words)>1 and words[-1] in {'llc','inc','corp','corporation','ltd','limited','co','company'}:
+            words.pop()
+        return ' '.join(words)
+    entities = set()
+    for frame, name in [(payments,'payee'),(refs,'reference_vendor')]:
+        entities.update((v, mapping[c]) for c,v in zip(frame.context_id,frame[name]))
+    lm = ledger_assign.set_index('ledger_id').split
+    entities.update((v,lm[c]) for c,v in zip(ledger.ledger_id,ledger.vendor))
+    names = [(v,s,alias(v)) for v,s in sorted(entities) if alias(v)]
+    flags = []
+    for (a,sa,na),(b,sb,nb) in combinations(names,2):
+        if sa == sb: continue
+        if na == nb:
+            reason, score = 'NORMALIZED_ALIAS',1.0
+        elif min(len(na),len(nb)) >= 8 and min(len(na),len(nb))/max(len(na),len(nb)) >= .90:
+            score = SequenceMatcher(None,na,nb,autojunk=False).ratio()
+            if score < .90: continue
+            reason = 'SIMILAR_ENTITY_NAME'
+        else: continue
+        flags.append({'name_a':a,'split_a':sa,'name_b':b,'split_b':sb,'reason':reason,'similarity':round(score,4)})
+    # Block by amount to avoid flagging unrelated recurring vendor descriptions alone.
+    bank['split'] = bank.context_id.map(mapping)
+    bank['amount_key'] = bank.amount.map(lambda v: str(Decimal(v).normalize()))
+    bank['text_key'] = bank.description.map(norm)
+    duplicates = []
+    for _,group in bank.groupby('amount_key'):
+        for a,b in combinations(group.itertuples(index=False),2):
+            if a.split == b.split or not a.text_key or not b.text_key: continue
+            days = abs((pd.Timestamp(a.transaction_date)-pd.Timestamp(b.transaction_date)).days)
+            if days > 3: continue
+            score = SequenceMatcher(None,a.text_key,b.text_key,autojunk=False).ratio()
+            if score < .90: continue
+            duplicates.append({'context_a':a.context_id,'split_a':a.split,'context_b':b.context_id,'split_b':b.split,'date_gap_days':days,'similarity':round(score,4),'reason':'EXACT_SIGNATURE' if days==0 and a.text_key==b.text_key else 'NEAR_SIGNATURE'})
+    out = folder / 'extended_leakage_audit'
+    out.mkdir(parents=True, exist_ok=True)
+    files = {'entity_alias_review.csv':pd.DataFrame(flags,columns=['name_a','split_a','name_b','split_b','reason','similarity']), 'transaction_duplicate_review.csv':pd.DataFrame(duplicates,columns=['context_a','split_a','context_b','split_b','date_gap_days','similarity','reason'])}
+    for name,frame in files.items():
+        frame.to_csv(out/name,index=False,encoding='utf-8-sig')
+    summary = {'status':'SCREENING_ONLY_NOT_OFFICIAL','contexts':len(bank),'ledger_rows':len(ledger),'review_pairs':len(queue),'review_contexts':int(queue.context_id.nunique()),'review_queue_consistent':True,'entity_alias_flags':len(flags),'transaction_duplicate_flags':len(duplicates),'exact_signature_flags':sum(v['reason']=='EXACT_SIGNATURE' for v in duplicates),'near_signature_flags':sum(v['reason']=='NEAR_SIGNATURE' for v in duplicates),'similarity_threshold':.90,'transaction_date_window_days':3,'screening_scope':'normalized names and equal-amount transactions within three days; not semantic paraphrase detection','entity_aliases_fully_verified':False,'duplicate_paraphrase_audit_completed':False,'official_training_split':False,'official_test_contexts':0,'verified_labels_generated':0,'input_sha256':inputs,'output_sha256':{name:digest(out/name) for name in files}}
+    (out/'extended_leakage_summary.json').write_text(json.dumps(summary,indent=4),encoding='utf-8')
+    print(json.dumps(summary,indent=4))
+    print('Output:',out)
+
+
 WORKFLOWS = {
+    "audit_moteml_partition_leakage": run_audit_moteml_partition_leakage,
+    "prepare_moteml_source_split": run_prepare_moteml_source_split,
+    'prepare_moteml_group_split': run_prepare_moteml_group_split,
     'prepare_group_split': run_prepare_group_split,
     'audit_benchrec_split_groups': run_audit_benchrec_split_groups,
     'prepare_benchrec_group_split': run_prepare_benchrec_group_split,
