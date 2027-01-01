@@ -1,0 +1,12 @@
+item,value
+scope,REAL_BERKA_CONDITIONAL_PILOT
+series,20
+series_104_conditional,20
+minimum_conditional_weeks,104
+pretest_step_rows,52008
+pilot_features,72
+blocked_features,38
+raw_files,13
+original_training_authorized,False
+official_manifest,False
+final_test_evaluated,False

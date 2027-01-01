@@ -1,0 +1,28 @@
+requirement,week1_status,remaining_action
+R01,DESIGN_COMPLETED,Review source comparison
+R02,BLOCKED,Verify exact license and download provenance
+R03,PENDING_APPROVAL,Leader and lecturer decision
+R04,BLOCKED,Verify independence and source semantics
+R05,BLOCKED,Verify approved usable history
+R06,BLOCKED,Obtain as-of invoice and settlement data
+R07,BLOCKED,Confirm source currency
+R08,BLOCKED,Verify external balance and target truth
+R09,BLOCKED,Verify creation and posting timestamps
+R10,DESIGN_COMPLETED,Review ERP contract
+R11,DESIGN_COMPLETED,Approve feature definitions
+R12,PENDING_IMPLEMENTATION,Build approved feature pipeline
+R13,DESIGN_COMPLETED,Review chronological folds
+R14,BLOCKED,Resolve previously inspected pilot holdout
+R15,BLOCKED,Verify actual eligible samples
+R16,DESIGN_COMPLETED,Approve comparison protocol
+R17,BLOCKED,Verify both baselines on common samples
+R18,PENDING_APPROVAL,Approve valid quantile aggregation
+R19,PENDING_APPROVAL,Lock metrics and thresholds
+R20,PENDING_APPROVAL,Lock history and missingness rules
+R21,PENDING_APPROVAL,Approve block and slice definitions
+R22,PENDING_IMPLEMENTATION,Fill verified manifest fields
+R23,PENDING_IMPLEMENTATION,Generate approved splits and hashes
+R24,BLOCKED,Obtain real samples for five hard-case groups
+R25,DESIGN_COMPLETED,Approve measurement procedure
+R26,PENDING_APPROVAL,Obtain recorded approval
+R27,PENDING_APPROVAL,Obtain recorded approval
