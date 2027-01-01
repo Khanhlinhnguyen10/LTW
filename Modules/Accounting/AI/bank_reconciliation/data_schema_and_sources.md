@@ -4,9 +4,10 @@
 **Module:** Accounting\
 **Người phụ trách:** Thành viên 4\
 **Truy vết:** ACC-FR-06 → ACC-MF-06 → ACC-AC-06\
-**Phiên bản:** 0.2\
+**Phiên bản:** 0.5\
 **Ngày lập:** 24/12/2026\
-**Trạng thái:** Pending G0
+**Cập nhật:** 01/01/2027\
+**Trạng thái:** G0 PENDING, G1 NOT_COMPLETED
 
 ## 1. Mục tiêu và phạm vi
 
@@ -59,10 +60,10 @@ BenchRec được chọn làm nguồn chính vì có số lượng giao dịch l
 | Tên bộ dữ liệu | BenchRec – Real-World Cash Reconciliation Dataset |
 | Phiên bản | BenchRec Cash v1.0 |
 | Nguồn phân phối | Kaggle – BenchmarkTeam |
-| Giấy phép đang đối chiếu | Creative Commons Attribution 4.0 International (CC BY 4.0) |
+| Giấy phép ghi nhận từ Kaggle | Creative Commons Attribution 4.0 International (CC BY 4.0) |
 | Đường dẫn giấy phép | https://creativecommons.org/licenses/by/4.0/ |
 | Mục đích sử dụng | Nghiên cứu và thực nghiệm chức năng đối soát ngân hàng |
-| Trạng thái xác minh | Chờ xác nhận giấy phép gắn trực tiếp với dataset |
+| Trạng thái xác minh | Đã ghi nhận CC BY 4.0; chờ xác nhận đầy đủ phạm vi sử dụng tại G0 |
 
 Theo CC BY 4.0, người sử dụng được phép sao chép, chia sẻ, chuyển đổi và xây dựng sản phẩm dựa trên dữ liệu được cấp phép, với điều kiện ghi nhận nguồn, cung cấp đường dẫn giấy phép và ghi rõ những thay đổi đã thực hiện.
 
@@ -76,7 +77,7 @@ Trong phạm vi đồ án, dữ liệu được xử lý thông qua các bước
 - Phân loại trạng thái tham chiếu.
 - Chuẩn bị phương án chia tập thực nghiệm.
 
-Dữ liệu gốc được lưu riêng biệt với dữ liệu đã xử lý. Repository chỉ lưu mã nguồn xử lý, tài liệu kỹ thuật, manifest và báo cáo tổng hợp phù hợp với quyền sử dụng dữ liệu.
+Dữ liệu gốc được lưu riêng biệt với dữ liệu đã xử lý. Nhánh cá nhân hiện có 11 CSV gốc từ tuần 1. Dữ liệu xử lý, nhãn và split IDs được lưu ngoài repository; không bổ sung dữ liệu khi chưa xác nhận quyền sử dụng phù hợp.
 
 Việc sử dụng dataset chính thức cần được xác minh về quyền sử dụng, chất lượng dữ liệu và phê duyệt tại G0.
 
@@ -84,7 +85,7 @@ Việc sử dụng dataset chính thức cần được xác minh về quyền s
 
 Nguồn: https://huggingface.co/datasets/moteml/match-payment-bench
 
-MoteML được xây dựng từ các sổ đăng ký thanh toán công khai của chính quyền Mỹ, gồm hai khu vực:
+Phần MoteML được chọn để khảo sát lấy từ các sổ đăng ký thanh toán công khai của chính quyền Mỹ tại hai khu vực:
 
 - Baton Rouge – Open Checkbook: https://data.brla.gov/d/7qhq-wwsg
 - Urbana – Open Expenditures: https://illinois-edp.data.socrata.com/d/p34w-i7rn
@@ -148,7 +149,7 @@ Qua khảo sát, nhóm nhận thấy `A_allocation` không phải khóa duy nh�
 
 Các nhóm thiếu một phía hoặc thiếu allocation không được mặc định là no-match. Việc không phát hiện ID trùng cũng chưa đủ để kết luận dữ liệu hoàn toàn không có leakage.
 
-### 3.2. MoteML
+### 3.2. MoteML — khảo sát tuần 1
 
 | Nội dung | Baton Rouge | Urbana | Tổng |
 |---|---:|---:|---:|
@@ -343,7 +344,7 @@ https://www.operartis.com/post/evaluating-machine-learning-matching-solutions-me
 
 https://www.kaggle.com/datasets/benchmarkteam/benchrec-real-world-cash-reconciliation-dataset
 
-Giấy phép CC BY 4.0 vẫn cần được xác nhận trực tiếp từ trang phát hành dataset.
+Theo ghi nhận nguồn của thành viên 4, Kaggle công bố CC BY 4.0. Cần lưu bằng chứng giấy phép tương ứng phiên bản tải và xác nhận phạm vi sử dụng trước G0.
 
 Không đánh dấu license_verified là true khi chưa đủ bằng chứng.
 
@@ -670,6 +671,284 @@ Các hạn chế còn lại:
 
 Dữ liệu tổng hợp nếu được phê duyệt chỉ bổ sung train, stress test và fixture theo DATA-01; không dùng test toàn dữ liệu tự sinh để tuyên bố đạt yêu cầu.
 
-## 8. Manifest và điều kiện phê duyệt
+## 8. Manifest tuần 1 — minh chứng lịch sử
 
-Manifest 0.2: [manifest_bank_reconciliation.json](../data/manifest_bank_reconciliation.json), 81/81 checksum hợp lệ. Dữ liệu lưu ngoài repository. Quyền sử dụng hai nguồn chưa được xác minh đầy đủ; G0 PENDING, G1 NOT_COMPLETED. Không bắt đầu huấn luyện chính thức khi chưa đủ điều kiện.
+Snapshot tuần 1 sử dụng manifest v0.2 với 81/81 checksum hợp lệ. Manifest hiện hành đã được nâng lên v0.5 (xem mục 12). Dữ liệu xử lý lưu ngoài repository. Quyền sử dụng hai nguồn chưa được xác minh đầy đủ; G0 PENDING, G1 NOT_COMPLETED. Không bắt đầu huấn luyện chính thức khi chưa đủ điều kiện.
+
+
+## 9. Cập nhật chuẩn bị dữ liệu tuần 2
+
+Các kết quả ở mục 3 và 7 là minh chứng tuần 1, không phải trạng thái mới nhất của MoteML. Tuần 2 mở rộng khảo sát nguồn bổ sung này, không thay đổi raw data hoặc candidate pool BenchRec V2.
+
+### 9.1. Kiểm tra tham chiếu lịch sử
+
+| Chỉ tiêu | Baton Rouge | Urbana | Tổng |
+|---|---:|---:|---:|
+| Context | 2.116 | 370 | 2.486 |
+| Tham chiếu phân giải được | 2.116 | 370 | 2.486 |
+| Nhóm khớp tổng tiền | 2.116 | 370 | 2.486 |
+| Nhóm cần chuẩn hóa tên | 1 | 0 | 1 |
+| Nhóm chưa phân giải | 0 | 0 | 0 |
+
+Chuẩn hóa tên bằng cách chuyển chữ hoa, bỏ khoảng trắng đầu/cuối, gộp khoảng trắng liên tiếp và chuẩn hóa khoảng trắng quanh ký tự `&`. Không loại bỏ hậu tố pháp nhân. Không phát hiện trùng khóa sau chuẩn hóa trong phạm vi kiểm tra.
+
+Một tham chiếu thiếu ở tuần 1 được phân giải ở bước audit tuần 2. Không sửa answer key hoặc ghi đè dữ liệu transformed tuần 1. Kết quả khớp tiền là kiểm tra tính nhất quán lịch sử, không phải nhãn đã xác minh độc lập.
+
+Minh chứng: `MoteML/reports/payment_history_audit.json`.
+
+### 9.2. Schema khảo sát MoteML
+
+Schema logic ở mục 4 là thiết kế dự kiến; các file CSV khảo sát chưa phải payload API chính thức.
+
+| File | Trường chính và ý nghĩa |
+|---|---|
+| `bank_transactions.csv` | `source`, `region`, `context_id`, `transaction_id`, `transaction_date`, `amount`, `description`, `currency`, `currency_status`, `data_origin` |
+| `ledger_invoices.csv` | `source`, `region`, `ledger_id`, `invoice_id`, `invoice_date`, `recorded_amount`, `vendor`, `currency`, `open_amount`, `balance_status` |
+| `matching_references.csv` | `source`, `region`, `context_id`, `reference_vendor`, `reference_invoice_ids`, `reference_ledger_ids`, `reference_status` |
+| `draft_contexts.csv` | Định danh context, dữ liệu sao kê tái dựng, cutoff tạm thời và trạng thái dữ liệu chưa xác minh |
+| `draft_candidate_pool.csv` | `context_id`, `candidate_id`, `candidate_type`, `ledger_ids` (JSON array), `heuristic_rank`, `amount_difference`, `relative_amount_difference`, `date_difference_days` và thông tin ứng viên |
+| `draft_candidate_label_audit.csv` | `source`, `region`, `context_id`, `candidate_id`, `candidate_type`, `draft_reference_label`, `draft_label_status`, `historical_reference_overlap`, `hard_negative_candidate`, `review_status`, `relevance_label`, `is_hard_negative` |
+
+Các trường `relevance_label` và `is_hard_negative` chưa được điền nhãn chính thức. Khóa nguồn và khu vực được giữ để truy vết. Tiền tệ và số dư mở chưa xác minh; không tự gán USD hoặc VND. Cutoff khảo sát là ngày sao kê tái dựng, không chứng minh thời điểm dữ liệu có sẵn trong ERP.
+
+### 9.3. Candidate pool và độ phủ
+
+| Tham số | Giá trị |
+|---|---:|
+| Date window | 90 ngày |
+| Single candidates tối đa | 20 |
+| Group search pool | 12 |
+| Group candidates tối đa | 10 |
+| Kích thước nhóm | 2–5 |
+
+Candidate generation không đọc đáp án lịch sử. Trong 5.720 dòng hóa đơn, 32 dòng có recorded amount âm không được đưa vào pool positive-only hiện tại. Không xóa dữ liệu gốc hoặc mặc định các dòng âm là lỗi. Có 18 context tham chiếu chứa hóa đơn âm, đều chưa tìm được nhóm tham chiếu trong pool.
+
+| Chỉ tiêu | Kết quả |
+|---|---:|
+| Context có candidate | 2.486 |
+| Candidate objects | 73.612 |
+| One-to-one candidates | 49.720 |
+| One-to-many candidates | 23.892 |
+| Candidate khớp số tiền | 5.755 |
+| Candidate ID trùng | 0 |
+| Context tìm thấy tham chiếu | 2.103 |
+| Context chưa tìm thấy tham chiếu | 383 |
+| Reference coverage | 84,59% |
+| One-to-one coverage | 1.774/1.844 (96,20%) |
+| One-to-many coverage | 329/642 (51,25%) |
+| Reference Hit@3 | 82,50% |
+| Reference Hit@5 | 83,79% |
+| Exploratory reference MRR | 0,8038 |
+
+Nguyên nhân thiếu tham chiếu gồm giới hạn kích thước nhóm (156), lọc số tiền không dương (18), cửa sổ ngày (146), giới hạn pool hoặc tìm kiếm (102). Một context có thể có nhiều nguyên nhân, nên không cộng các số này thành số context thiếu.
+
+Các chỉ số chỉ đánh giá pool và thứ tự heuristic khảo sát, không phải kết quả mô hình hoặc official test. Không điều chỉnh pool dựa trên đáp án để làm đẹp coverage.
+
+### 9.4. Nhãn dự thảo và hard cases
+
+| Trạng thái | Candidate |
+|---|---:|
+| HISTORICAL_POSITIVE_CANDIDATE | 2.103 |
+| NEGATIVE_REVIEW_CANDIDATE | 53.286 |
+| HARD_NEGATIVE_REVIEW_CANDIDATE | 4.364 |
+| UNKNOWN_REFERENCE_NOT_IN_POOL | 11.423 |
+| UNKNOWN_PARTIAL_REFERENCE | 2.436 |
+| Tổng | 73.612 |
+
+Hard negative review gồm 3.312 candidate khớp tiền chính xác và 1.052 candidate gần tiền, thuộc 1.028 context. Quy tắc khảo sát: khớp tiền chính xác hoặc chênh lệch tương đối không quá 1% và chênh lệch ngày không quá 3 ngày. Tỷ lệ dự thảo là 4.364/57.650 = 7,5698%. Chưa có nhãn âm xác minh để đo tỷ lệ chính thức; chưa resampling.
+
+Tám fixture nghiệp vụ đã được chuẩn bị: thanh toán một phần, gộp hóa đơn, phí ngân hàng, cutoff, cùng tiền khác đối tượng, sai tiền tệ, không có ledger và kết hợp nhóm + phí + cutoff. Đây là tình huống minh họa chưa thực thi, không phải official test.
+
+### 9.5. Ánh xạ nghiệp vụ ACC-MF-04 (dự thảo trao đổi TV3)
+
+| Nghiệp vụ | Yêu cầu dữ liệu và ví dụ |
+|---|---|
+| Thanh toán một phần | Hóa đơn 10 triệu đã phân bổ 6 triệu, số còn mở tại cutoff là 4 triệu. AI cần số còn mở, không dùng số tiền ban đầu thay thế. |
+| Gộp hóa đơn | Dòng ngân hàng 5 triệu có thể tương ứng hai khoản 2 triệu và 3 triệu; không phân bổ trùng. |
+| Phí ngân hàng | Ví dụ hóa đơn 5 triệu và phí 11 nghìn, dòng ngân hàng 5,011 triệu. Phí tách khỏi allocation; chính sách xử lý và dấu tiền chờ G0. |
+| Cutoff | Chỉ dùng dữ liệu và phân bổ đã có hiệu lực tại thời điểm chốt; ngày giao dịch đơn thuần không đủ. |
+
+Các số tiền VND trên là fixture minh họa, không phải tiền tệ đã xác minh của MoteML. TV3 dự kiến sử dụng `acc_open_items`, `acc_payment_allocations`, `acc_bank_statements`, `acc_bank_statement_lines` và `acc_reconciliations`. Tên cột số dư, ID ledger trả về, cách lưu nhóm, phí và snapshot còn chờ thống nhất với TV2, TV3 và Leader.
+
+Hợp đồng tích hợp dự thảo dùng decimal string cho số tiền, `input_snapshot`, `cutoff`, `source_version`, `schema_version`, `model_version`; tối đa ba nhóm xếp theo score. Trạng thái phản hồi dự kiến `success/no_match/insufficient_data/error` và cờ `abstained`, khác với trạng thái vòng đời prediction ở mục 4.3. Confidence không đồng nhất với score. Chưa chốt API hoặc tích hợp hệ thống.
+
+AI chỉ đề xuất; validator ACC-MF-04 kiểm tra độc lập và kế toán xác nhận trước khi ghi nhận kết quả.
+
+### 9.6. Strict group split và leakage
+
+Kiểm tra liên kết qua context, tên đối tượng chuẩn hóa, reference ledger và candidate ledger cho toàn bộ pool MoteML. Seed 42, tỷ lệ mục tiêu 70/15/15.
+
+| Hạng mục | Kết quả |
+|---|---:|
+| Connected components | 1 |
+| Context trong nhóm lớn nhất | 2.486 (100%) |
+| Draft train | 2.486 |
+| Draft validation | 0 |
+| Draft test | 0 |
+| Phép kiểm tra overlap | 21 |
+| ID overlap phát hiện | 0 |
+
+Zero overlap khi hai tập rỗng không chứng minh tính độc lập. Kết quả là BLOCKED, không phải split hợp lệ. Không dùng tập draft train này để huấn luyện. Cần kiểm tra nguyên nhân liên kết, entity aliases, duplicate/paraphrase và xem xét phân vùng nguồn trước khi sinh candidate riêng từng tập theo giao thức được phê duyệt. Không xóa tùy ý candidate hoặc chia ngẫu nhiên để đạt tỷ lệ.
+
+Minh chứng: `MoteML/splits/week2_strict/split_metadata.json` và `leakage_report.csv` cùng thư mục.
+
+## 10. Manifest v0.3 — minh chứng tuần 2 ban đầu
+
+Manifest v0.3 trước khi mở rộng G1 ghi nhận 99 file (43 BenchRec, 46 MoteML, 10 assessment reports). Kiểm tra độc lập bằng `--verify-only`: 99/99 PASS, không có lỗi checksum. Snapshot tuần 2 bổ sung 18 file minh chứng so với tuần 1. Bốn biểu đồ tuần 2 được tạo thành công sau khi đối chiếu ba checksum đầu vào.
+
+| Yêu cầu | Kết quả tuần 2 | Trạng thái |
+|---|---|---|
+| >=500 independent contexts | 2.486 context khảo sát | DRAFT_COUNT_MET |
+| >=2.000 candidate objects | 73.612 | DRAFT_COUNT_MET |
+| >=5.000 verified labeled pairs | 0 | NOT_MET |
+| >=100 official test contexts | 0 | NOT_MET |
+| >=30% verified hard negatives | Chưa đo được | NOT_MEASURABLE |
+| Group split | Một component | BLOCKED |
+| Leakage | Chưa có split độc lập | NOT_ESTABLISHED |
+| Hard cases | 8 fixture chưa thực thi | NOT_VERIFIED |
+| Verified no-match | 0 | NOT_VERIFIED |
+| Source usage rights | Chờ xác nhận đầy đủ | NOT_VERIFIED |
+| Manifest và SHA256 | 99/99 | VERIFIED |
+
+Minh chứng: `assessment_reports/week2_dataset_requirement_matrix.csv`, `week2_dataset_requirement_summary.json` và `week2_hard_case_summary.json` cùng thư mục. Các file minh chứng dữ liệu nằm ngoài repository; manifest lưu thông tin truy vết và checksum.
+
+G0 PENDING, G1 NOT_COMPLETED. Chưa xác minh đầy đủ quyền sử dụng, horizon, cutoff, số dư mở, nhãn và tính độc lập của tập test. Chưa huấn luyện, chưa chạy baseline chính thức, chưa tích hợp ACC-MF-04. Xem [README](README.md) để tái lập và [báo cáo tuần 2](reports/TV4_week2_report.md) để theo dõi tiến độ.
+
+
+## 11. Mở rộng chuẩn bị G1 — source-first partition (v0.4)
+
+Các kết quả mục 9–10 được giữ làm minh chứng lịch sử. Mục này ghi nhận snapshot v0.4, chưa phải dataset được nghiệm thu.
+
+### 11.1. Phân vùng nguồn trước khi sinh candidate
+
+Strict split sau khi sinh candidate tạo một connected component chứa toàn bộ 2.486 context. Phương án mới phân vùng context và ledger trước, sau đó sinh candidate riêng trong từng tập và từng khu vực. Liên kết tham chiếu lịch sử chỉ dùng để giữ các bản ghi liên quan cùng tập, không làm feature hoặc đầu vào sinh candidate.
+
+Seed 42, tỷ lệ mục tiêu 70/15/15. Nhóm thực thể được xây dựng bằng Union-Find. Quy tắc alias bảo thủ chuẩn hóa dấu câu và hậu tố pháp nhân để gom nhóm chống leakage; không thay đổi khóa tra cứu hóa đơn hoặc khẳng định hai tên là cùng pháp nhân. Sau xử lý alias, số component giảm từ 1.120 xuống 1.112; nhóm lớn nhất có 41 context.
+
+| Tập dự thảo | Context | Ledger nguồn | Component | Candidate |
+|---|---:|---:|---:|---:|
+| Train | 1.740 | 3.456 | 780 | 51.444 |
+| Validation | 373 | 1.459 | 166 | 11.098 |
+| Test | 373 | 805 | 166 | 10.973 |
+| Tổng | 2.486 | 5.720 | 1.112 | 73.515 |
+
+Tỷ lệ context lần lượt 69,992%, 15,004%, 15,004%. Cả ba tập đều không rỗng. Đây là phân vùng khảo sát khả thi, chưa phải official split; toàn bộ nguồn MoteML đã được khảo sát trước đó.
+
+### 11.2. Schema minh chứng phân vùng
+
+Thư mục gốc: `MoteML/splits/week2_source_partition/` ngoài repository.
+
+| File | Trường chính hoặc vai trò |
+|---|---|
+| `context_assignments.csv` | `context_id`, `region`, `entity_group`, `split` |
+| `ledger_assignments.csv` | `ledger_id`, `region`, `entity_group`, `split` |
+| `split_summary.csv` | Thống kê context, ledger và component theo tập |
+| `leakage_report.csv` | Kết quả kiểm tra overlap giữa các tập |
+| `split_metadata.json` | Seed, chính sách nhóm, kết quả phân vùng và checksum |
+| `candidates/draft_candidate_pool.csv` | Schema candidate ở mục 9.2, bổ sung `split`; `ledger_ids` là JSON array |
+| `candidates/candidate_context_statistics.csv` | Thống kê ứng viên theo context |
+| `candidates/candidate_leakage_report.csv` | Kiểm tra candidate ledger giữa các tập |
+| `candidates/candidate_generation_summary.json` | Cấu hình, số lượng và checksum |
+| `candidates/draft_candidate_label_audit.csv` | Schema audit ở mục 9.2, bổ sung `split` |
+| `candidates/candidate_reference_coverage.csv` | Kết quả tìm thấy tham chiếu, rank và nguyên nhân thiếu theo context |
+| `candidates/candidate_coverage_summary.json` | Coverage và phân bố nhãn dự thảo |
+| `review_preparation/train_review_queue.csv` | Danh sách cặp train chờ kiểm duyệt |
+| `review_preparation/train_selection_key.csv` | Khóa truy vết lựa chọn mẫu review; giữ riêng với dữ liệu review độc lập |
+| `review_preparation/review_preparation_summary.json` | Seed, phân bố mẫu và checksum |
+| `extended_leakage_audit/entity_alias_review.csv` | Cờ tên thực thể tương tự giữa các tập |
+| `extended_leakage_audit/transaction_duplicate_review.csv` | Cờ giao dịch trùng hoặc gần trùng trong phạm vi screening |
+| `extended_leakage_audit/extended_leakage_summary.json` | Phạm vi, ngưỡng, kết quả screening và checksum |
+
+Bảng mô tả trường chính và vai trò, không phải đặc tả đầy đủ mọi cột CSV. Không dùng metadata tham chiếu, khóa chọn mẫu hoặc split làm feature ranking. Schema API dự kiến tại mục 4 và 9.5 không thay đổi.
+
+### 11.3. Candidate pool sau phân vùng
+
+Giữ cấu hình 90 ngày, tối đa 20 single, group pool 12, tối đa 10 group, kích thước nhóm 2–5. Không đọc answer key khi sinh candidate; chỉ sử dụng ledger cùng region và split. Recorded amount vẫn chưa phải open balance. 32 dòng hóa đơn âm không được đưa vào pool; không sửa raw data.
+
+| Chỉ tiêu | Kết quả |
+|---|---:|
+| Context có candidate | 2.486 |
+| Candidate objects | 73.515 |
+| Single candidates | 49.720 |
+| Group candidates | 23.795 |
+| Candidate khớp tiền | 4.556 |
+| Context tìm thấy tham chiếu | 2.113 |
+| Context thiếu tham chiếu | 373 |
+| Reference coverage | 84,9960% |
+| One-to-one coverage | 1.774/1.844 (96,20%) |
+| One-to-many coverage | 339/642 (52,80%) |
+| Reference Hit@3 | 82,90% |
+| Reference Hit@5 | 84,19% |
+| Exploratory reference MRR | 0,8076 |
+
+Các chỉ số là kết quả khảo sát heuristic, không phải metric mô hình hoặc official test. Nguyên nhân thiếu tham chiếu: giới hạn nhóm 156, số tiền không dương 18, cửa sổ ngày 146, giới hạn pool/tìm kiếm 92; các nguyên nhân có thể chồng lấp.
+
+### 11.4. Nhãn dự thảo và chuẩn bị review
+
+| Trạng thái | Toàn pool | Queue train |
+|---|---:|---:|
+| HISTORICAL_POSITIVE_CANDIDATE | 2.113 | 1.462 |
+| NEGATIVE_REVIEW_CANDIDATE | 55.026 | 2.038 |
+| HARD_NEGATIVE_REVIEW_CANDIDATE | 2.644 | 1.500 |
+| UNKNOWN_REFERENCE_NOT_IN_POOL | 11.108 | 0 |
+| UNKNOWN_PARTIAL_REFERENCE | 2.624 | 0 |
+| Tổng | 73.515 | 5.000 |
+
+Tỷ lệ hard negative dự thảo toàn pool là 2.644/57.670 = 4,5847%. Queue train chọn 5.000 cặp thuộc 1.470 context, seed 42; tỷ lệ hard negative đề xuất trong các mẫu âm chờ review là 1.500/3.538 = 42,3968%. Không resampling validation/test. Queue không đại diện phân bố tự nhiên và không thay thế nhãn đã xác minh. Verified labels = 0; tỷ lệ hard negative chính thức chưa đo được. Cần review độc lập, ghi nhận bất đồng và adjudication theo DATA-02; không tự động điền nhãn từ selection key.
+
+### 11.5. Leakage và giới hạn độc lập
+
+12 phép kiểm tra overlap nguồn và 3 phép kiểm tra candidate ledger không phát hiện ID overlap giữa các tập. Extended screening giảm cờ alias từ 4 xuống 1 sau khi gom nhóm bảo thủ; cờ còn lại là hai tên xây dựng tương tự (similarity 0,9302), chưa xác minh cùng hay khác thực thể. Giữ nguyên cờ để review, không loại bỏ bản ghi nhằm làm đẹp kết quả.
+
+Screening giao dịch không phát hiện cờ exact hoặc near duplicate với phạm vi số tiền bằng nhau, cửa sổ 3 ngày và ngưỡng tương tự 0,90. Đây không phải kiểm tra paraphrase ngữ nghĩa đầy đủ. Không tuyên bố hoàn toàn không leakage. 373 context test chỉ là exploratory test; official test contexts = 0.
+
+### 11.6. Manifest v0.4 và đối chiếu G1
+
+Manifest v0.4 (minh chứng lịch sử) bổ sung 18 file phân vùng/candidate/review/leakage và 2 file audit G1 vào 99 file trước đó. Kết quả verify-only: 119/119 PASS, failures rỗng (43 BenchRec, 64 MoteML, 12 assessment reports). Bản lưu trước xử lý alias được giữ riêng, không thuộc inventory hiện hành.
+
+| Yêu cầu | Kết quả | Trạng thái |
+|---|---|---|
+| >=500 independent contexts | 2.486 khảo sát | DRAFT_COUNT_MET |
+| >=2.000 candidate objects | 73.515 | DRAFT_COUNT_MET |
+| >=5.000 verified labeled pairs | 0; 5.000 chờ review | NOT_MET |
+| >=100 official test contexts | 0; 373 exploratory | NOT_MET |
+| >=30% verified hard negatives | Chưa đo được | NOT_MEASURABLE |
+| Group split | 1.112 component, ba tập không rỗng | DRAFT_FEASIBLE |
+| Leakage audit | 15 kiểm tra ID, 1 cờ alias chưa xử lý | PARTIAL_CHECKS_PASSED |
+| Hard cases | 8 fixture chưa thực thi | NOT_VERIFIED |
+| Verified no-match | 0 | NOT_VERIFIED |
+| Source usage rights | Pending | NOT_VERIFIED |
+| Manifest và SHA256 | 119/119 | VERIFIED |
+
+Audit `assessment_reports/g1_dataset_requirement_matrix.csv` và `g1_dataset_requirement_summary.json` được tạo trước khi nâng manifest nên trạng thái manifest trong audit là UPDATE_REQUIRED; kết quả verify-only sau đó xác nhận hoàn thành checksum. Figure 17–20 được tạo thành công, kiểm tra 5 checksum minh chứng đầu vào; chưa xác nhận trực quan bố cục.
+
+G0 PENDING, G1 NOT_COMPLETED. Còn thiếu phê duyệt quyền sử dụng, cutoff/horizon, open balance, nhãn độc lập, no-match, official test và kiểm tra leakage đầy đủ. Không huấn luyện, chạy baseline chính thức hoặc tích hợp ACC-MF-04 ở giai đoạn này. Xem [README](README.md) và [báo cáo tuần 2](reports/TV4_week2_report.md) để theo dõi quy trình và kết quả.
+
+
+## 12. Minh chứng review cuối tuần 2 (v0.5)
+
+Đối chiếu 5.000 cặp với dữ liệu nguồn cho thấy 1.462 cặp trùng chính xác tập ledger tham chiếu và 3.538 cặp không giao với tham chiếu. Trong số này, 318 cặp cùng vendor và cùng tổng tiền được giữ riêng để tránh gán âm khi còn mơ hồ. Thay bằng 318 negative review thông thường từ draft train, không thay đổi pool hoặc validation/test. Còn 148 cặp cùng vendor nhưng khác tổng tiền vẫn cần review.
+
+| Loại mẫu dự thảo | Trước xử lý | Sau xử lý |
+|---|---:|---:|
+| Historical positive | 1.462 | 1.462 |
+| Hard negative review | 1.500 | 1.182 |
+| Negative review thông thường | 2.038 | 2.356 |
+| Tổng | 5.000 | 5.000 |
+| Tỷ lệ hard negative trên mẫu âm dự kiến | 42,3968% | 33,4087% |
+
+Queue cuối gồm 1.470 context train. 318 mẫu giữ riêng không phải nhãn negative đã xác minh. Tỷ lệ toàn pool vẫn là 4,5847%; tỷ lệ chính thức chưa đo được. Đã chuẩn bị phiếu review lần một cho 5.000 cặp và phiếu review độc lập cho 1.000 cặp (20%, seed 42), coi toàn bộ queue là có khả năng cần đánh giá chủ quan để lập kế hoạch bảo thủ. Phiếu không chứa selection key hoặc đáp án lịch sử. Audit phiếu trống: 0 review thực tế, 0 cặp review kép, agreement và Cohen’s Kappa = null, 0 nhãn xác minh. Không giả định rằng chuẩn bị phiếu đồng nghĩa đã review.
+
+Các minh chứng bổ sung nằm ngoài repository, dưới `MoteML/splits/week2_source_partition/`:
+
+- `review_evidence/`: `train_source_evidence.csv`, `source_evidence_summary.json`.
+- `ambiguity_review/`: `train_review_queue.csv`, `train_selection_key.csv`, `train_source_evidence.csv`, `held_ambiguity_queue.csv`, `ambiguity_review_summary.json`.
+- `independent_review/`: `reviewer1_template.csv`, `reviewer2_template.csv`, `double_review_ids.csv`, `adjudication_template.csv`, `review_plan.json`, `pending_review_audit.json`.
+
+Audit cuối: `assessment_reports/g1_final_requirement_matrix.csv` và `assessment_reports/g1_final_requirement_summary.json`.
+
+Schema phiếu review gồm `candidate_id`, `context_id`, `region`, `bank_date`, `bank_description`, `bank_amount`, `invoice_details` (JSON), `currency_match`, `open_balance_status`, `cutoff_status`, `reviewer_id`, `relevance_label`, `is_hard_negative`, `review_note`. Phiếu phân xử gồm `candidate_id`, `adjudicator_id`, `relevance_label`, `is_hard_negative`, `adjudication_note`. Các trường nguồn không được sửa khi nộp phiếu. Currency, open balance và cutoff vẫn UNKNOWN/UNVERIFIED/PROVISIONAL; không tự điền giá trị nghiệp vụ.
+
+Manifest v0.5 giữ nguyên 119 file của v0.4, bổ sung 13 file minh chứng review và 2 file audit cuối. Kết quả chạy thực tế `--verify-only`: 134/134 PASS, failures = [] (43 BenchRec, 77 MoteML, 14 assessment reports). Audit cuối kiểm tra 41 file minh chứng. `UPDATE_REQUIRED` trong audit phản ánh thời điểm trước cập nhật manifest; không sửa lại báo cáo lịch sử. SHA256 xác nhận tính toàn vẹn file, không xác nhận tính đúng của nhãn hoặc nghiệm thu G1.
+
+G0 PENDING, G1 NOT_COMPLETED; chưa huấn luyện hoặc tích hợp.
