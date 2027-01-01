@@ -1424,7 +1424,101 @@ def run_audit_moteml_review_results():
 # WORKFLOW REGISTRY
 # =========================================================
 
+def run_audit_moteml_benchmark_full():
+    """Recompute published exact-group evidence; never certify business labels."""
+    import argparse, csv, hashlib, json
+    from collections import Counter, defaultdict
+    from decimal import Decimal
+    from pathlib import Path
+    p = argparse.ArgumentParser()
+    p.add_argument('--data-root', type=Path, required=True)
+    p.add_argument('--output', type=Path, required=True)
+    a = p.parse_args()
+    base = a.data_root / 'MoteML'
+    part = base / 'splits/week2_source_partition'
+    evidence = part / 'review_evidence'
+    def load(path):
+        return json.loads(path.read_text(encoding='utf-8-sig'))
+    def rows(path):
+        with path.open(encoding='utf-8-sig', newline='') as f:
+            return list(csv.DictReader(f))
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    def require(ok, msg):
+        if not ok: raise ValueError(msg)
+    def norm(v):
+        import re
+        return re.sub(r'\s*&\s*', '&', ' '.join(v.upper().split()))
+    prior = load(evidence / 'G1_benchmark_labels_audit.json')
+    for name, h in prior['input_sha256'].items():
+        require(digest(base / name) == h, 'Input checksum mismatch: '+name)
+    provisional = evidence / 'G1_benchmark_labels_provisional.csv'
+    require(digest(provisional) == prior['output_sha256'], 'Provisional checksum mismatch')
+    meta = load(part / 'split_metadata.json')
+    gen = load(part / 'candidates/candidate_generation_summary.json')
+    for name in ('context_assignments','ledger_assignments'):
+        require(digest(part / (name+'.csv')) == meta['output_sha256'][name], 'Split checksum mismatch')
+    poolpath = part / 'candidates/draft_candidate_pool.csv'
+    require(digest(poolpath) == gen['output_sha256'][poolpath.name], 'Pool checksum mismatch')
+    ctxsplit = {r['context_id']:r['split'] for r in rows(part / 'context_assignments.csv')}
+    ledgersplit = {r['ledger_id']:r['split'] for r in rows(part / 'ledger_assignments.csv')}
+    lookup, amounts, refs, targets = {}, {}, {}, {}
+    for lid in ledgersplit:
+        src, region, vendor, invoice = json.loads(lid)
+        key = (region,norm(vendor),invoice)
+        require(key not in lookup, 'Ambiguous ledger key')
+        lookup[key] = lid
+    for region in ('baton-rouge','urbana'):
+        folder = base / 'raw' / region
+        for r in rows(folder / 'open_invoices.csv'):
+            lid = lookup[(region,norm(r['vendor']),r['invoice_id'])]
+            require(lid not in amounts, 'Duplicate invoice')
+            amounts[lid] = Decimal(r['amount'])
+        for r in rows(folder / 'payments.csv'):
+            ctx = json.dumps(['MoteML',region,r['payment_id']],separators=(',',':'))
+            targets[ctx] = Decimal(r['amount'])
+        for r in rows(folder / 'answer_key.csv'):
+            ctx = json.dumps(['MoteML',region,r['payment_id']],separators=(',',':'))
+            ids = [lookup[(region,norm(r['vendor']),i.strip())] for i in r['invoice_ids'].split(';')]
+            require(len(ids)==len(set(ids)) and ctx not in refs, 'Duplicate reference')
+            require(sum((amounts[i] for i in ids),Decimal(0))==targets[ctx], 'Reference amount mismatch')
+            require(all(ledgersplit[i]==ctxsplit[ctx] for i in ids), 'Reference split mismatch')
+            refs[ctx] = set(ids)
+    require(set(refs)==set(ctxsplit)==set(targets), 'Context mismatch')
+    require(set(amounts)==set(ledgersplit), 'Ledger mismatch')
+    selected = {r['candidate_id']:r for r in rows(provisional)}
+    require(len(selected)==5000, 'Selected pair count')
+    stats = defaultdict(Counter)
+    found = defaultdict(set)
+    seen, seen_selected, used_contexts = set(), set(), set()
+    for r in rows(poolpath):
+        cid, ctx, split = r['candidate_id'],r['context_id'],r['split']
+        ids = json.loads(r['ledger_ids'])
+        require(cid not in seen and ids and len(ids)==len(set(ids)), 'Duplicate or empty candidate')
+        seen.add(cid); used_contexts.add(ctx)
+        require(ctxsplit[ctx]==split and all(ledgersplit[i]==split for i in ids), 'Candidate leakage')
+        total = sum((amounts[i] for i in ids),Decimal(0))
+        gap = abs(targets[ctx]-total)
+        require(total==Decimal(r['ledger_total']) and gap==Decimal(r['amount_difference']) and targets[ctx]==abs(Decimal(r['bank_amount'])), 'Amount mismatch')
+        members = set(ids)
+        label = '1' if members==refs[ctx] else '0' if not members & refs[ctx] else 'UNKNOWN'
+        stats[split][label]+=1
+        if label=='1': found[split].add(ctx)
+        if cid in selected:
+            s = selected[cid]
+            require(s['context_id']==ctx and s['split']==split=='draft_train' and s['benchmark_exact_group_label']==label,'Selected label mismatch')
+            seen_selected.add(cid)
+    require(seen_selected==set(selected) and used_contexts==set(refs), 'Incomplete pool or selected evidence')
+    primary=rows(part/'independent_review/reviewer1_template.csv')
+    secondary=rows(part/'independent_review/reviewer2_template.csv')
+    result = {'scope':'PUBLISHED_EXACT_GROUP_RECOMPUTATION_NOT_OFFICIAL','checked_raw_and_partition_inputs':len(prior['input_sha256']), 'candidate_pairs_recomputed':len(seen),'selected_pairs_recomputed':len(seen_selected),'reference_amounts_recomputed':len(refs),'splits':{s:{'contexts':sum(v==s for v in ctxsplit.values()),'reference_found_contexts':len(found[s]),'exact_group_pairs':stats[s]['1'],'disjoint_group_pairs':stats[s]['0'],'partial_overlap_unknown_pairs':stats[s]['UNKNOWN']} for s in sorted(set(ctxsplit.values()))},'primary_completed':sum(bool(r['reviewer_id'] and r['relevance_label']) for r in primary),'secondary_completed':sum(bool(r['reviewer_id'] and r['relevance_label']) for r in secondary),'official_labels':0,'official_test_contexts':0,'no_match_verified':False,'g0':'PENDING','g1':'NOT_COMPLETED','input_sha256':{'pool':digest(poolpath),'provisional':digest(provisional),**prior['input_sha256']}}
+    a.output.parent.mkdir(parents=True,exist_ok=True)
+    a.output.write_text(json.dumps(result,indent=4)+'\n',encoding='utf-8')
+    print(json.dumps(result,indent=4))
+
+
 WORKFLOWS = {
+    "audit_moteml_benchmark_full": run_audit_moteml_benchmark_full,
     'validate_benchrec_labels': run_validate_benchrec_labels,
     'validate_moteml_labels': run_validate_moteml_labels,
     'audit_moteml_history': run_audit_moteml_history,

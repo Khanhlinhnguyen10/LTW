@@ -1,5 +1,5 @@
 {
-    "manifest_version": "0.5",
+    "manifest_version": "0.8",
     "schema_version": "0.1",
     "module": "Accounting",
     "task_id": "ACC-AI-01",
@@ -869,6 +869,26 @@
                     "stage": "final_review_evidence",
                     "size_bytes": 896,
                     "sha256": "e8ee12091173b4fe1290f092cdbee739f113972a5920746c525044b77641cb41"
+                },
+                {
+                    "path": "MoteML/splits/week2_source_partition/review_evidence/G1_benchmark_evidence_review.csv",
+                    "stage": "benchmark_evidence",
+                    "size_bytes": 867498,
+                    "sha256": "c5d66fb6cd5ff1c33eb85e4ffbcecd3a0efb1fcdc97df8f6762f42713b881c1e",
+                    "rows": 5000
+                },
+                {
+                    "path": "MoteML/splits/week2_source_partition/review_evidence/G1_benchmark_labels_provisional.csv",
+                    "stage": "benchmark_evidence",
+                    "size_bytes": 929499,
+                    "sha256": "c58c75f36a2fef568a4e69d71827f34efc6bdc8e3082f2d1846dd29dbaa02a75",
+                    "rows": 5000
+                },
+                {
+                    "path": "MoteML/splits/week2_source_partition/review_evidence/G1_benchmark_labels_audit.json",
+                    "stage": "benchmark_evidence",
+                    "size_bytes": 2042,
+                    "sha256": "8e9f0715b48ade451d6c16923f5a4530b7eed969cf47fc5ba91ee0a3fd12ce1f"
                 }
             ],
             "draft_split_status": "SOURCE_FIRST_DRAFT_FEASIBLE",
@@ -876,6 +896,122 @@
             "candidate_pool_created": true,
             "exploratory_contexts": 2486,
             "exploratory_candidate_objects": 73515
+        },
+        {
+            "name": "Baltimore",
+            "role": "external_development_evidence_only",
+            "version": "sample pinned by SHA256",
+            "url": "https://services1.arcgis.com/UWYHeuuJISiGmgXx/arcgis/rest/services/OpenCheckbookFY2022_Through_Present/FeatureServer/0/query",
+            "license_verified": false,
+            "source_rights": "PENDING_VERIFICATION",
+            "official_split_status": "NOT_CREATED",
+            "bank_data_origin": "PAYMENT_REGISTER_PROXY",
+            "files": [
+                {
+                    "path": "Baltimore/raw/payment_sample.json",
+                    "stage": "external_development_evidence",
+                    "size_bytes": 1195091,
+                    "sha256": "18a9eb6899a2b52f4f8354b59026be2c43c464f7ef77ad67af7e653410e7771b"
+                },
+                {
+                    "path": "Baltimore/raw/group_completeness.csv",
+                    "stage": "external_development_evidence",
+                    "size_bytes": 26110,
+                    "sha256": "0f71c1b8c131ac85751f4506b187551ae929d1e843ec4a5dd3f8d2eb196e3e71",
+                    "rows": 723
+                },
+                {
+                    "path": "Baltimore/raw/group_balance_audit.csv",
+                    "stage": "external_development_evidence",
+                    "size_bytes": 50531,
+                    "sha256": "9e70751730c0740b3be276578abb853150e5879af2cccde236bfb925e9f933c2",
+                    "rows": 723
+                },
+                {
+                    "path": "Baltimore/raw/eligible_payment_groups.csv",
+                    "stage": "external_development_evidence",
+                    "size_bytes": 50089,
+                    "sha256": "5d095a598c925cd4bc67994f99301d3d3e9a61b0ed24c6d230c1adab453a6e53",
+                    "rows": 717
+                },
+                {
+                    "path": "Baltimore/evidence/group_screening.csv",
+                    "stage": "external_development_evidence",
+                    "size_bytes": 84235,
+                    "sha256": "9ee70c517de3ed01d255bebbf8c9df596a22ca7a9d130d845ae088e8d12d4572",
+                    "rows": 723
+                },
+                {
+                    "path": "Baltimore/evidence/payment_contexts.csv",
+                    "stage": "external_development_evidence",
+                    "size_bytes": 113403,
+                    "sha256": "a310d52c5dda231489462fc8c5ef22ee35754ab7ec4a5622ba1ec99e35840e2f",
+                    "rows": 704
+                },
+                {
+                    "path": "Baltimore/evidence/allocation_records.csv",
+                    "stage": "external_development_evidence",
+                    "size_bytes": 154497,
+                    "sha256": "ce2898db5a45b77af2992a0f7393b55c009c662730d5216852a428d163ac75d8",
+                    "rows": 1805
+                },
+                {
+                    "path": "Baltimore/evidence/historical_allocation_references.csv",
+                    "stage": "external_development_evidence",
+                    "size_bytes": 139981,
+                    "sha256": "cacfd71e5c3b347ff9a221de167200c8dc3223b52e8e2a5af15dd5a36eda89a2",
+                    "rows": 704
+                },
+                {
+                    "path": "Baltimore/evidence/baltimore_evidence_summary.json",
+                    "stage": "external_development_evidence",
+                    "size_bytes": 1824,
+                    "sha256": "7620b229a5b384640d2e49e57e7e5f945aa05e8012389bf9c99d928c1a57adf5"
+                },
+                {
+                    "path": "Baltimore/candidate_preparation/draft_candidate_pool.csv",
+                    "stage": "external_development_evidence",
+                    "size_bytes": 7836685,
+                    "sha256": "25f4a063c319f0e1b26c3bf266d1044809e21369e672339e92db76e864458c2b",
+                    "rows": 21120
+                },
+                {
+                    "path": "Baltimore/candidate_preparation/candidate_context_statistics.csv",
+                    "stage": "external_development_evidence",
+                    "size_bytes": 63449,
+                    "sha256": "c66a4d84ff6a61c4752a602d7bd795df50ffce3b58b71ffd86f90147f450de58",
+                    "rows": 704
+                },
+                {
+                    "path": "Baltimore/candidate_preparation/candidate_generation_summary.json",
+                    "stage": "external_development_evidence",
+                    "size_bytes": 1410,
+                    "sha256": "864c2cd880d058e36c3cdfba37109c35c312baa00394cada3b9922f7179a7be8"
+                },
+                {
+                    "path": "Baltimore/candidate_preparation/draft_candidate_label_audit.csv",
+                    "stage": "external_development_evidence",
+                    "size_bytes": 4417797,
+                    "sha256": "d838dbedbbabf302301d70fde2cb91751cbb5d01dfa2013f24ba77eb11c208bc",
+                    "rows": 21120
+                },
+                {
+                    "path": "Baltimore/candidate_preparation/candidate_reference_coverage.csv",
+                    "stage": "external_development_evidence",
+                    "size_bytes": 90010,
+                    "sha256": "e0397d0b1f5c1ba331d42cde6ff061457e21e6c9c2e043840c7964a38fbefd38",
+                    "rows": 704
+                },
+                {
+                    "path": "Baltimore/candidate_preparation/candidate_coverage_summary.json",
+                    "stage": "external_development_evidence",
+                    "size_bytes": 3117,
+                    "sha256": "7cd6b0a2f9160ceed65b5a73131d2ca0b3512248c730a85595214d2ec73d9855"
+                }
+            ],
+            "exploratory_contexts": 704,
+            "exploratory_candidate_objects": 21120,
+            "amount_basis": "RECORDED_PAYMENT_ALLOCATION_NOT_OPEN_BALANCE"
         }
     ],
     "cleaning_results": {
@@ -1586,7 +1722,10 @@
         "held_ambiguity_pairs": 318,
         "proposed_hard_negative_percent": 33.4087,
         "double_review_pairs_prepared": 1000,
-        "actual_double_review_pairs": 0
+        "actual_double_review_pairs": 0,
+        "moteml_benchmark_pairs": 5000,
+        "baltimore_exploratory_contexts": 704,
+        "baltimore_exploratory_candidate_objects": 21120
     },
     "assessment_files": [
         {
@@ -1679,6 +1818,51 @@
             "stage": "final_review_audit",
             "size_bytes": 36422,
             "sha256": "af5097b2732adc0276ae7dab19cefc8aa2d476a5ef5249395922ec1100e461d8"
+        },
+        {
+            "path": "assessment_reports/cross_source_leakage/cross_source_comparisons.csv",
+            "stage": "cross_source_screening",
+            "size_bytes": 418,
+            "sha256": "d96814e36ee27561c8bcbdb72bc33ce0b05867f6e9925087ee0d49c56c9a1124",
+            "rows": 3
+        },
+        {
+            "path": "assessment_reports/cross_source_leakage/cross_source_transaction_review.csv",
+            "stage": "cross_source_screening",
+            "size_bytes": 100,
+            "sha256": "f40aaaa052b595178f734340e28bbcd03a5dab77016d4778b0f77b1d55a7110a",
+            "rows": 0
+        },
+        {
+            "path": "assessment_reports/cross_source_leakage/cross_source_leakage_summary.json",
+            "stage": "cross_source_screening",
+            "size_bytes": 4092,
+            "sha256": "17acbd83b88168cc9c31a8b9bd1c69aaec3517035f0dd2b828c92c2eeeae7f56"
+        },
+        {
+            "path": "assessment_reports/g1_supplemental_requirement_matrix.csv",
+            "stage": "supplemental_audit",
+            "size_bytes": 1434,
+            "sha256": "c6049431bdb943723fd2b8c9995f30bdc39f4944aeeec0577069a335d7767f74",
+            "rows": 11
+        },
+        {
+            "path": "assessment_reports/g1_supplemental_requirement_summary.json",
+            "stage": "supplemental_audit",
+            "size_bytes": 55125,
+            "sha256": "2925a45ee9deca1f4555b2253e6dfcd25cf2ec96eaa32c7282369df676cb2060"
+        },
+        {
+            "path": "assessment_reports/G1_full_benchmark_recomputation.json",
+            "stage": "benchmark_recomputation",
+            "size_bytes": 2568,
+            "sha256": "c37e8f07bb9e5f6937a29ced6ee7c696a7548b800440701a686949a94f8fa28d"
+        },
+        {
+            "path": "assessment_reports/G1_benchmark_scope_audit.json",
+            "stage": "benchmark_scope_audit",
+            "size_bytes": 1198,
+            "sha256": "331d544e4b50c1ab3eff6ee2765c9fd6a851689924ef4d6bb073620259fdf641"
         }
     ],
     "remaining_issues": [
@@ -1707,7 +1891,11 @@
         "Source-first partition is exploratory, not an official independent test.",
         "Unresolved entity alias flags: 1; semantic paraphrase audit incomplete.",
         "Review queue is unverified; independent labeling and adjudication pending.",
-        "Review templates prepared; actual independent review and official labels remain absent."
+        "Review templates prepared; actual independent review and official labels remain absent.",
+        "Baltimore uses payment allocations rather than open invoices; one-to-many coverage is limited.",
+        "Cross-source screening does not certify entity, invoice or semantic independence.",
+        "Benchmark exact-group labels are not official business labels.",
+        "Baltimore dataset-specific rights remain pending."
     ],
     "approval": {
         "G0": "PENDING",
@@ -1715,7 +1903,7 @@
         "reviewer": "Accounting Leader",
         "approved_at": null
     },
-    "updated_at_utc": "2027-01-01T06:52:14.855761+00:00",
+    "updated_at_utc": "2027-01-01T09:26:05.209470+00:00",
     "allocation_decoding": [
         {
             "target_type": "GROUP_TARGET",
@@ -2305,16 +2493,19 @@
     "inventory_summary": {
         "original_files": 46,
         "supplementary_files": 35,
-        "total_files": 134,
-        "dataset_sources": 2,
+        "total_files": 159,
+        "dataset_sources": 3,
         "by_source": {
             "BenchRec": 43,
-            "MoteML": 77
+            "MoteML": 80,
+            "Baltimore": 15
         },
-        "assessment_files": 14,
+        "assessment_files": 21,
         "week2_additional_files": 18,
         "g1_additional_files": 20,
-        "final_review_additional_files": 15
+        "final_review_additional_files": 15,
+        "supplemental_additional_files": 23,
+        "benchmark_final_additional_files": 1
     },
     "week1_scope": {
         "data_preparation": true,
@@ -2327,7 +2518,7 @@
         "integration_performed": false
     },
     "checksum_verification": {
-        "checked_files": 134,
+        "checked_files": 159,
         "passed": true,
         "failures": []
     },
@@ -3122,7 +3313,7 @@
         }
     },
     "previous_inventory_verification": {
-        "checked_files": 119,
+        "checked_files": 158,
         "passed": true,
         "failures": []
     },
@@ -3767,5 +3958,1032 @@
                 }
             }
         }
+    },
+    "g1_supplemental_audit": {
+        "task_id": "ACC-AI-01",
+        "flow_id": "ACC-MF-06",
+        "status": "DRAFT_PENDING_G0",
+        "scope": "WEEK_2_SUPPLEMENTAL_G1_READINESS",
+        "sources": [
+            "BenchRec",
+            "MoteML",
+            "Baltimore"
+        ],
+        "benchrec": {
+            "exploratory_contexts": 1000,
+            "candidate_objects": 30000,
+            "strict_components": 547,
+            "reference_coverage_percent": 94.9,
+            "coverage_by_reference_type": [
+                {
+                    "reference_type": "ONE_TO_MANY",
+                    "total_contexts": 52,
+                    "reference_found": 1,
+                    "coverage_percent": 1.9231
+                },
+                {
+                    "reference_type": "ONE_TO_ONE",
+                    "total_contexts": 948,
+                    "reference_found": 948,
+                    "coverage_percent": 100.0
+                }
+            ],
+            "draft_label_distribution": {
+                "NEGATIVE_REVIEW_CANDIDATE": 25117,
+                "HARD_NEGATIVE_REVIEW_CANDIDATE": 2033,
+                "UNKNOWN_REFERENCE_NOT_IN_POOL": 1530,
+                "HISTORICAL_POSITIVE_CANDIDATE": 949,
+                "UNKNOWN_PARTIAL_REFERENCE": 371
+            },
+            "draft_test_contexts": 150,
+            "leakage": {
+                "checks": 21,
+                "total_overlap": 0,
+                "passed": true
+            }
+        },
+        "moteml": {
+            "exploratory_contexts": 2486,
+            "candidate_objects": 73515,
+            "source_partition": {
+                "status": "EXPLORATORY_NOT_OFFICIAL",
+                "seed": 42,
+                "total_contexts": 2486,
+                "total_ledger_rows": 5720,
+                "context_components": 1112,
+                "largest_component": 41,
+                "split_distribution": [
+                    {
+                        "split": "draft_train",
+                        "contexts": 1740,
+                        "context_percent": 69.992,
+                        "ledger_rows": 3456,
+                        "entity_groups": 780
+                    },
+                    {
+                        "split": "draft_validation",
+                        "contexts": 373,
+                        "context_percent": 15.004,
+                        "ledger_rows": 1459,
+                        "entity_groups": 166
+                    },
+                    {
+                        "split": "draft_test",
+                        "contexts": 373,
+                        "context_percent": 15.004,
+                        "ledger_rows": 805,
+                        "entity_groups": 166
+                    }
+                ],
+                "leakage_checks": 12,
+                "total_detected_overlap": 0,
+                "source_partition_feasible": true,
+                "ratio_tolerance_percentage_points": 2,
+                "candidate_leakage_checked": false,
+                "entity_aliases_fully_verified": false,
+                "duplicate_paraphrase_audit_completed": false,
+                "official_training_split": false,
+                "official_test_contexts": 0,
+                "input_sha256": {
+                    "bank": "97c31ad359b1da6b9ba9ffb3470ce2c0491e15f7c5fcb89e4a8ab48c3740e162",
+                    "payments": "4da581b7c5bb0f0286c0a2e2d63dcb83b4f19b4f953824ea8ad635f9c516ff8b",
+                    "references": "31cc8ce8f1ef0b83ff5e2ca50093aa5fbdc358849ad978cd24bc27508000ba3d",
+                    "ledger": "9081644b32507e8f1b8c2f69665441caab20f14ef591e9038685956da7439cc4"
+                },
+                "output_sha256": {
+                    "context_assignments": "dc36d81f0dad885f7a5a64e955a464d0d6a6f826db2ea8e635c25dd0ac578d60",
+                    "ledger_assignments": "84b07df73f63f3316080c86ddcd0e1482af2790e61f034fa40f85cae0ac0edd7",
+                    "split_summary": "c554d395e886dc7dc67e7d3d2382ebb2f97b542d054ac1aeb13bdde131fa14c2",
+                    "leakage_report": "2c2461ebb1252f9bab253404611fb325741306a88bb21801b502dd13a16bdf9f"
+                },
+                "entity_grouping_policy": "conservative_punctuation_and_legal_suffix_aliases",
+                "alias_group_merges": 8,
+                "invoice_lookup_policy_unchanged": true
+            },
+            "coverage": {
+                "source": "MoteML",
+                "status": "EXPLORATORY_NOT_OFFICIAL",
+                "total_contexts": 2486,
+                "total_candidates": 73515,
+                "resolved_reference_contexts": 2486,
+                "normalized_reference_contexts": 1,
+                "unresolved_reference_contexts": 0,
+                "reference_found_contexts": 2113,
+                "reference_missing_contexts": 373,
+                "reference_coverage_percent": 84.996,
+                "reference_hit_at_3_percent": 82.9043,
+                "reference_hit_at_5_percent": 84.1915,
+                "exploratory_reference_mrr": 0.8075912556202175,
+                "coverage_by_reference_type": {
+                    "ONE_TO_ONE": {
+                        "total": 1844,
+                        "found": 1774,
+                        "coverage_percent": 96.2039
+                    },
+                    "ONE_TO_MANY": {
+                        "total": 642,
+                        "found": 339,
+                        "coverage_percent": 52.8037
+                    }
+                },
+                "draft_label_distribution": {
+                    "HISTORICAL_POSITIVE_CANDIDATE": 2113,
+                    "NEGATIVE_REVIEW_CANDIDATE": 55026,
+                    "UNKNOWN_PARTIAL_REFERENCE": 2624,
+                    "UNKNOWN_REFERENCE_NOT_IN_POOL": 11108,
+                    "HARD_NEGATIVE_REVIEW_CANDIDATE": 2644
+                },
+                "negative_review_candidates": 55026,
+                "hard_negative_review_candidates": 2644,
+                "hard_negative_review_percent": 4.5847,
+                "hard_negative_rule": {
+                    "relative_amount_threshold": "0.01",
+                    "date_threshold_days": 3,
+                    "exact_amount": true
+                },
+                "reference_miss_reasons": {
+                    "GROUP_SIZE_LIMIT": 156,
+                    "NONPOSITIVE_AMOUNT_FILTER": 18,
+                    "DATE_WINDOW_FILTER": 146,
+                    "POOL_LIMIT_OR_SEARCH_RESTRICTION": 92
+                },
+                "reference_contexts_with_negative_amount": 18,
+                "missed_reference_contexts_with_negative_amount": 18,
+                "verified_positive_labels": 0,
+                "verified_negative_labels": 0,
+                "verified_hard_negatives": 0,
+                "official_test_evaluation": false,
+                "official_training_split": false,
+                "open_balance_verified": false,
+                "official_cutoff_verified": false,
+                "split_distribution": [
+                    {
+                        "split": "draft_train",
+                        "contexts": 1740,
+                        "candidates": 51444,
+                        "resolved_references": 1740,
+                        "reference_found": 1471,
+                        "reference_coverage_percent": 84.5402,
+                        "reference_hit_at_3_percent": 82.9885,
+                        "reference_hit_at_5_percent": 83.8506,
+                        "exploratory_reference_mrr": 0.8091358784893267,
+                        "draft_label_distribution": {
+                            "NEGATIVE_REVIEW_CANDIDATE": 38013,
+                            "UNKNOWN_REFERENCE_NOT_IN_POOL": 8001,
+                            "HARD_NEGATIVE_REVIEW_CANDIDATE": 2114,
+                            "UNKNOWN_PARTIAL_REFERENCE": 1845,
+                            "HISTORICAL_POSITIVE_CANDIDATE": 1471
+                        },
+                        "hard_negative_review_candidates": 2114,
+                        "negative_review_candidates": 38013,
+                        "hard_negative_review_percent": 5.2683
+                    },
+                    {
+                        "split": "draft_validation",
+                        "contexts": 373,
+                        "candidates": 11098,
+                        "resolved_references": 373,
+                        "reference_found": 319,
+                        "reference_coverage_percent": 85.5228,
+                        "reference_hit_at_3_percent": 84.1823,
+                        "reference_hit_at_5_percent": 84.9866,
+                        "exploratory_reference_mrr": 0.8247691391123025,
+                        "draft_label_distribution": {
+                            "NEGATIVE_REVIEW_CANDIDATE": 8539,
+                            "UNKNOWN_REFERENCE_NOT_IN_POOL": 1620,
+                            "UNKNOWN_PARTIAL_REFERENCE": 424,
+                            "HISTORICAL_POSITIVE_CANDIDATE": 319,
+                            "HARD_NEGATIVE_REVIEW_CANDIDATE": 196
+                        },
+                        "hard_negative_review_candidates": 196,
+                        "negative_review_candidates": 8539,
+                        "hard_negative_review_percent": 2.2438
+                    },
+                    {
+                        "split": "draft_test",
+                        "contexts": 373,
+                        "candidates": 10973,
+                        "resolved_references": 373,
+                        "reference_found": 323,
+                        "reference_coverage_percent": 86.5952,
+                        "reference_hit_at_3_percent": 81.2332,
+                        "reference_hit_at_5_percent": 84.9866,
+                        "exploratory_reference_mrr": 0.7832078927923432,
+                        "draft_label_distribution": {
+                            "NEGATIVE_REVIEW_CANDIDATE": 8474,
+                            "UNKNOWN_REFERENCE_NOT_IN_POOL": 1487,
+                            "UNKNOWN_PARTIAL_REFERENCE": 355,
+                            "HARD_NEGATIVE_REVIEW_CANDIDATE": 334,
+                            "HISTORICAL_POSITIVE_CANDIDATE": 323
+                        },
+                        "hard_negative_review_candidates": 334,
+                        "negative_review_candidates": 8474,
+                        "hard_negative_review_percent": 3.792
+                    }
+                ],
+                "candidate_ledger_overlap_checks": [
+                    {
+                        "split_a": "draft_train",
+                        "split_b": "draft_validation",
+                        "overlap_count": 0
+                    },
+                    {
+                        "split_a": "draft_train",
+                        "split_b": "draft_test",
+                        "overlap_count": 0
+                    },
+                    {
+                        "split_a": "draft_validation",
+                        "split_b": "draft_test",
+                        "overlap_count": 0
+                    }
+                ],
+                "cross_split_candidate_ledger_violations": 0,
+                "official_test_contexts": 0,
+                "input_sha256": {
+                    "context_assignments": "dc36d81f0dad885f7a5a64e955a464d0d6a6f826db2ea8e635c25dd0ac578d60",
+                    "ledger_assignments": "84b07df73f63f3316080c86ddcd0e1482af2790e61f034fa40f85cae0ac0edd7",
+                    "partition_metadata": "c68e6cc67f40f7e853ed138642c4b2c5a51e50c66f9ee464351d28a1d361eed3",
+                    "contexts": "d7994a7ce6ab4656326277480933b630bfe6f85cbe691d14d248e011921d6f5d",
+                    "ledger": "9081644b32507e8f1b8c2f69665441caab20f14ef591e9038685956da7439cc4",
+                    "bank": "97c31ad359b1da6b9ba9ffb3470ce2c0491e15f7c5fcb89e4a8ab48c3740e162",
+                    "references": "31cc8ce8f1ef0b83ff5e2ca50093aa5fbdc358849ad978cd24bc27508000ba3d",
+                    "payments": "4da581b7c5bb0f0286c0a2e2d63dcb83b4f19b4f953824ea8ad635f9c516ff8b",
+                    "draft_candidate_pool.csv": "d12d102920474cab1a16d06534bcd02f4b3799e95bfc32753b0b0bfd05f9a399",
+                    "candidate_context_statistics.csv": "32e000afc0929e3796017898abae186ab390945978b075499c95a578db3d9c3b",
+                    "candidate_leakage_report.csv": "effb4be1bfda7a6c4c214bd6ffc5dcac660d39e3ed8398878a77316c19e358bd",
+                    "generation_summary": "16dfc37f58b7754c42a52e567f2d1d940e424cd70d8a97cbbe93de0b6317d85c"
+                },
+                "entity_aliases_fully_verified": false,
+                "duplicate_paraphrase_audit_completed": false,
+                "output_sha256": {
+                    "draft_candidate_label_audit.csv": "a6e5e913eddabe33153f0d03f857b741fe15d13d9cc84338641d2474570b09a0",
+                    "candidate_reference_coverage.csv": "99fa4754d7a0f27a845dbb464ddb7580faa676b6b419fe8ff6edb3cc2e72932a"
+                }
+            },
+            "draft_label_distribution": {
+                "NEGATIVE_REVIEW_CANDIDATE": 55026,
+                "UNKNOWN_REFERENCE_NOT_IN_POOL": 11108,
+                "HARD_NEGATIVE_REVIEW_CANDIDATE": 2644,
+                "UNKNOWN_PARTIAL_REFERENCE": 2624,
+                "HISTORICAL_POSITIVE_CANDIDATE": 2113
+            },
+            "draft_test_contexts": 373,
+            "review_preparation": {
+                "status": "REVIEW_PENDING_NOT_OFFICIAL",
+                "seed": 42,
+                "selected_pairs": 5000,
+                "selected_contexts": 1470,
+                "selection_distribution": {
+                    "HISTORICAL_POSITIVE_CANDIDATE": 1462,
+                    "HARD_NEGATIVE_REVIEW_CANDIDATE": 1500,
+                    "NEGATIVE_REVIEW_CANDIDATE": 2038
+                },
+                "proposed_hard_negative_percent": 42.3968,
+                "full_pool_hard_negative_review_percent": 4.5847,
+                "validation_test_resampled": false,
+                "verified_labels_generated": 0,
+                "official_hard_negative_percent": null,
+                "official_test_contexts": 0,
+                "official_floor_verified": false,
+                "input_sha256": {
+                    "draft_candidate_pool.csv": "d12d102920474cab1a16d06534bcd02f4b3799e95bfc32753b0b0bfd05f9a399",
+                    "draft_candidate_label_audit.csv": "a6e5e913eddabe33153f0d03f857b741fe15d13d9cc84338641d2474570b09a0",
+                    "candidate_reference_coverage.csv": "99fa4754d7a0f27a845dbb464ddb7580faa676b6b419fe8ff6edb3cc2e72932a"
+                },
+                "output_sha256": {
+                    "train_review_queue.csv": "4f57b6afb4d9bb512df511328f07c7099e15e7ccec8c5a1b00985a0790a1487e",
+                    "train_selection_key.csv": "4c22cf4541cd9a197b421c2609c45d13779ed5594cc99e3f736e56dc0c03105a"
+                }
+            },
+            "extended_leakage": {
+                "status": "SCREENING_ONLY_NOT_OFFICIAL",
+                "contexts": 2486,
+                "ledger_rows": 5720,
+                "review_pairs": 5000,
+                "review_contexts": 1470,
+                "review_queue_consistent": true,
+                "entity_alias_flags": 1,
+                "transaction_duplicate_flags": 0,
+                "exact_signature_flags": 0,
+                "near_signature_flags": 0,
+                "similarity_threshold": 0.9,
+                "transaction_date_window_days": 3,
+                "screening_scope": "normalized names and equal-amount transactions within three days; not semantic paraphrase detection",
+                "entity_aliases_fully_verified": false,
+                "duplicate_paraphrase_audit_completed": false,
+                "official_training_split": false,
+                "official_test_contexts": 0,
+                "verified_labels_generated": 0,
+                "input_sha256": {
+                    "splits\\week2_source_partition\\context_assignments.csv": "dc36d81f0dad885f7a5a64e955a464d0d6a6f826db2ea8e635c25dd0ac578d60",
+                    "splits\\week2_source_partition\\ledger_assignments.csv": "84b07df73f63f3316080c86ddcd0e1482af2790e61f034fa40f85cae0ac0edd7",
+                    "transformed\\bank_transactions.csv": "97c31ad359b1da6b9ba9ffb3470ce2c0491e15f7c5fcb89e4a8ab48c3740e162",
+                    "transformed\\ledger_invoices.csv": "9081644b32507e8f1b8c2f69665441caab20f14ef591e9038685956da7439cc4",
+                    "transformed\\payment_references.csv": "4da581b7c5bb0f0286c0a2e2d63dcb83b4f19b4f953824ea8ad635f9c516ff8b",
+                    "transformed\\matching_references.csv": "31cc8ce8f1ef0b83ff5e2ca50093aa5fbdc358849ad978cd24bc27508000ba3d",
+                    "splits\\week2_source_partition\\review_preparation\\train_review_queue.csv": "4f57b6afb4d9bb512df511328f07c7099e15e7ccec8c5a1b00985a0790a1487e",
+                    "splits\\week2_source_partition\\review_preparation\\train_selection_key.csv": "4c22cf4541cd9a197b421c2609c45d13779ed5594cc99e3f736e56dc0c03105a",
+                    "splits\\week2_source_partition\\candidates\\draft_candidate_label_audit.csv": "a6e5e913eddabe33153f0d03f857b741fe15d13d9cc84338641d2474570b09a0",
+                    "splits\\week2_source_partition\\candidates\\draft_candidate_pool.csv": "d12d102920474cab1a16d06534bcd02f4b3799e95bfc32753b0b0bfd05f9a399"
+                },
+                "output_sha256": {
+                    "entity_alias_review.csv": "073a765dc13a06d47a12919f7415a99de8baa32a27859fc2e6aca357228771a1",
+                    "transaction_duplicate_review.csv": "af450a8e7d0d16a17bb682145fe60e447c9c7902be76cdcf25b5a5a2c7cab04a"
+                }
+            },
+            "hard_case_review": {
+                "status": "DRAFT_PENDING_G0",
+                "total_candidates": 73612,
+                "negative_review_candidates": 53286,
+                "hard_negative_review_candidates": 4364,
+                "hard_negative_review_percent": 7.5698,
+                "hard_negative_contexts": 1028,
+                "exact_amount_hard_negative_candidates": 3312,
+                "near_amount_hard_negative_candidates": 1052,
+                "negative_reference_contexts": 18,
+                "verified_hard_negatives": 0,
+                "official_hard_negative_percent": null,
+                "official_floor_verified": false,
+                "resampling_performed": false,
+                "synthetic_fixtures_generated": 8,
+                "synthetic_fixtures_executed": 0
+            }
+        },
+        "verified_labels": {
+            "positive": 0,
+            "negative": 0,
+            "hard_negative": 0,
+            "total": 0,
+            "hard_negative_percent": null
+        },
+        "official_test_contexts": 0,
+        "official_training_split": false,
+        "entity_mapping_fully_verified": false,
+        "source_rights_fully_verified": false,
+        "open_balance_verified": false,
+        "official_cutoff_verified": false,
+        "requirements_satisfied": false,
+        "approval": {
+            "G0": "PENDING",
+            "G1": "NOT_COMPLETED"
+        },
+        "requirements": [
+            {
+                "requirement_id": "DATA-CONTEXT",
+                "requirement": "Context count",
+                "threshold": ">=500",
+                "observed": 2486,
+                "status": "DRAFT_COUNT_MET",
+                "note": "Independence not fully verified."
+            },
+            {
+                "requirement_id": "DATA-CANDIDATE",
+                "requirement": "Candidate objects",
+                "threshold": ">=2000",
+                "observed": 73515,
+                "status": "DRAFT_COUNT_MET",
+                "note": "Recorded amount, not verified open balance."
+            },
+            {
+                "requirement_id": "DATA-LABEL",
+                "requirement": "Verified labeled pairs",
+                "threshold": ">=5000",
+                "observed": 0,
+                "status": "NOT_MET",
+                "note": "5000 exact-group benchmark pairs; not official accounting labels."
+            },
+            {
+                "requirement_id": "DATA-TEST",
+                "requirement": "Official test contexts",
+                "threshold": ">=100",
+                "observed": 0,
+                "status": "NOT_MET",
+                "note": "Baltimore explored; no independent official test."
+            },
+            {
+                "requirement_id": "DATA-HARD-NEGATIVE",
+                "requirement": "Verified hard negatives",
+                "threshold": ">=30%",
+                "observed": null,
+                "status": "NOT_MEASURABLE",
+                "note": "MoteML proposed 33.4087%; Baltimore proposed 15.9618%; unverified."
+            },
+            {
+                "requirement_id": "DATA-GROUP-SPLIT",
+                "requirement": "Group split",
+                "threshold": "Required",
+                "observed": 1112,
+                "status": "DRAFT_FEASIBLE",
+                "note": "Nonempty source-first partitions; official approval pending."
+            },
+            {
+                "requirement_id": "DATA-LEAKAGE",
+                "requirement": "Leakage audit",
+                "threshold": "Required",
+                "observed": "Within-source checks plus 3 source pairs",
+                "status": "PARTIAL_CHECKS_PASSED",
+                "note": "Amount/date screening only; entity, invoice, currency and semantic identity unverified."
+            },
+            {
+                "requirement_id": "DATA-HARD-CASES",
+                "requirement": "Required hard cases",
+                "threshold": "Required",
+                "observed": 8,
+                "status": "NOT_VERIFIED",
+                "note": "Synthetic fixtures prepared, not executed or official test evidence."
+            },
+            {
+                "requirement_id": "DATA-NO-MATCH",
+                "requirement": "Verified no-match",
+                "threshold": "Required",
+                "observed": 0,
+                "status": "NOT_VERIFIED",
+                "note": "Missing target is not no-match."
+            },
+            {
+                "requirement_id": "DATA-LICENSE",
+                "requirement": "Source usage rights",
+                "threshold": "Required",
+                "observed": "Pending dataset-specific verification",
+                "status": "NOT_VERIFIED",
+                "note": "Baltimore source rights remain pending; existing source limitations retained."
+            },
+            {
+                "requirement_id": "DATA-MANIFEST",
+                "requirement": "Manifest and SHA256",
+                "threshold": "Required",
+                "observed": "Supplemental inventory",
+                "status": "UPDATE_REQUIRED",
+                "note": "Append to v0.5 and verify all hashes."
+            }
+        ],
+        "checked_sha256": {
+            "assessment_reports/g1_final_requirement_summary.json": "af5097b2732adc0276ae7dab19cefc8aa2d476a5ef5249395922ec1100e461d8",
+            "MoteML/splits/week2_source_partition/context_assignments.csv": "dc36d81f0dad885f7a5a64e955a464d0d6a6f826db2ea8e635c25dd0ac578d60",
+            "MoteML/splits/week2_source_partition/ledger_assignments.csv": "84b07df73f63f3316080c86ddcd0e1482af2790e61f034fa40f85cae0ac0edd7",
+            "MoteML/splits/week2_source_partition/split_summary.csv": "c554d395e886dc7dc67e7d3d2382ebb2f97b542d054ac1aeb13bdde131fa14c2",
+            "MoteML/splits/week2_source_partition/leakage_report.csv": "2c2461ebb1252f9bab253404611fb325741306a88bb21801b502dd13a16bdf9f",
+            "MoteML/splits/week2_source_partition/candidates/draft_candidate_pool.csv": "d12d102920474cab1a16d06534bcd02f4b3799e95bfc32753b0b0bfd05f9a399",
+            "MoteML/splits/week2_source_partition/candidates/candidate_context_statistics.csv": "32e000afc0929e3796017898abae186ab390945978b075499c95a578db3d9c3b",
+            "MoteML/splits/week2_source_partition/candidates/candidate_leakage_report.csv": "effb4be1bfda7a6c4c214bd6ffc5dcac660d39e3ed8398878a77316c19e358bd",
+            "MoteML/splits/week2_source_partition/candidates/draft_candidate_label_audit.csv": "a6e5e913eddabe33153f0d03f857b741fe15d13d9cc84338641d2474570b09a0",
+            "MoteML/splits/week2_source_partition/candidates/candidate_reference_coverage.csv": "99fa4754d7a0f27a845dbb464ddb7580faa676b6b419fe8ff6edb3cc2e72932a",
+            "MoteML/splits/week2_source_partition/review_preparation/train_review_queue.csv": "4f57b6afb4d9bb512df511328f07c7099e15e7ccec8c5a1b00985a0790a1487e",
+            "MoteML/splits/week2_source_partition/review_preparation/train_selection_key.csv": "4c22cf4541cd9a197b421c2609c45d13779ed5594cc99e3f736e56dc0c03105a",
+            "MoteML/splits/week2_source_partition/extended_leakage_audit/entity_alias_review.csv": "073a765dc13a06d47a12919f7415a99de8baa32a27859fc2e6aca357228771a1",
+            "MoteML/splits/week2_source_partition/extended_leakage_audit/transaction_duplicate_review.csv": "af450a8e7d0d16a17bb682145fe60e447c9c7902be76cdcf25b5a5a2c7cab04a",
+            "MoteML/transformed/bank_transactions.csv": "97c31ad359b1da6b9ba9ffb3470ce2c0491e15f7c5fcb89e4a8ab48c3740e162",
+            "MoteML/transformed/ledger_invoices.csv": "9081644b32507e8f1b8c2f69665441caab20f14ef591e9038685956da7439cc4",
+            "MoteML/transformed/payment_references.csv": "4da581b7c5bb0f0286c0a2e2d63dcb83b4f19b4f953824ea8ad635f9c516ff8b",
+            "MoteML/transformed/matching_references.csv": "31cc8ce8f1ef0b83ff5e2ca50093aa5fbdc358849ad978cd24bc27508000ba3d",
+            "MoteML/splits/week2_source_partition/split_metadata.json": "c68e6cc67f40f7e853ed138642c4b2c5a51e50c66f9ee464351d28a1d361eed3",
+            "MoteML/splits/week2_source_partition/candidates/candidate_generation_summary.json": "16dfc37f58b7754c42a52e567f2d1d940e424cd70d8a97cbbe93de0b6317d85c",
+            "MoteML/splits/week2_source_partition/review_evidence/source_evidence_summary.json": "b5ffa112e8b974c25973dbb29480c7687cd37bbf9152f29051a3e4587742df66",
+            "MoteML/splits/week2_source_partition/ambiguity_review/ambiguity_review_summary.json": "d8544bb657124765d7fb1c79ed15fba83027ff7717da1b0c9fca0479290f8a70",
+            "MoteML/splits/week2_source_partition/independent_review/review_plan.json": "e8ee12091173b4fe1290f092cdbee739f113972a5920746c525044b77641cb41",
+            "MoteML/splits/week2_source_partition/independent_review/pending_review_audit.json": "51d15f975066cb75a6ae50f5216d542217977f41d5d9408466df457d8afff08b",
+            "MoteML/raw/baton-rouge/payments.csv": "840563429a3a355c5d6acf6a29c6cf32a21c5ee243315d6f3b49e4d197a2ddbb",
+            "MoteML/raw/baton-rouge/payments_bank.csv": "9fbadac7fc38b1b5b19c41859ef4bb33062ef380f497b7846d361d76283cbf81",
+            "MoteML/raw/baton-rouge/answer_key.csv": "2c140a28df242b7512aea403b9880417ece69f90dde93fb94e15309bd7500fa1",
+            "MoteML/raw/baton-rouge/open_invoices.csv": "8190c7d8131f75f3ff4007484683f00693947b1a9e2c5a6e8be1472828c14798",
+            "MoteML/raw/urbana/payments.csv": "68e2bab16571f73a7562f8bfa88646ccc3576d066280a297fa69e0a3018be4df",
+            "MoteML/raw/urbana/payments_bank.csv": "87a47a4b33508881f914913daba217ab730d71032a022cd611a9a8a33719c71c",
+            "MoteML/raw/urbana/answer_key.csv": "8e3db0ce7b21dd3562d9f6f46b3e6b98e5b8f85fc770c8ed355486daa68e7381",
+            "MoteML/raw/urbana/open_invoices.csv": "fa722f5aed94f5a16e9ae59d7d69304b0d865af58ab630f1d9a05fc658ef3c9b",
+            "MoteML/splits/week2_source_partition/review_preparation/review_preparation_summary.json": "f1799b912688173631171445f6bd7cee4823dd1180a2ca725363166c37eac72d",
+            "MoteML/splits/week2_source_partition/review_evidence/train_source_evidence.csv": "e51aa1d0794fb945072070be89f60655c14380e776896a93367ca93111c1534b",
+            "MoteML/splits/week2_source_partition/ambiguity_review/held_ambiguity_queue.csv": "042ded9b43caac5caec17e8f2d02b4fcf006d9e0375436963d965df1a7ecbe06",
+            "MoteML/splits/week2_source_partition/ambiguity_review/train_review_queue.csv": "5aae9b15e86574e6e76ef696c20694b69060e0e2c54b8f59e599b0df535db12e",
+            "MoteML/splits/week2_source_partition/ambiguity_review/train_selection_key.csv": "49285126e2d65dccd70678c385f5fb40259bb81f07a3262d2bb92608fc4620ec",
+            "MoteML/splits/week2_source_partition/ambiguity_review/train_source_evidence.csv": "c98f5f80809896b787da4db9e2d878465e1142fcddabaf1d3c268ced7f3842d4",
+            "MoteML/splits/week2_source_partition/independent_review/adjudication_template.csv": "7582a96d7233197308b9ffa2a64ad38fee5566a9cf4b97c4b1f3c819ba18a456",
+            "MoteML/splits/week2_source_partition/independent_review/double_review_ids.csv": "d7c8ee02fbdfefaa957137240cb0af96ae2d7f7f0f1c90c51a3889455737cbd8",
+            "MoteML/splits/week2_source_partition/independent_review/reviewer1_template.csv": "95f0cd778520d91aaa5cd0e48f3ded8f27bf208f6124089a3445078e50fc3945",
+            "MoteML/splits/week2_source_partition/independent_review/reviewer2_template.csv": "3d4192d4558caeaf02532b20729c3bc19970eb7e3713441a8bfabb74a108e6ec",
+            "MoteML/splits/week2_source_partition/review_evidence/G1_benchmark_labels_audit.json": "8e9f0715b48ade451d6c16923f5a4530b7eed969cf47fc5ba91ee0a3fd12ce1f",
+            "MoteML/splits/week2_source_partition/review_evidence/G1_benchmark_labels_provisional.csv": "c58c75f36a2fef568a4e69d71827f34efc6bdc8e3082f2d1846dd29dbaa02a75",
+            "MoteML/splits/week2_source_partition/review_evidence/G1_benchmark_evidence_review.csv": "c5d66fb6cd5ff1c33eb85e4ffbcecd3a0efb1fcdc97df8f6762f42713b881c1e",
+            "Baltimore/evidence/baltimore_evidence_summary.json": "7620b229a5b384640d2e49e57e7e5f945aa05e8012389bf9c99d928c1a57adf5",
+            "Baltimore/candidate_preparation/candidate_generation_summary.json": "864c2cd880d058e36c3cdfba37109c35c312baa00394cada3b9922f7179a7be8",
+            "Baltimore/candidate_preparation/candidate_coverage_summary.json": "7cd6b0a2f9160ceed65b5a73131d2ca0b3512248c730a85595214d2ec73d9855",
+            "assessment_reports/cross_source_leakage/cross_source_leakage_summary.json": "17acbd83b88168cc9c31a8b9bd1c69aaec3517035f0dd2b828c92c2eeeae7f56",
+            "Baltimore/raw/payment_sample.json": "18a9eb6899a2b52f4f8354b59026be2c43c464f7ef77ad67af7e653410e7771b",
+            "Baltimore/raw/group_completeness.csv": "0f71c1b8c131ac85751f4506b187551ae929d1e843ec4a5dd3f8d2eb196e3e71",
+            "Baltimore/raw/group_balance_audit.csv": "9e70751730c0740b3be276578abb853150e5879af2cccde236bfb925e9f933c2",
+            "Baltimore/raw/eligible_payment_groups.csv": "5d095a598c925cd4bc67994f99301d3d3e9a61b0ed24c6d230c1adab453a6e53",
+            "Baltimore/evidence/group_screening.csv": "9ee70c517de3ed01d255bebbf8c9df596a22ca7a9d130d845ae088e8d12d4572",
+            "Baltimore/evidence/payment_contexts.csv": "a310d52c5dda231489462fc8c5ef22ee35754ab7ec4a5622ba1ec99e35840e2f",
+            "Baltimore/evidence/allocation_records.csv": "ce2898db5a45b77af2992a0f7393b55c009c662730d5216852a428d163ac75d8",
+            "Baltimore/evidence/historical_allocation_references.csv": "cacfd71e5c3b347ff9a221de167200c8dc3223b52e8e2a5af15dd5a36eda89a2",
+            "Baltimore/candidate_preparation/draft_candidate_pool.csv": "25f4a063c319f0e1b26c3bf266d1044809e21369e672339e92db76e864458c2b",
+            "Baltimore/candidate_preparation/candidate_context_statistics.csv": "c66a4d84ff6a61c4752a602d7bd795df50ffce3b58b71ffd86f90147f450de58",
+            "Baltimore/candidate_preparation/draft_candidate_label_audit.csv": "d838dbedbbabf302301d70fde2cb91751cbb5d01dfa2013f24ba77eb11c208bc",
+            "Baltimore/candidate_preparation/candidate_reference_coverage.csv": "e0397d0b1f5c1ba331d42cde6ff061457e21e6c9c2e043840c7964a38fbefd38",
+            "BenchRec/raw/BenchRec_cash_v1.0_train.csv": "a7d66dc4a2fcf65abc1047d9f60905dfd248bad9db4c34920c3a9c86e6fadefb",
+            "BenchRec/raw/BenchRec_cash_v1.0_eval.csv": "2b1d2f734420d92c12b563d8f9a281608f9a50a8305369ac41913aa39b508bdf",
+            "assessment_reports/cross_source_leakage/cross_source_comparisons.csv": "d96814e36ee27561c8bcbdb72bc33ce0b05867f6e9925087ee0d49c56c9a1124",
+            "assessment_reports/cross_source_leakage/cross_source_transaction_review.csv": "f40aaaa052b595178f734340e28bbcd03a5dab77016d4778b0f77b1d55a7110a"
+        },
+        "final_review": {
+            "source_evidence": {
+                "scope": "TRAIN_REVIEW_SOURCE_EVIDENCE_NOT_OFFICIAL",
+                "review_pairs": 5000,
+                "review_contexts": 1470,
+                "evidence_distribution": {
+                    "DISJOINT_HISTORICAL_REFERENCE": 3538,
+                    "EXACT_HISTORICAL_REFERENCE": 1462
+                },
+                "verified_labels_generated": 0,
+                "official_test_contexts": 0,
+                "currency_verified": false,
+                "open_balance_verified": false,
+                "official_cutoff_verified": false,
+                "independent_review_completed": false,
+                "input_sha256": {
+                    "splits\\week2_source_partition\\review_preparation\\train_review_queue.csv": "4f57b6afb4d9bb512df511328f07c7099e15e7ccec8c5a1b00985a0790a1487e",
+                    "splits\\week2_source_partition\\context_assignments.csv": "dc36d81f0dad885f7a5a64e955a464d0d6a6f826db2ea8e635c25dd0ac578d60",
+                    "splits\\week2_source_partition\\ledger_assignments.csv": "84b07df73f63f3316080c86ddcd0e1482af2790e61f034fa40f85cae0ac0edd7",
+                    "raw\\baton-rouge\\payments.csv": "840563429a3a355c5d6acf6a29c6cf32a21c5ee243315d6f3b49e4d197a2ddbb",
+                    "raw\\baton-rouge\\payments_bank.csv": "9fbadac7fc38b1b5b19c41859ef4bb33062ef380f497b7846d361d76283cbf81",
+                    "raw\\baton-rouge\\answer_key.csv": "2c140a28df242b7512aea403b9880417ece69f90dde93fb94e15309bd7500fa1",
+                    "raw\\baton-rouge\\open_invoices.csv": "8190c7d8131f75f3ff4007484683f00693947b1a9e2c5a6e8be1472828c14798",
+                    "raw\\urbana\\payments.csv": "68e2bab16571f73a7562f8bfa88646ccc3576d066280a297fa69e0a3018be4df",
+                    "raw\\urbana\\payments_bank.csv": "87a47a4b33508881f914913daba217ab730d71032a022cd611a9a8a33719c71c",
+                    "raw\\urbana\\answer_key.csv": "8e3db0ce7b21dd3562d9f6f46b3e6b98e5b8f85fc770c8ed355486daa68e7381",
+                    "raw\\urbana\\open_invoices.csv": "fa722f5aed94f5a16e9ae59d7d69304b0d865af58ab630f1d9a05fc658ef3c9b"
+                }
+            },
+            "ambiguity": {
+                "scope": "TRAIN_AMBIGUITY_SCREENING_NOT_OFFICIAL",
+                "seed": 42,
+                "original_pairs": 5000,
+                "held_unknown_pairs": 318,
+                "held_distribution": {
+                    "HARD_NEGATIVE_REVIEW_CANDIDATE": 318
+                },
+                "eligible_ordinary_replacements": 33032,
+                "replacement_pairs": 318,
+                "revised_review_pairs": 5000,
+                "revised_review_contexts": 1470,
+                "revised_selection_distribution": {
+                    "NEGATIVE_REVIEW_CANDIDATE": 2356,
+                    "HISTORICAL_POSITIVE_CANDIDATE": 1462,
+                    "HARD_NEGATIVE_REVIEW_CANDIDATE": 1182
+                },
+                "proposed_hard_negative_percent": 33.4087,
+                "same_vendor_different_amount_still_requires_review": 148,
+                "replacement_policy": "Ordinary draft negatives; existing positive train contexts; different conservative vendor alias; nonzero amount gap; raw source recheck",
+                "validation_test_resampled": false,
+                "original_queue_preserved": true,
+                "verified_labels_generated": 0,
+                "official_hard_negative_percent": null,
+                "official_test_contexts": 0,
+                "independent_review_completed": false,
+                "currency_verified": false,
+                "open_balance_verified": false,
+                "official_cutoff_verified": false,
+                "official_floor_verified": false,
+                "input_sha256": {
+                    "splits/week2_source_partition/review_preparation/review_preparation_summary.json": "f1799b912688173631171445f6bd7cee4823dd1180a2ca725363166c37eac72d",
+                    "splits/week2_source_partition/review_evidence/source_evidence_summary.json": "b5ffa112e8b974c25973dbb29480c7687cd37bbf9152f29051a3e4587742df66",
+                    "splits/week2_source_partition/review_preparation/train_review_queue.csv": "4f57b6afb4d9bb512df511328f07c7099e15e7ccec8c5a1b00985a0790a1487e",
+                    "splits/week2_source_partition/review_preparation/train_selection_key.csv": "4c22cf4541cd9a197b421c2609c45d13779ed5594cc99e3f736e56dc0c03105a",
+                    "splits/week2_source_partition/candidates/draft_candidate_pool.csv": "d12d102920474cab1a16d06534bcd02f4b3799e95bfc32753b0b0bfd05f9a399",
+                    "splits/week2_source_partition/candidates/draft_candidate_label_audit.csv": "a6e5e913eddabe33153f0d03f857b741fe15d13d9cc84338641d2474570b09a0",
+                    "splits/week2_source_partition/context_assignments.csv": "dc36d81f0dad885f7a5a64e955a464d0d6a6f826db2ea8e635c25dd0ac578d60",
+                    "splits/week2_source_partition/ledger_assignments.csv": "84b07df73f63f3316080c86ddcd0e1482af2790e61f034fa40f85cae0ac0edd7",
+                    "raw/baton-rouge/payments.csv": "840563429a3a355c5d6acf6a29c6cf32a21c5ee243315d6f3b49e4d197a2ddbb",
+                    "raw/baton-rouge/payments_bank.csv": "9fbadac7fc38b1b5b19c41859ef4bb33062ef380f497b7846d361d76283cbf81",
+                    "raw/baton-rouge/answer_key.csv": "2c140a28df242b7512aea403b9880417ece69f90dde93fb94e15309bd7500fa1",
+                    "raw/baton-rouge/open_invoices.csv": "8190c7d8131f75f3ff4007484683f00693947b1a9e2c5a6e8be1472828c14798",
+                    "raw/urbana/payments.csv": "68e2bab16571f73a7562f8bfa88646ccc3576d066280a297fa69e0a3018be4df",
+                    "raw/urbana/payments_bank.csv": "87a47a4b33508881f914913daba217ab730d71032a022cd611a9a8a33719c71c",
+                    "raw/urbana/answer_key.csv": "8e3db0ce7b21dd3562d9f6f46b3e6b98e5b8f85fc770c8ed355486daa68e7381",
+                    "raw/urbana/open_invoices.csv": "fa722f5aed94f5a16e9ae59d7d69304b0d865af58ab630f1d9a05fc658ef3c9b",
+                    "splits/week2_source_partition/review_evidence/train_source_evidence.csv": "e51aa1d0794fb945072070be89f60655c14380e776896a93367ca93111c1534b"
+                },
+                "output_sha256": {
+                    "held_ambiguity_queue.csv": "042ded9b43caac5caec17e8f2d02b4fcf006d9e0375436963d965df1a7ecbe06",
+                    "train_review_queue.csv": "5aae9b15e86574e6e76ef696c20694b69060e0e2c54b8f59e599b0df535db12e",
+                    "train_selection_key.csv": "49285126e2d65dccd70678c385f5fb40259bb81f07a3262d2bb92608fc4620ec",
+                    "train_source_evidence.csv": "c98f5f80809896b787da4db9e2d878465e1142fcddabaf1d3c268ced7f3842d4"
+                }
+            },
+            "review_plan": {
+                "scope": "BLIND_REVIEW_PREPARATION_NOT_OFFICIAL",
+                "seed": 42,
+                "primary_pairs": 5000,
+                "double_review_pairs": 1000,
+                "double_review_percent": 20.0,
+                "subjective_scope": "All 5000 pairs conservatively treated as potentially subjective",
+                "actual_reviews": 0,
+                "agreement": null,
+                "verified_labels_generated": 0,
+                "input_summary_sha256": "d8544bb657124765d7fb1c79ed15fba83027ff7717da1b0c9fca0479290f8a70",
+                "output_sha256": {
+                    "adjudication_template.csv": "7582a96d7233197308b9ffa2a64ad38fee5566a9cf4b97c4b1f3c819ba18a456",
+                    "double_review_ids.csv": "d7c8ee02fbdfefaa957137240cb0af96ae2d7f7f0f1c90c51a3889455737cbd8",
+                    "reviewer1_template.csv": "95f0cd778520d91aaa5cd0e48f3ded8f27bf208f6124089a3445078e50fc3945",
+                    "reviewer2_template.csv": "3d4192d4558caeaf02532b20729c3bc19970eb7e3713441a8bfabb74a108e6ec"
+                }
+            },
+            "pending_review_audit": {
+                "scope": "HUMAN_BENCHMARK_REVIEW_NOT_OFFICIAL",
+                "primary_completed": 0,
+                "secondary_completed": 0,
+                "paired_completed": 0,
+                "double_review_percent": 0.0,
+                "disagreements": 0,
+                "unresolved_disagreements": 0,
+                "adjudicated": 0,
+                "relevance_agreement": {
+                    "n": 0,
+                    "observed_agreement": null,
+                    "cohen_kappa": null
+                },
+                "hard_negative_agreement": {
+                    "n": 0,
+                    "observed_agreement": null,
+                    "cohen_kappa": null
+                },
+                "resolved_benchmark_decisions": {},
+                "resolved_binary_pairs": 0,
+                "reviewed_hard_negative_percent": null,
+                "independent_review_completed": false,
+                "verified_labels_generated": 0,
+                "official_test_contexts": 0,
+                "official_floor_verified": false,
+                "currency_verified": false,
+                "open_balance_verified": false,
+                "official_cutoff_verified": false,
+                "input_sha256": {
+                    "reviewer1": "95f0cd778520d91aaa5cd0e48f3ded8f27bf208f6124089a3445078e50fc3945",
+                    "reviewer2": "3d4192d4558caeaf02532b20729c3bc19970eb7e3713441a8bfabb74a108e6ec",
+                    "adjudication": null,
+                    "review_plan": "e8ee12091173b4fe1290f092cdbee739f113972a5920746c525044b77641cb41"
+                }
+            }
+        },
+        "supplemental_evidence": {
+            "moteml_benchmark": {
+                "scope": "BENCHMARK_EXACT_GROUP_ONLY_NOT_OFFICIAL",
+                "definition": "1 = exact published historical invoice group; 0 = disjoint from published group, not necessarily invalid business alternative; UNKNOWN = unresolved",
+                "pairs": 5000,
+                "contexts": 1470,
+                "recomputed_evidence": {
+                    "DISJOINT_HISTORICAL_REFERENCE": 3538,
+                    "EXACT_HISTORICAL_REFERENCE": 1462
+                },
+                "benchmark_labels": {
+                    "0": 3538,
+                    "1": 1462
+                },
+                "priority_counts": {
+                    "STANDARD": 3968,
+                    "SAME_VENDOR": 148,
+                    "EXACT_AMOUNT_OTHER_VENDOR": 884
+                },
+                "draft_hard_negatives": 1182,
+                "draft_hard_negative_percent": 33.408705483323914,
+                "ambiguity_input_checksums_verified": 17,
+                "ambiguity_output_checksums_verified": 4,
+                "official_labels": 0,
+                "official_test_contexts": 0,
+                "human_reviews": 0,
+                "g0": "PENDING",
+                "g1": "NOT_COMPLETED",
+                "input_sha256": {
+                    "splits/week2_source_partition/context_assignments.csv": "dc36d81f0dad885f7a5a64e955a464d0d6a6f826db2ea8e635c25dd0ac578d60",
+                    "splits/week2_source_partition/ledger_assignments.csv": "84b07df73f63f3316080c86ddcd0e1482af2790e61f034fa40f85cae0ac0edd7",
+                    "raw/baton-rouge/payments.csv": "840563429a3a355c5d6acf6a29c6cf32a21c5ee243315d6f3b49e4d197a2ddbb",
+                    "raw/baton-rouge/payments_bank.csv": "9fbadac7fc38b1b5b19c41859ef4bb33062ef380f497b7846d361d76283cbf81",
+                    "raw/baton-rouge/answer_key.csv": "2c140a28df242b7512aea403b9880417ece69f90dde93fb94e15309bd7500fa1",
+                    "raw/baton-rouge/open_invoices.csv": "8190c7d8131f75f3ff4007484683f00693947b1a9e2c5a6e8be1472828c14798",
+                    "raw/urbana/payments.csv": "68e2bab16571f73a7562f8bfa88646ccc3576d066280a297fa69e0a3018be4df",
+                    "raw/urbana/payments_bank.csv": "87a47a4b33508881f914913daba217ab730d71032a022cd611a9a8a33719c71c",
+                    "raw/urbana/answer_key.csv": "8e3db0ce7b21dd3562d9f6f46b3e6b98e5b8f85fc770c8ed355486daa68e7381",
+                    "raw/urbana/open_invoices.csv": "fa722f5aed94f5a16e9ae59d7d69304b0d865af58ab630f1d9a05fc658ef3c9b"
+                },
+                "output_sha256": "c58c75f36a2fef568a4e69d71827f34efc6bdc8e3082f2d1846dd29dbaa02a75"
+            },
+            "baltimore_evidence": {
+                "scope": "BALTIMORE_EXTERNAL_DEVELOPMENT_EVIDENCE_NOT_OFFICIAL_TEST",
+                "source_url": "https://services1.arcgis.com/UWYHeuuJISiGmgXx/arcgis/rest/services/OpenCheckbookFY2022_Through_Present/FeatureServer/0/query",
+                "raw_rows": 2000,
+                "observed_groups": 723,
+                "complete_balanced_groups": 717,
+                "screened_contexts": 704,
+                "screened_allocation_rows": 1805,
+                "held_groups": 19,
+                "hold_reason_counts": {
+                    "INCOMPLETE_SOURCE_GROUP": 6,
+                    "UNBALANCED_OR_INCONSISTENT": 6,
+                    "NONPOSITIVE_AMOUNT": 4,
+                    "MISSING_INVOICE_REFERENCE": 9
+                },
+                "single_allocation_contexts": 474,
+                "multiple_allocation_contexts": 230,
+                "source_counts_basis": "USER_EXPORTED_API_COUNTS_NOT_REQUERIED",
+                "source_rights": "PENDING_VERIFICATION",
+                "official_test_contexts": 0,
+                "official_labels": 0,
+                "no_match_verified": false,
+                "cold_start_verified": false,
+                "cross_source_leakage_verified": false,
+                "g0": "PENDING",
+                "g1": "NOT_COMPLETED",
+                "input_sha256": {
+                    "payment_sample.json": "18a9eb6899a2b52f4f8354b59026be2c43c464f7ef77ad67af7e653410e7771b",
+                    "group_completeness.csv": "0f71c1b8c131ac85751f4506b187551ae929d1e843ec4a5dd3f8d2eb196e3e71",
+                    "group_balance_audit.csv": "9e70751730c0740b3be276578abb853150e5879af2cccde236bfb925e9f933c2",
+                    "eligible_payment_groups.csv": "5d095a598c925cd4bc67994f99301d3d3e9a61b0ed24c6d230c1adab453a6e53"
+                },
+                "output_sha256": {
+                    "group_screening.csv": "9ee70c517de3ed01d255bebbf8c9df596a22ca7a9d130d845ae088e8d12d4572",
+                    "payment_contexts.csv": "a310d52c5dda231489462fc8c5ef22ee35754ab7ec4a5622ba1ec99e35840e2f",
+                    "allocation_records.csv": "ce2898db5a45b77af2992a0f7393b55c009c662730d5216852a428d163ac75d8",
+                    "historical_allocation_references.csv": "cacfd71e5c3b347ff9a221de167200c8dc3223b52e8e2a5af15dd5a36eda89a2"
+                }
+            },
+            "baltimore_generation": {
+                "source": "Baltimore",
+                "scope": "EXTERNAL_DEVELOPMENT_ALLOCATION_PROXY_NOT_OFFICIAL_TEST",
+                "configuration": {
+                    "max_single": 20,
+                    "group_pool_size": 12,
+                    "max_group": 10,
+                    "group_sizes": [
+                        2,
+                        3,
+                        4,
+                        5
+                    ]
+                },
+                "total_contexts": 704,
+                "contexts_with_candidates": 704,
+                "candidate_objects": 21120,
+                "one_to_one_candidates": 14080,
+                "one_to_many_candidates": 7040,
+                "exact_amount_candidates": 805,
+                "duplicate_candidate_ids": 0,
+                "historical_reference_file_loaded": false,
+                "amount_basis": "RECORDED_PAYMENT_ALLOCATION_NOT_OPEN_BALANCE",
+                "date_filter_applied": false,
+                "realistic_open_ledger_pool_verified": false,
+                "cross_source_leakage_verified": false,
+                "official_labels": 0,
+                "official_test_contexts": 0,
+                "g0": "PENDING",
+                "g1": "NOT_COMPLETED",
+                "input_sha256": {
+                    "baltimore_evidence_summary.json": "7620b229a5b384640d2e49e57e7e5f945aa05e8012389bf9c99d928c1a57adf5",
+                    "payment_contexts.csv": "a310d52c5dda231489462fc8c5ef22ee35754ab7ec4a5622ba1ec99e35840e2f",
+                    "allocation_records.csv": "ce2898db5a45b77af2992a0f7393b55c009c662730d5216852a428d163ac75d8"
+                },
+                "output_sha256": {
+                    "draft_candidate_pool.csv": "25f4a063c319f0e1b26c3bf266d1044809e21369e672339e92db76e864458c2b",
+                    "candidate_context_statistics.csv": "c66a4d84ff6a61c4752a602d7bd795df50ffce3b58b71ffd86f90147f450de58"
+                }
+            },
+            "baltimore_audit": {
+                "source": "Baltimore",
+                "scope": "EXTERNAL_DEVELOPMENT_ALLOCATION_REFERENCE_AUDIT_NOT_OFFICIAL_TEST",
+                "total_contexts": 704,
+                "total_candidates": 21120,
+                "reference_found_contexts": 474,
+                "reference_missing_contexts": 230,
+                "reference_coverage_percent": 67.3295,
+                "reference_hit_at_3_percent": 65.3409,
+                "reference_hit_at_5_percent": 66.4773,
+                "exploratory_reference_mrr": 0.6242260777417027,
+                "coverage_by_reference_type": {
+                    "ONE_TO_ONE": {
+                        "total": 474,
+                        "found": 473,
+                        "coverage_percent": 99.789
+                    },
+                    "ONE_TO_MANY": {
+                        "total": 230,
+                        "found": 1,
+                        "coverage_percent": 0.4348
+                    }
+                },
+                "draft_label_distribution": {
+                    "HARD_NEGATIVE_REVIEW_CANDIDATE": 2189,
+                    "HISTORICAL_POSITIVE_CANDIDATE": 474,
+                    "NEGATIVE_REVIEW_CANDIDATE": 11525,
+                    "UNKNOWN_PARTIAL_REFERENCE": 32,
+                    "UNKNOWN_REFERENCE_NOT_IN_POOL": 6900
+                },
+                "reference_miss_reasons": {
+                    "POOL_LIMIT_OR_SEARCH_RESTRICTION": 179,
+                    "GROUP_SIZE_LIMIT": 51
+                },
+                "hard_negative_review_candidates": 2189,
+                "negative_review_candidates": 11525,
+                "hard_negative_review_percent": 15.9618,
+                "hard_negative_rule": {
+                    "relative_amount_threshold": "0.01",
+                    "amount_only": true
+                },
+                "verified_labels": 0,
+                "official_test_contexts": 0,
+                "open_balance_verified": false,
+                "official_cutoff_verified": false,
+                "cross_source_leakage_verified": false,
+                "g0": "PENDING",
+                "g1": "NOT_COMPLETED",
+                "input_sha256": {
+                    "evidence\\baltimore_evidence_summary.json": "7620b229a5b384640d2e49e57e7e5f945aa05e8012389bf9c99d928c1a57adf5",
+                    "candidate_preparation\\candidate_generation_summary.json": "864c2cd880d058e36c3cdfba37109c35c312baa00394cada3b9922f7179a7be8",
+                    "raw\\payment_sample.json": "18a9eb6899a2b52f4f8354b59026be2c43c464f7ef77ad67af7e653410e7771b",
+                    "raw\\group_completeness.csv": "0f71c1b8c131ac85751f4506b187551ae929d1e843ec4a5dd3f8d2eb196e3e71",
+                    "raw\\group_balance_audit.csv": "9e70751730c0740b3be276578abb853150e5879af2cccde236bfb925e9f933c2",
+                    "raw\\eligible_payment_groups.csv": "5d095a598c925cd4bc67994f99301d3d3e9a61b0ed24c6d230c1adab453a6e53",
+                    "evidence\\group_screening.csv": "9ee70c517de3ed01d255bebbf8c9df596a22ca7a9d130d845ae088e8d12d4572",
+                    "evidence\\payment_contexts.csv": "a310d52c5dda231489462fc8c5ef22ee35754ab7ec4a5622ba1ec99e35840e2f",
+                    "evidence\\allocation_records.csv": "ce2898db5a45b77af2992a0f7393b55c009c662730d5216852a428d163ac75d8",
+                    "evidence\\historical_allocation_references.csv": "cacfd71e5c3b347ff9a221de167200c8dc3223b52e8e2a5af15dd5a36eda89a2",
+                    "candidate_preparation\\draft_candidate_pool.csv": "25f4a063c319f0e1b26c3bf266d1044809e21369e672339e92db76e864458c2b",
+                    "candidate_preparation\\candidate_context_statistics.csv": "c66a4d84ff6a61c4752a602d7bd795df50ffce3b58b71ffd86f90147f450de58"
+                },
+                "output_sha256": {
+                    "draft_candidate_label_audit.csv": "d838dbedbbabf302301d70fde2cb91751cbb5d01dfa2013f24ba77eb11c208bc",
+                    "candidate_reference_coverage.csv": "e0397d0b1f5c1ba331d42cde6ff061457e21e6c9c2e043840c7964a38fbefd38"
+                }
+            },
+            "cross_source_screening": {
+                "scope": "CROSS_SOURCE_AMOUNT_DATE_SCREENING_NOT_OFFICIAL",
+                "source_context_counts": {
+                    "BenchRec": 101023,
+                    "MoteML": 2486,
+                    "Baltimore": 704
+                },
+                "benchrec_unparseable_rows": 0,
+                "source_pairs": 3,
+                "comparisons": [
+                    {
+                        "source_a": "BenchRec",
+                        "source_b": "MoteML",
+                        "contexts_a": 101023,
+                        "contexts_b": 2486,
+                        "exact_amount_date_flags": 0,
+                        "near_date_flags": 0,
+                        "literal_context_id_overlap": 0,
+                        "entity_identity_check": "NOT_COMPARABLE",
+                        "invoice_identity_check": "NOT_COMPARABLE",
+                        "semantic_duplicate_check": "NOT_PERFORMED"
+                    },
+                    {
+                        "source_a": "BenchRec",
+                        "source_b": "Baltimore",
+                        "contexts_a": 101023,
+                        "contexts_b": 704,
+                        "exact_amount_date_flags": 0,
+                        "near_date_flags": 0,
+                        "literal_context_id_overlap": 0,
+                        "entity_identity_check": "NOT_COMPARABLE",
+                        "invoice_identity_check": "NOT_COMPARABLE",
+                        "semantic_duplicate_check": "NOT_PERFORMED"
+                    },
+                    {
+                        "source_a": "MoteML",
+                        "source_b": "Baltimore",
+                        "contexts_a": 2486,
+                        "contexts_b": 704,
+                        "exact_amount_date_flags": 0,
+                        "near_date_flags": 0,
+                        "literal_context_id_overlap": 0,
+                        "entity_identity_check": "NOT_COMPARABLE",
+                        "invoice_identity_check": "NOT_COMPARABLE",
+                        "semantic_duplicate_check": "NOT_PERFORMED"
+                    }
+                ],
+                "total_review_flags": 0,
+                "date_window_days": 3,
+                "amount_basis": "ABSOLUTE_RECORDED_AMOUNT",
+                "currency_comparability_verified": false,
+                "entity_identity_verified": false,
+                "invoice_identity_verified": false,
+                "semantic_duplicate_audit_completed": false,
+                "cross_source_leakage_verified": false,
+                "official_test_contexts": 0,
+                "g0": "PENDING",
+                "g1": "NOT_COMPLETED",
+                "input_sha256": {
+                    "MoteML/splits/week2_source_partition/split_metadata.json": "c68e6cc67f40f7e853ed138642c4b2c5a51e50c66f9ee464351d28a1d361eed3",
+                    "MoteML/transformed/bank_transactions.csv": "97c31ad359b1da6b9ba9ffb3470ce2c0491e15f7c5fcb89e4a8ab48c3740e162",
+                    "MoteML/splits/week2_source_partition/context_assignments.csv": "dc36d81f0dad885f7a5a64e955a464d0d6a6f826db2ea8e635c25dd0ac578d60",
+                    "Baltimore/evidence/baltimore_evidence_summary.json": "7620b229a5b384640d2e49e57e7e5f945aa05e8012389bf9c99d928c1a57adf5",
+                    "Baltimore/raw/payment_sample.json": "18a9eb6899a2b52f4f8354b59026be2c43c464f7ef77ad67af7e653410e7771b",
+                    "Baltimore/raw/group_completeness.csv": "0f71c1b8c131ac85751f4506b187551ae929d1e843ec4a5dd3f8d2eb196e3e71",
+                    "Baltimore/raw/group_balance_audit.csv": "9e70751730c0740b3be276578abb853150e5879af2cccde236bfb925e9f933c2",
+                    "Baltimore/raw/eligible_payment_groups.csv": "5d095a598c925cd4bc67994f99301d3d3e9a61b0ed24c6d230c1adab453a6e53",
+                    "Baltimore/evidence/group_screening.csv": "9ee70c517de3ed01d255bebbf8c9df596a22ca7a9d130d845ae088e8d12d4572",
+                    "Baltimore/evidence/payment_contexts.csv": "a310d52c5dda231489462fc8c5ef22ee35754ab7ec4a5622ba1ec99e35840e2f",
+                    "Baltimore/evidence/allocation_records.csv": "ce2898db5a45b77af2992a0f7393b55c009c662730d5216852a428d163ac75d8",
+                    "Baltimore/evidence/historical_allocation_references.csv": "cacfd71e5c3b347ff9a221de167200c8dc3223b52e8e2a5af15dd5a36eda89a2",
+                    "BenchRec/raw/BenchRec_cash_v1.0_train.csv": "a7d66dc4a2fcf65abc1047d9f60905dfd248bad9db4c34920c3a9c86e6fadefb",
+                    "BenchRec/raw/BenchRec_cash_v1.0_eval.csv": "2b1d2f734420d92c12b563d8f9a281608f9a50a8305369ac41913aa39b508bdf"
+                },
+                "output_sha256": {
+                    "cross_source_comparisons.csv": "d96814e36ee27561c8bcbdb72bc33ce0b05867f6e9925087ee0d49c56c9a1124",
+                    "cross_source_transaction_review.csv": "f40aaaa052b595178f734340e28bbcd03a5dab77016d4778b0f77b1d55a7110a"
+                }
+            }
+        }
+    },
+    "benchmark_recomputation": {
+        "scope": "PUBLISHED_EXACT_GROUP_RECOMPUTATION_NOT_OFFICIAL",
+        "checked_raw_and_partition_inputs": 10,
+        "candidate_pairs_recomputed": 73515,
+        "selected_pairs_recomputed": 5000,
+        "reference_amounts_recomputed": 2486,
+        "splits": {
+            "draft_test": {
+                "contexts": 373,
+                "reference_found_contexts": 323,
+                "exact_group_pairs": 323,
+                "disjoint_group_pairs": 10084,
+                "partial_overlap_unknown_pairs": 566
+            },
+            "draft_train": {
+                "contexts": 1740,
+                "reference_found_contexts": 1471,
+                "exact_group_pairs": 1471,
+                "disjoint_group_pairs": 47294,
+                "partial_overlap_unknown_pairs": 2679
+            },
+            "draft_validation": {
+                "contexts": 373,
+                "reference_found_contexts": 319,
+                "exact_group_pairs": 319,
+                "disjoint_group_pairs": 10102,
+                "partial_overlap_unknown_pairs": 677
+            }
+        },
+        "primary_completed": 0,
+        "secondary_completed": 0,
+        "official_labels": 0,
+        "official_test_contexts": 0,
+        "no_match_verified": false,
+        "g0": "PENDING",
+        "g1": "NOT_COMPLETED",
+        "input_sha256": {
+            "pool": "d12d102920474cab1a16d06534bcd02f4b3799e95bfc32753b0b0bfd05f9a399",
+            "provisional": "c58c75f36a2fef568a4e69d71827f34efc6bdc8e3082f2d1846dd29dbaa02a75",
+            "splits/week2_source_partition/context_assignments.csv": "dc36d81f0dad885f7a5a64e955a464d0d6a6f826db2ea8e635c25dd0ac578d60",
+            "splits/week2_source_partition/ledger_assignments.csv": "84b07df73f63f3316080c86ddcd0e1482af2790e61f034fa40f85cae0ac0edd7",
+            "raw/baton-rouge/payments.csv": "840563429a3a355c5d6acf6a29c6cf32a21c5ee243315d6f3b49e4d197a2ddbb",
+            "raw/baton-rouge/payments_bank.csv": "9fbadac7fc38b1b5b19c41859ef4bb33062ef380f497b7846d361d76283cbf81",
+            "raw/baton-rouge/answer_key.csv": "2c140a28df242b7512aea403b9880417ece69f90dde93fb94e15309bd7500fa1",
+            "raw/baton-rouge/open_invoices.csv": "8190c7d8131f75f3ff4007484683f00693947b1a9e2c5a6e8be1472828c14798",
+            "raw/urbana/payments.csv": "68e2bab16571f73a7562f8bfa88646ccc3576d066280a297fa69e0a3018be4df",
+            "raw/urbana/payments_bank.csv": "87a47a4b33508881f914913daba217ab730d71032a022cd611a9a8a33719c71c",
+            "raw/urbana/answer_key.csv": "8e3db0ce7b21dd3562d9f6f46b3e6b98e5b8f85fc770c8ed355486daa68e7381",
+            "raw/urbana/open_invoices.csv": "fa722f5aed94f5a16e9ae59d7d69304b0d865af58ab630f1d9a05fc658ef3c9b"
+        }
+    },
+    "benchmark_scope_audit": {
+        "scope": "HISTORICAL_BENCHMARK_TECHNICAL_READINESS",
+        "technical_checks": {
+            "contexts": true,
+            "candidate_objects": true,
+            "labeled_pairs": true,
+            "benchmark_test_contexts": true,
+            "draft_hard_negative_ratio": true,
+            "literal_group_partition": true
+        },
+        "benchmark_technical_status": "PASS",
+        "contexts": 2486,
+        "ledger_objects": 5720,
+        "candidate_pairs": 73515,
+        "labels": {
+            "0": 3538,
+            "1": 1462
+        },
+        "hard_negatives_proposed": 1182,
+        "hard_negative_percent_proposed": 33.408705483323914,
+        "splits": {
+            "draft_train": 1740,
+            "draft_validation": 373,
+            "draft_test": 373
+        },
+        "test_reference_found": 323,
+        "test_previously_explored": true,
+        "leader_scope_status": "AGREED_AS_REPORTED_BY_STUDENT_WRITTEN_EVIDENCE_NOT_INSPECTED",
+        "human_independent_reviews": 0,
+        "official_labels": 0,
+        "official_test_contexts": 0,
+        "g0": "PENDING",
+        "g1": "NOT_COMPLETED",
+        "limitations": [
+            "No-match not verified",
+            "Open balance/currency/cutoff not verified",
+            "Semantic alias review incomplete",
+            "Benchmark test not untouched",
+            "Written scope approval and gate acceptance not inspected"
+        ]
     }
 }

@@ -1054,9 +1054,193 @@ def audit_final_review(root):
     print(pd.DataFrame(requirements).to_string(index=False))
     print(json.dumps({"scope": summary["scope"], "checked_files": len(checked), "review_pairs": len(q), "held_pairs": len(h), "proposed_hard_negative_percent": ratio, "double_review_prepared": len(secondary), "actual_reviews": 0, "approval": summary["approval"]}, indent=4))
 
+def audit_supplemental(root):
+    import hashlib
+    from collections import Counter
+    from itertools import combinations
+
+    root = root.resolve()
+    reports = root / 'assessment_reports'
+    mote = root / 'MoteML'
+    review = mote / 'splits/week2_source_partition/review_evidence'
+    balt = root / 'Baltimore'
+    evidence = balt / 'evidence'
+    candidates = balt / 'candidate_preparation'
+    cross = reports / 'cross_source_leakage'
+    checked = {}
+
+    def require(condition, message):
+        if not condition:
+            raise ValueError(message)
+
+    def digest(path, expected=None):
+        path = path.resolve()
+        require(path.is_relative_to(root), 'Path outside data root')
+        value = hashlib.sha256(path.read_bytes()).hexdigest()
+        require(expected is None or value == expected, f'Checksum mismatch: {path}')
+        checked[path.relative_to(root).as_posix()] = value
+        return value
+
+    def load(path):
+        digest(path)
+        return read_json(path)
+
+    def verify(folder, mapping):
+        for name, expected in mapping.items():
+            digest(folder / name.replace(chr(92), '/'), expected)
+
+    previous = load(reports / 'g1_final_requirement_summary.json')
+    require(previous['scope'] == 'WEEK_2_FINAL_REVIEW_READINESS' and previous['verified_labels']['total'] == 0 and previous['official_test_contexts'] == 0, 'Unexpected previous state')
+    verify(root, previous['checked_sha256'])
+    benchmark = load(review / 'G1_benchmark_labels_audit.json')
+    require(benchmark['scope'] == 'BENCHMARK_EXACT_GROUP_ONLY_NOT_OFFICIAL', 'Unexpected benchmark scope')
+    verify(mote, benchmark['input_sha256'])
+    bp = review / 'G1_benchmark_labels_provisional.csv'
+    ep = review / 'G1_benchmark_evidence_review.csv'
+    digest(bp, benchmark['output_sha256'])
+    digest(ep)
+    labels = read_csv(bp)
+    comparison = read_csv(ep)
+    selection = read_csv(review.parent / 'ambiguity_review/train_selection_key.csv')
+    for frame in (labels, comparison, selection):
+        require(not frame.candidate_id.eq('').any() and not frame.candidate_id.duplicated().any(), 'Invalid benchmark IDs')
+    keys = ['candidate_id', 'context_id']
+    require(set(map(tuple, labels[keys].values)) == set(map(tuple, comparison[keys].values)) == set(map(tuple, selection[keys].values)), 'Benchmark pair mismatch')
+    require(len(labels) == benchmark['pairs'] and labels.context_id.nunique() == benchmark['contexts'], 'Benchmark counts mismatch')
+    require(labels.split.eq('draft_train').all() and labels.human_review_status.eq('PENDING').all(), 'Unexpected benchmark review state')
+    require(labels[['official_relevance_label','official_hard_negative']].eq('').all().all() and comparison.official_label.eq('').all(), 'Unexpected official label')
+    require(labels.benchmark_exact_group_label.isin(['0','1']).all(), 'Unexpected benchmark label')
+    mapped = labels.source_evidence.map({'EXACT_HISTORICAL_REFERENCE':'1','DISJOINT_HISTORICAL_REFERENCE':'0'})
+    require(mapped.eq(labels.benchmark_exact_group_label).all(), 'Benchmark label semantics mismatch')
+    require(labels.candidate_id.map(comparison.set_index('candidate_id').benchmark_comparison).map({'EXACT':'EXACT_HISTORICAL_REFERENCE','DISJOINT':'DISJOINT_HISTORICAL_REFERENCE'}).eq(labels.source_evidence).all(), 'Benchmark evidence mismatch')
+    require(dict(Counter(labels.benchmark_exact_group_label)) == benchmark['benchmark_labels'] and dict(Counter(labels.source_evidence)) == benchmark['recomputed_evidence'], 'Benchmark distribution mismatch')
+    hard = int(labels.draft_hard_negative.eq('1').sum())
+    negative = int(labels.benchmark_exact_group_label.eq('0').sum())
+    require(labels.draft_hard_negative.isin(['0','1']).all() and not (labels.draft_hard_negative.eq('1') & labels.benchmark_exact_group_label.ne('0')).any(), 'Invalid hard review flag')
+    require(hard == benchmark['draft_hard_negatives'] and abs(100*hard/negative-benchmark['draft_hard_negative_percent']) < 1e-8, 'Hard ratio mismatch')
+    require(dict(Counter(labels.review_priority)) == benchmark['priority_counts'], 'Priority mismatch')
+    be = load(evidence / 'baltimore_evidence_summary.json')
+    bg = load(candidates / 'candidate_generation_summary.json')
+    ba = load(candidates / 'candidate_coverage_summary.json')
+    cs = load(cross / 'cross_source_leakage_summary.json')
+    for folder, mapping in [(balt/'raw',be['input_sha256']), (evidence,be['output_sha256']), (evidence,bg['input_sha256']), (candidates,bg['output_sha256']), (balt,ba['input_sha256']), (candidates,ba['output_sha256']), (root,cs['input_sha256']), (cross,cs['output_sha256'])]:
+        verify(folder, mapping)
+    for report in (benchmark, be, bg, ba, cs):
+        require(report['official_test_contexts'] == 0 and report['g0'] == 'PENDING' and report['g1'] == 'NOT_COMPLETED', 'Unexpected approval state')
+    require(benchmark['official_labels'] == benchmark['human_reviews'] == be['official_labels'] == bg['official_labels'] == ba['verified_labels'] == 0, 'Unexpected official labels')
+    require(be['screened_contexts'] == bg['total_contexts'] == ba['total_contexts'] == cs['source_context_counts']['Baltimore'], 'Baltimore context mismatch')
+    require(bg['candidate_objects'] == ba['total_candidates'] == sum(ba['draft_label_distribution'].values()), 'Baltimore candidate mismatch')
+    pool = read_csv(candidates / 'draft_candidate_pool.csv')
+    audit = read_csv(candidates / 'draft_candidate_label_audit.csv')
+    cov = read_csv(candidates / 'candidate_reference_coverage.csv')
+    require(len(pool) == len(audit) == bg['candidate_objects'] and len(cov) == be['screened_contexts'], 'Baltimore row counts mismatch')
+    require(not pool.candidate_id.duplicated().any() and not audit.candidate_id.duplicated().any() and not cov.context_id.duplicated().any(), 'Duplicate Baltimore IDs')
+    require(set(map(tuple,pool[keys].values)) == set(map(tuple,audit[keys].values)), 'Baltimore pair mismatch')
+    require(dict(Counter(audit.draft_label_status)) == ba['draft_label_distribution'] and audit.relevance_label.eq('').all(), 'Baltimore label mismatch')
+    require(int(cov.reference_found.str.lower().eq('true').sum()) == ba['reference_found_contexts'], 'Baltimore coverage mismatch')
+    expected_pairs = {frozenset(v) for v in combinations(cs['source_context_counts'],2)}
+    actual_pairs = [frozenset((v['source_a'],v['source_b'])) for v in cs['comparisons']]
+    require(len(actual_pairs) == cs['source_pairs'] == 3 and set(actual_pairs) == expected_pairs, 'Cross-source comparisons incomplete')
+    require(len(read_csv(cross/'cross_source_comparisons.csv')) == 3 and len(read_csv(cross/'cross_source_transaction_review.csv')) == cs['total_review_flags'], 'Cross-source row mismatch')
+    requirements = [dict(row) for row in previous['requirements']]
+    updates = {
+        'DATA-LABEL': (0,'NOT_MET',f'{len(labels)} exact-group benchmark pairs; not official accounting labels.'),
+        'DATA-TEST': (0,'NOT_MET','Baltimore explored; no independent official test.'),
+        'DATA-HARD-NEGATIVE': (None,'NOT_MEASURABLE',f'MoteML proposed {100*hard/negative:.4f}%; Baltimore proposed {ba["hard_negative_review_percent"]:.4f}%; unverified.'),
+        'DATA-LEAKAGE': ('Within-source checks plus 3 source pairs','PARTIAL_CHECKS_PASSED' if cs['total_review_flags']==0 else 'REVIEW_REQUIRED','Amount/date screening only; entity, invoice, currency and semantic identity unverified.'),
+        'DATA-LICENSE': ('Pending dataset-specific verification','NOT_VERIFIED','Baltimore source rights remain pending; existing source limitations retained.'),
+        'DATA-MANIFEST': ('Supplemental inventory','UPDATE_REQUIRED','Append to v0.5 and verify all hashes.')
+    }
+    for row in requirements:
+        if row['requirement_id'] in updates:
+            row['observed'],row['status'],row['note'] = updates[row['requirement_id']]
+    summary = {**previous, 'scope':'WEEK_2_SUPPLEMENTAL_G1_READINESS', 'sources':['BenchRec','MoteML','Baltimore'], 'requirements':requirements, 'checked_sha256':checked, 'supplemental_evidence':{'moteml_benchmark':benchmark,'baltimore_evidence':be,'baltimore_generation':bg,'baltimore_audit':ba,'cross_source_screening':cs}, 'requirements_satisfied':False, 'approval':{'G0':'PENDING','G1':'NOT_COMPLETED'}}
+    matrix = reports / 'g1_supplemental_requirement_matrix.csv'
+    output = reports / 'g1_supplemental_requirement_summary.json'
+    pd.DataFrame(requirements).to_csv(matrix,index=False,encoding='utf-8-sig')
+    output.write_text(json.dumps(summary,indent=4,ensure_ascii=False,allow_nan=False)+'\n',encoding='utf-8')
+    print(json.dumps({'scope':summary['scope'],'checked_files':len(checked),'benchmark_pairs':len(labels),'baltimore_contexts':be['screened_contexts'],'baltimore_candidates':len(pool),'cross_source_flags':cs['total_review_flags'],'official_labels':0,'official_test_contexts':0,'approval':summary['approval']},indent=4))
+
+
+# Audit the historical benchmark scope separately from official G1.
+import csv
+import json
+import hashlib
+from pathlib import Path
+from collections import Counter
+
+
+def audit_benchmark_scope(data_root):
+    p = Path(data_root) / "MoteML/splits/week2_source_partition"
+    def rows(name):
+        with (p / name).open(encoding="utf-8-sig", newline="") as f:
+            return list(csv.DictReader(f))
+    def require(condition, message):
+        if not condition:
+            raise ValueError(message)
+    contexts = rows("context_assignments.csv")
+    ledger = rows("ledger_assignments.csv")
+    pool = rows("candidates/draft_candidate_pool.csv")
+    labels = rows("review_evidence/G1_benchmark_labels_provisional.csv")
+    report = json.loads((Path(data_root)/"assessment_reports/G1_full_benchmark_recomputation.json").read_text(encoding="utf-8-sig"))
+    c = {r["context_id"]:r["split"] for r in contexts}
+    l = {r["ledger_id"]:r["split"] for r in ledger}
+    require(len(c)==len(contexts) and len(l)==len(ledger), "Duplicate assignment")
+    entities = {}
+    for r in contexts + ledger:
+        entities.setdefault(r["entity_group"],set()).add(r["split"])
+    require(all(len(v)==1 for v in entities.values()), "Entity crosses split")
+    pairs = {r["candidate_id"]:r for r in pool}
+    require(len(pairs)==len(pool), "Duplicate candidate ID")
+    for r in pool:
+        require(c[r["context_id"]]==r["split"] and all(l[x]==r["split"] for x in json.loads(r["ledger_ids"])), "Candidate crosses split")
+    require(len({r["candidate_id"] for r in labels})==len(labels), "Duplicate label ID")
+    for r in labels:
+        q=pairs[r["candidate_id"]]
+        require(q["context_id"]==r["context_id"] and q["split"]==r["split"]=="draft_train", "Label assignment mismatch")
+        require(r["benchmark_exact_group_label"] in ("0","1"), "Nonbinary benchmark label")
+        require(r["source_evidence"] == ("EXACT_HISTORICAL_REFERENCE" if r["benchmark_exact_group_label"]=="1" else "DISJOINT_HISTORICAL_REFERENCE"), "Label evidence mismatch")
+        require(r["draft_hard_negative"] in ("0","1") and not (r["benchmark_exact_group_label"]=="1" and r["draft_hard_negative"]=="1"), "Hard label mismatch")
+    counts=Counter(r["benchmark_exact_group_label"] for r in labels)
+    hard=sum(int(r["draft_hard_negative"]) for r in labels)
+    splits=dict(Counter(c.values()))
+    test=report["splits"]["draft_test"]
+    files={"pool":"candidates/draft_candidate_pool.csv","provisional":"review_evidence/G1_benchmark_labels_provisional.csv"}
+    for key, name in files.items():
+        require(hashlib.sha256((p/name).read_bytes()).hexdigest()==report["input_sha256"][key], "Recomputation checksum mismatch")
+    checks={"contexts":len(c)>=500,"candidate_objects":len(l)>=2000,"labeled_pairs":len(labels)>=5000,"benchmark_test_contexts":splits.get("draft_test",0)>=100,"draft_hard_negative_ratio":counts["0"]>0 and hard/counts["0"]>=.3,"literal_group_partition":True}
+    require(all(checks.values()), "Benchmark numeric or partition floor failed")
+    return {"scope":"HISTORICAL_BENCHMARK_TECHNICAL_READINESS", "technical_checks":checks,"benchmark_technical_status":"PASS", "contexts":len(c),"ledger_objects":len(l),"candidate_pairs":len(pool),"labels":dict(counts),"hard_negatives_proposed":hard,"hard_negative_percent_proposed":100*hard/counts["0"],"splits":splits,"test_reference_found":test["reference_found_contexts"],"test_previously_explored":True,"leader_scope_status":"AGREED_AS_REPORTED_BY_STUDENT_WRITTEN_EVIDENCE_NOT_INSPECTED","human_independent_reviews":0,"official_labels":0,"official_test_contexts":0,"g0":"PENDING","g1":"NOT_COMPLETED","limitations":["No-match not verified", "Open balance/currency/cutoff not verified", "Semantic alias review incomplete", "Benchmark test not untouched", "Written scope approval and gate acceptance not inspected"]}
+
+
+
+def benchmark_scope_cli():
+
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--data-root",type=Path,required=True)
+    parser.add_argument("--output",type=Path,required=True)
+    args=parser.parse_args()
+    result=audit_benchmark_scope(args.data_root)
+    args.output.parent.mkdir(parents=True,exist_ok=True)
+    args.output.write_text(json.dumps(result,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+    print(json.dumps(result,indent=2,ensure_ascii=False))
+
+
 if __name__ == "__main__":
     import sys
-    if "--final-review" in sys.argv:
+    if "--benchmark-scope" in sys.argv:
+        sys.argv.remove("--benchmark-scope")
+        benchmark_scope_cli()
+        sys.exit(0)
+
+    import sys
+    if "--supplemental" in sys.argv:
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--supplemental", action="store_true")
+        parser.add_argument("--data-root", required=True, type=Path)
+        audit_supplemental(parser.parse_args().data_root)
+    elif "--final-review" in sys.argv:
         parser = argparse.ArgumentParser()
         parser.add_argument("--final-review", action="store_true")
         parser.add_argument("--data-root", required=True, type=Path)

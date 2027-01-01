@@ -13,7 +13,7 @@ Tuần 2 tập trung mở rộng candidate pool MoteML, kiểm tra tham chiếu 
 - [Schema và nguồn dữ liệu](data_schema_and_sources.md)
 - [Kế hoạch thực nghiệm](experiment_protocol.md)
 - [Hướng dẫn gán nhãn](labeling_guidelines.md)
-- [Manifest v0.5](../data/manifest_bank_reconciliation.json)
+- [Manifest hiện hành](../data/manifest_bank_reconciliation.json)
 
 ## 2. Môi trường và dữ liệu
 
@@ -52,15 +52,16 @@ $m = "Modules/Accounting/AI/data/manifest_bank_reconciliation.json"
 python -B "$s/build_dataset_manifest.py" --data-root $d --output $m --verify-only
 ```
 
-Kết quả snapshot tuần 2:
+Kết quả snapshot v0.6 đã xác minh:
 
 | Hạng mục | Số file |
 |---|---:|
 | BenchRec | 43 |
-| MoteML | 77 |
-| Assessment reports | 14 |
-| Tổng cộng | 134 |
-| Checksum hợp lệ | 134/134 |
+| MoteML | 80 |
+| Baltimore | 15 |
+| Assessment reports | 19 |
+| Tổng cộng | 157 |
+| Checksum hợp lệ | 157/157 |
 
 Manifest lưu metadata và SHA256 của các file minh chứng, không chứa toàn bộ dataset.
 
@@ -430,7 +431,7 @@ Manifest v0.5 giữ nguyên 119 file của v0.4, bổ sung 13 file minh chứng 
 | Hard cases | 8 fixture chưa thực thi | NOT_VERIFIED |
 | Verified no-match | 0 | NOT_VERIFIED |
 | Source usage rights | Cần xác nhận đầy đủ | NOT_VERIFIED |
-| Manifest và SHA256 | 134/134 file | VERIFIED |
+| Manifest và SHA256 (v0.6) | 157/157 file | VERIFIED |
 
 Đạt số lượng khảo sát không đồng nghĩa đạt yêu cầu dataset chính thức.
 
@@ -458,3 +459,42 @@ Manifest v0.5 giữ nguyên 119 file của v0.4, bổ sung 13 file minh chứng 
 Tuần 2 đã hoàn thành các bước khảo sát và chuẩn bị minh chứng kỹ thuật theo kế hoạch nội bộ. Chưa đủ điều kiện nghiệm thu G1: cần phê duyệt G0, xác minh quyền sử dụng, cutoff/open balance, kiểm duyệt nhãn độc lập (bao gồm kiểm tra đồng thuận và phân xử khi áp dụng), official test và no-match, hoàn thiện leakage audit và kiểm thử hard cases. Các điều kiện chưa đạt được ghi nhận trong báo cáo và manifest.
 
 ACC-AI-01 chỉ đề xuất nhóm đối soát. Việc xác nhận nghiệp vụ và ghi nhận kết quả thuộc ACC-MF-04 sau khi được người có thẩm quyền phê duyệt.
+
+## Bổ sung minh chứng benchmark và liên nguồn (v0.6–v0.7)
+
+### Kết quả bổ sung ngày 01/01/2027
+
+MoteML là nguồn benchmark chính; BenchRec dùng khảo sát phát triển, Baltimore dùng minh chứng khảo sát bên ngoài. Không gộp các nguồn thành một tập test chính thức. Kiểm chứng lại 73.515 candidate, 5.000 cặp benchmark đã chọn và tổng tiền tham chiếu của 2.486 context bằng dữ liệu công bố. Kết quả 1.462 cặp trùng chính xác nhóm hóa đơn và 3.538 cặp không giao nhóm tham chiếu; 1.182 mẫu âm khó đề xuất (33,4087% của 3.538). Đây là nhãn theo định nghĩa benchmark, không khẳng định mọi nhóm khác là sai nghiệp vụ.
+
+| Phân vùng MoteML | Context | Candidate | Nhóm tham chiếu tìm được |
+|---|---:|---:|---:|
+| Draft train | 1.740 | 51.444 | 1.471 |
+| Draft validation | 373 | 11.098 | 319 |
+| Draft test | 373 | 10.973 | 323 |
+
+Baltimore: 2.000 dòng mẫu, 723 nhóm quan sát, 717 nhóm đầy đủ và cân bằng, 704 context qua sàng lọc, 1.805 dòng phân bổ. Sinh 21.120 ứng viên, audit tìm được 474/704 nhóm (67,3295%); một–một 473/474, một–nhiều 1/230. Tỷ lệ âm khó đề xuất 15,9618%. Dữ liệu là khoản phân bổ thanh toán lịch sử, không phải danh sách bút toán mở tại cutoff; không có căn cứ xác nhận số dư mở, tiền tệ, no-match hay cold-start. Quyền sử dụng cấp dataset còn chờ xác minh.
+
+Sàng lọc liên nguồn trên 104.213 dòng/context (101.023 BenchRec, 2.486 MoteML, 704 Baltimore) không phát hiện trùng ID hoặc trùng trị tuyệt đối số tiền trong cửa sổ ngày ±3. Không kết luận độc lập về nhà cung cấp, hóa đơn, tiền tệ hoặc trùng lặp ngữ nghĩa.
+
+Manifest v0.6 đã chạy verify-only PASS 157/157 (43 BenchRec, 80 MoteML, 15 Baltimore, 19 assessment). Audit bổ sung kiểm tra 65 file. Báo cáo `assessment_reports/G1_full_benchmark_recomputation.json` được tạo sau v0.6; quy trình v0.7 bổ sung đúng báo cáo này (dự kiến 158 file), không sửa các minh chứng đã hash. Chỉ ghi PASS v0.7 sau khi chạy xác minh thực tế.
+
+Hai bảng hỗ trợ phân loại 5.000 và 1.000 lượt dựa trên nhãn benchmark được giữ ngoài inventory nghiệm thu; không phải hai lượt gán nhãn độc lập. Review thực tế = 0; Cohen’s Kappa chưa đo được; nhãn nghiệp vụ xác minh = 0; test chính thức = 0. G0 PENDING, G1 NOT_COMPLETED. Chưa train, chưa baseline chính thức, chưa tích hợp.
+
+### Lệnh tái lập minh chứng mới
+
+```powershell
+python -B "$s/validate_labels.py" audit_moteml_benchmark_full --data-root $d --output "$d/assessment_reports/G1_full_benchmark_recomputation.json"
+python -B "$s/build_dataset_manifest.py" --benchmark-final --data-root $d --output $m
+python -B "$s/build_dataset_manifest.py" --verify-only --data-root $d --output $m
+```
+
+Chỉ chạy `--benchmark-final` trên manifest v0.6 đã xác minh; nếu đã nâng cấp chỉ chạy verify-only.
+
+
+## Bổ sung phạm vi benchmark lịch sử (01/01/2027)
+
+Theo thông tin Như Thảo cung cấp, Leader Phước đã đồng ý hướng benchmark lịch sử MoteML. Cần lưu văn bản/tin nhắn xác nhận phạm vi ngoại lệ DATA-04; chưa kiểm tra trực tiếp minh chứng này. Phạm vi nhãn là khớp chính xác nhóm hóa đơn lịch sử (1) hoặc không giao với nhóm lịch sử (0), không phải kết luận đúng/sai nghiệp vụ. Nhãn chủ quan và đánh giá độc lập không được giả lập.
+
+Audit phạm vi kiểm tra lại ID context, ledger, entity, candidate và 5.000 nhãn train; ngưỡng số lượng và hard negative đề xuất là tiêu chí kỹ thuật benchmark. Tập draft_test 373 context đã được khảo sát, không phải holdout chưa mở; 323 context tìm được nhóm lịch sử, 50 context thiếu nhóm không được gọi là no-match. Currency, open balance, cutoff, alias ngữ nghĩa và no-match chưa xác minh. G0 PENDING, G1 NOT_COMPLETED cho tới khi có nghiệm thu đúng thẩm quyền. Không train trong bước này.
+
+Lệnh mới: `audit_dataset_requirements.py --benchmark-scope --data-root <data-root> --output <data-root>/assessment_reports/G1_benchmark_scope_audit.json`; sau đó `build_dataset_manifest.py --benchmark-scope --data-root <data-root> --output <manifest>` nâng v0.7 lên v0.8 nếu toàn bộ checksum hợp lệ.
