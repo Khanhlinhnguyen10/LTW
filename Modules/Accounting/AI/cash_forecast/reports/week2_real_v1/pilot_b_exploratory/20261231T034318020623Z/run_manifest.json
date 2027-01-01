@@ -1,0 +1,28 @@
+{
+  "scope": "EXPLORATORY_REAL_BERKA_72_FEATURE_PILOT",
+  "formal_approval": "NOT_VERIFIED",
+  "data_usage_permission": "USER_CONFIRMED_NOT_INDEPENDENTLY_VERIFIED",
+  "weekly_sha256": "01455b3c68d9e7cc32c6f7fc0a8b75f4a8ad7f207bd8d321ad6ab3692c3f8b16",
+  "official_main": false,
+  "final_test_evaluated": false,
+  "seeds": [
+    42,
+    102,
+    2026
+  ],
+  "model_files": 1125,
+  "evidence_sha256": {
+    "reports/week2_real_v1/pilot_b_exploratory/20261231T034318020623Z/ablation_results.csv": "ebd430c75752c2e26c26bfaaa8713442af6c30e0de6756e0183e490b06f947cb",
+    "reports/week2_real_v1/pilot_b_exploratory/20261231T034318020623Z/baseline_results.csv": "ec53bbfd14378b7892975821fac16c72f6017f5edd7152bb2b797c4230ea0a82",
+    "reports/week2_real_v1/pilot_b_exploratory/20261231T034318020623Z/baseline_selection.csv": "2ba2dc7d16a5c100866367cb7bbc6be9211f17454c09286c766e5d79a3c986ea",
+    "reports/week2_real_v1/pilot_b_exploratory/20261231T034318020623Z/checkpoint_hashes.csv": "5e7fbaadc8885c19d72bc294db25ed522e1ec268b4e6af30355335121ae7fa1c",
+    "reports/week2_real_v1/pilot_b_exploratory/20261231T034318020623Z/common_sample_wape.csv": "b074c66574278d613a9793e563d90d27d8ac1acaed4e16bee814a04a6c49d5f6",
+    "reports/week2_real_v1/pilot_b_exploratory/20261231T034318020623Z/quantile_results.csv": "25ac593efb21712a0f3d11e10aab529904a49234a9ad2b457a27b99108442cce",
+    "reports/week2_real_v1/pilot_b_exploratory/20261231T034318020623Z/readiness.csv": "3941720e5231ab4bfe41131dadcd84373b1a3b5d42a730794fb56f70a10fbfc3",
+    "docs/week2_real_v1/pilot_b_exploratory/20261231T034318020623Z/GD2_PILOT_B.md": "16aeb892cba74a8e5a2b99b332b9940a86173c38e94b831e15048d0a04b4a1b4",
+    "docs/week2_real_v1/pilot_b_exploratory/20261231T034318020623Z/GD3_PILOT_B.md": "6c432ceb6f3ad0ea9176b2fa295780133441c6596f6f707ae5a1e0b345e41f0c",
+    "docs/week2_real_v1/pilot_b_exploratory/20261231T034318020623Z/GD4_PILOT_B.md": "b4de5dc0332aefeea0c952fc12f829189c281638d3a558f8f989f630b0571fe9",
+    "scripts/week2_pilot_b/run_exploratory_pilot_b.py": "1e193719f7b5f2e7b63d88fb887cc2fd7553dd079829a80153cb090dc61689f7"
+  },
+  "private_predictions_sha256": "34e2976ffc773d95b8ec1e943e16650b46f6626a8a582c1d49a6568123fb6fe1"
+}

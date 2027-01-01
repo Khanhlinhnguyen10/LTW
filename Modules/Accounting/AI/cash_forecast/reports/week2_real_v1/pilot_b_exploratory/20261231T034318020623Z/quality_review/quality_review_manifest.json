@@ -1,0 +1,15 @@
+{
+  "scope": "EXPLORATORY_PILOT_QUALITY_REVIEW",
+  "source_run_manifest_sha256": "b3c21176025d4c21e13074ff0873478ec2896b5e5bead88c77e7678782bc77c2",
+  "predictions_sha256": "34e2976ffc773d95b8ec1e943e16650b46f6626a8a582c1d49a6568123fb6fe1",
+  "quality_review_completed": true,
+  "official_quality_gate_passed": false,
+  "final_test_evaluated": false,
+  "output_sha256": {
+    "reports/week2_real_v1/pilot_b_exploratory/20261231T034318020623Z/quality_review/quality_comparisons.csv": "2e32de3f3ba61b7e4fc1237e4726ae0d2eca5d79701d89adb95b879a428277f3",
+    "reports/week2_real_v1/pilot_b_exploratory/20261231T034318020623Z/quality_review/quality_gate_review.csv": "491f5a6f82cbffe82fe9d84925963a026ad96e45c7d4d15aaf12cab6ace28b38",
+    "reports/week2_real_v1/pilot_b_exploratory/20261231T034318020623Z/quality_review/quality_metrics.csv": "22b895dfa86647184ad1e9eb64c90d89c0fca7e755f97faf092e03c0f720c55b",
+    "reports/week2_real_v1/pilot_b_exploratory/20261231T034318020623Z/quality_review/seed_stability.csv": "9570320d08f257e474cd0bff746f1845a6938c4adeb12017785495d1e0f8a222",
+    "docs/week2_real_v1/pilot_b_exploratory/20261231T034318020623Z/GD2_GD4_QUALITY_REVIEW.md": "f2a5a5c184c5ea035534310f9a952d817bc95f8d5408d0736ad269d82d1f0821"
+  }
+}
