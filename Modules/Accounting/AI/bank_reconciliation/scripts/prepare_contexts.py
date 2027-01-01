@@ -842,9 +842,97 @@ def run_prepare_benchrec_contexts():
     main()
 
 
+def run_prepare_moteml_contexts():
+    """Prepare draft inputs without reading historical matching references."""
+    import argparse
+    import json
+    from decimal import Decimal, InvalidOperation
+    from pathlib import Path
+
+    import pandas as pd
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data-root", type=Path, required=True)
+    args = parser.parse_args()
+    base = args.data_root.resolve() / "MoteML"
+    columns = [
+        "source", "region", "context_id", "transaction_id",
+        "transaction_date", "amount", "description", "currency",
+        "currency_status", "data_origin"
+    ]
+    bank = pd.read_csv(
+        base / "transformed" / "bank_transactions.csv",
+        dtype=str, keep_default_na=False, usecols=columns
+    )[columns].copy()
+    if bank.empty:
+        raise ValueError("No bank transactions.")
+    for key in ["context_id", "transaction_id", "region"]:
+        if bank[key].str.strip().eq("").any():
+            raise ValueError(f"Missing key: {key}")
+    if bank["context_id"].duplicated().any():
+        raise ValueError("Duplicate context IDs.")
+    if bank.duplicated(["region", "transaction_id"]).any():
+        raise ValueError("Duplicate regional transaction IDs.")
+    if not bank["source"].eq("MoteML").all():
+        raise ValueError("Unexpected source.")
+    if not bank["region"].isin(["baton-rouge", "urbana"]).all():
+        raise ValueError("Unexpected region.")
+    if not bank["data_origin"].eq("RECONSTRUCTED_BANK").all():
+        raise ValueError("Unexpected bank data origin.")
+    dates = pd.to_datetime(bank["transaction_date"], format="%Y-%m-%d", errors="coerce")
+    if dates.isna().any():
+        raise ValueError("Invalid transaction dates.")
+    for value in bank["amount"]:
+        try:
+            amount = Decimal(value)
+        except InvalidOperation as exc:
+            raise ValueError("Invalid bank amount.") from exc
+        if not amount.is_finite() or amount >= 0:
+            raise ValueError("Expected finite negative payment amount.")
+
+    contexts = bank.rename(columns={"amount": "bank_amount", "currency": "bank_currency"})
+    contexts["transaction_date"] = dates.dt.strftime("%Y-%m-%d")
+    contexts["provisional_cutoff"] = contexts["transaction_date"]
+    contexts["direction"] = "OUT"
+    contexts["cutoff_status"] = "PROVISIONAL"
+    contexts["open_balance_status"] = "UNVERIFIED"
+    contexts["input_status"] = "DRAFT_PENDING_G0"
+    contexts = contexts.sort_values(["region", "context_id"])
+    summary = {
+        "source": "MoteML",
+        "status": "DRAFT_PENDING_G0",
+        "purpose": "candidate_pool_feasibility",
+        "source_contexts": len(bank),
+        "selected_contexts": len(contexts),
+        "regions": {str(k): int(v) for k, v in contexts.groupby("region").size().items()},
+        "duplicate_context_ids": int(contexts["context_id"].duplicated().sum()),
+        "currency_unverified": int((contexts["currency_status"] != "VERIFIED").sum()),
+        "missing_description": int(contexts["description"].str.strip().eq("").sum()),
+        "historical_references_read": False,
+        "candidate_objects_generated": 0,
+        "verified_labels_generated": 0,
+        "official_training_split": False,
+        "open_balance_verified": False,
+        "official_cutoff_verified": False
+    }
+    output_dir = base / "candidate_preparation"
+    reports = base / "reports"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    reports.mkdir(parents=True, exist_ok=True)
+    contexts_path = output_dir / "draft_contexts.csv"
+    report_path = reports / "context_preparation_summary.json"
+    contexts.to_csv(contexts_path, index=False, encoding="utf-8-sig")
+    report_path.write_text(json.dumps(summary, indent=4), encoding="utf-8")
+    print("MOTEML CONTEXT PREPARATION - ACC-AI-01")
+    print(json.dumps(summary, indent=4))
+    print("Contexts:", contexts_path)
+    print("Report:", report_path)
+
+
 WORKFLOWS = {
     'assess_data_feasibility': run_assess_data_feasibility,
     'prepare_benchrec_contexts': run_prepare_benchrec_contexts,
+    'prepare_moteml_contexts': run_prepare_moteml_contexts,
 }
 
 def main():
