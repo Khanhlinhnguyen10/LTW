@@ -759,5 +759,317 @@ def main():
     print("=" * 65)
 
 
+
+def audit_week2(root):
+    mote = root / "MoteML"
+    reports = root / "assessment_reports"
+    prepared = mote / "candidate_preparation"
+    strict = mote / "splits/week2_strict"
+    previous = read_json(reports / "dataset_requirement_summary.json")
+    generation = read_json(mote / "reports/candidate_generation_summary.json")
+    coverage = read_json(mote / "reports/candidate_coverage_summary.json")
+    hard = read_json(reports / "week2_hard_case_summary.json")
+    split = read_json(strict / "split_metadata.json")
+    contexts = read_csv(prepared / "draft_contexts.csv")
+    candidates = read_csv(prepared / "draft_candidate_pool.csv")
+    labels = read_csv(prepared / "draft_candidate_label_audit.csv")
+    for frame, key in [(contexts, "context_id"), (candidates, "candidate_id"), (labels, "candidate_id")]:
+        if frame.empty or frame[key].eq("").any() or frame[key].duplicated().any():
+            raise ValueError(f"Invalid IDs: {key}")
+    if set(candidates.candidate_id) != set(labels.candidate_id):
+        raise ValueError("Candidate/label mismatch")
+    if not labels.candidate_id.map(candidates.set_index("candidate_id").context_id).eq(labels.context_id).all():
+        raise ValueError("Candidate/label context mismatch")
+    if not set(candidates.context_id).issubset(set(contexts.context_id)):
+        raise ValueError("Unknown candidate context")
+    if len(contexts) != generation["total_contexts"] or len(candidates) != generation["candidate_objects"] or len(candidates) != coverage["total_candidates"]:
+        raise ValueError("Evidence count mismatch")
+    distribution = {k: int(v) for k, v in labels.draft_label_status.value_counts().items()}
+    if distribution != coverage["draft_label_distribution"]:
+        raise ValueError("Label distribution mismatch")
+    verified = labels[labels.review_status.str.upper().eq("VERIFIED") & labels.relevance_label.isin(["0", "1"])]
+    negative = int(verified.relevance_label.eq("0").sum())
+    positive = int(verified.relevance_label.eq("1").sum())
+    hard_count = int((verified.relevance_label.eq("0") & verified.is_hard_negative.str.lower().eq("true")).sum())
+    if len(verified) != 0:
+        raise ValueError("Verified label state changed; review approval evidence")
+    parts = read_csv(strict / "split_summary.csv")
+    if set(parts.split) != {"draft_train", "draft_validation", "draft_test"} or len(parts) != 3:
+        raise ValueError("Invalid split names")
+    counts = pd.to_numeric(parts.contexts, errors="raise")
+    if counts.sum() != len(contexts) or pd.to_numeric(parts.candidate_objects).sum() != len(candidates):
+        raise ValueError("Split counts mismatch")
+    leakage = read_csv(strict / "leakage_report.csv")
+    overlaps = pd.to_numeric(leakage.overlap_count, errors="raise")
+    if len(leakage) != 21 or overlaps.lt(0).any() or overlaps.sum() != split["total_detected_overlap"]:
+        raise ValueError("Leakage evidence mismatch")
+    nonempty = bool(counts.gt(0).all())
+    test_count = int(counts[parts.split.eq("draft_test")].iloc[0])
+    if nonempty != split["all_partitions_nonempty"]:
+        raise ValueError("Split metadata mismatch")
+    requirements = [dict(row) for row in previous["requirements"]]
+    updates = {
+        "DATA-CONTEXT": (len(contexts), "DRAFT_COUNT_MET" if len(contexts) >= 500 else "NOT_MET", "MoteML exploratory contexts; independence not established."),
+        "DATA-CANDIDATE": (len(candidates), "DRAFT_COUNT_MET" if len(candidates) >= 2000 else "NOT_MET", "Recorded amounts, not verified open balances."),
+        "DATA-LABEL": (len(verified), "NOT_MET", "Historical references are not verified labels."),
+        "DATA-GROUP-SPLIT": (split["strict_components"], "BLOCKED" if not nonempty else "DRAFT_ONLY", "Strict MoteML split; empty partitions invalidate evaluation."),
+        "DATA-LEAKAGE": (len(leakage), "INCOMPLETE" if nonempty else "NOT_ESTABLISHED", "Zero overlap with empty partitions is not a valid independent split."),
+        "DATA-HARD-CASES": (hard["synthetic_fixtures_generated"], "NOT_VERIFIED", "Synthetic fixtures prepared, not executed or official test evidence."),
+        "DATA-MANIFEST": ("Week 2 inventory", "UPDATE_REQUIRED", "Build and verify manifest after audit.")
+    }
+    for row in requirements:
+        if row["requirement_id"] in updates:
+            row["observed"], row["status"], row["note"] = updates[row["requirement_id"]]
+    summary = {**previous, "scope": "WEEK_2_DATA_PREPARATION", "requirements": requirements,
+        "moteml": {"exploratory_contexts": len(contexts), "candidate_objects": len(candidates), "coverage": coverage,
+                   "draft_label_distribution": distribution, "strict_split": split, "draft_test_contexts": test_count,
+                   "hard_case_review": hard},
+        "verified_labels": {"positive": positive, "negative": negative, "hard_negative": hard_count, "total": len(verified), "hard_negative_percent": None},
+        "official_test_contexts": 0, "official_training_split": False, "requirements_satisfied": False}
+    pd.DataFrame(requirements).to_csv(reports / "week2_dataset_requirement_matrix.csv", index=False, encoding="utf-8-sig")
+    (reports / "week2_dataset_requirement_summary.json").write_text(json.dumps(summary, indent=4, allow_nan=False), encoding="utf-8")
+    print(pd.DataFrame(requirements).to_string(index=False))
+    print(json.dumps({"scope": summary["scope"], "contexts": len(contexts), "candidates": len(candidates), "strict_components": split["strict_components"], "draft_test_contexts": test_count, "verified_labels": len(verified), "approval": summary["approval"]}, indent=4))
+
+def audit_g1(root):
+    import hashlib
+    from itertools import combinations
+
+    mote = root / 'MoteML'
+    reports = root / 'assessment_reports'
+    part = mote / 'splits/week2_source_partition'
+    cand = part / 'candidates'
+    review = part / 'review_preparation'
+    ext = part / 'extended_leakage_audit'
+    previous = read_json(reports / 'week2_dataset_requirement_summary.json')
+    split = read_json(part / 'split_metadata.json')
+    generation = read_json(cand / 'candidate_generation_summary.json')
+    coverage = read_json(cand / 'candidate_coverage_summary.json')
+    selection = read_json(review / 'review_preparation_summary.json')
+    screening = read_json(ext / 'extended_leakage_summary.json')
+
+    def require(condition, message):
+        if not condition:
+            raise ValueError(message)
+
+    checked = {}
+    def verify(path, expected):
+        actual = hashlib.sha256(path.read_bytes()).hexdigest()
+        require(actual == expected, f'Checksum mismatch: {path}')
+        checked[path.relative_to(root).as_posix()] = actual
+
+    for key, name in [('context_assignments', 'context_assignments.csv'),
+                      ('ledger_assignments', 'ledger_assignments.csv'),
+                      ('split_summary', 'split_summary.csv'), ('leakage_report', 'leakage_report.csv')]:
+        verify(part / name, split['output_sha256'][key])
+    for folder, evidence in [(cand, generation), (cand, coverage), (review, selection), (ext, screening)]:
+        for name, digest in evidence['output_sha256'].items():
+            verify(folder / name, digest)
+    for name, digest in screening['input_sha256'].items():
+        verify(mote / name.replace('\\', '/'), digest)
+    for name, digest in selection['input_sha256'].items():
+        verify(cand / name, digest)
+    for key, name in [('bank','bank_transactions.csv'), ('payments','payment_references.csv'),
+                      ('references','matching_references.csv'), ('ledger','ledger_invoices.csv')]:
+        verify(mote / 'transformed' / name, split['input_sha256'][key])
+    for evidence in (generation, coverage):
+        for key, path in [('context_assignments', part / 'context_assignments.csv'),
+                          ('ledger_assignments', part / 'ledger_assignments.csv'),
+                          ('partition_metadata', part / 'split_metadata.json')]:
+            verify(path, evidence['input_sha256'][key])
+    verify(cand / 'candidate_generation_summary.json', coverage['input_sha256']['generation_summary'])
+
+    contexts = read_csv(part / 'context_assignments.csv')
+    ledgers = read_csv(part / 'ledger_assignments.csv')
+    pool = read_csv(cand / 'draft_candidate_pool.csv')
+    labels = read_csv(cand / 'draft_candidate_label_audit.csv')
+    refs = read_csv(cand / 'candidate_reference_coverage.csv')
+    queue = read_csv(review / 'train_review_queue.csv')
+    aliases = read_csv(ext / 'entity_alias_review.csv')
+    duplicates = read_csv(ext / 'transaction_duplicate_review.csv')
+    for frame, key in [(contexts,'context_id'), (ledgers,'ledger_id'), (pool,'candidate_id'), (labels,'candidate_id'), (refs,'context_id')]:
+        require(not frame.empty and not frame[key].eq('').any() and not frame[key].duplicated().any(), f'Invalid {key}')
+    names = {'draft_train','draft_validation','draft_test'}
+    require(set(contexts.split) == names and set(ledgers.split) == names, 'Invalid partitions')
+    require(len(contexts) == split['total_contexts'] == generation['total_contexts'] == coverage['total_contexts'], 'Context count mismatch')
+    require(len(ledgers) == split['total_ledger_rows'], 'Ledger count mismatch')
+    require(len(pool) == generation['candidate_objects'] == coverage['total_candidates'], 'Candidate count mismatch')
+    require(set(pool.candidate_id) == set(labels.candidate_id), 'Candidate label IDs mismatch')
+    require(labels.candidate_id.map(pool.set_index('candidate_id').context_id).eq(labels.context_id).all(), 'Label context mismatch')
+    require(set(pool.context_id) == set(contexts.context_id) == set(refs.context_id), 'Context coverage mismatch')
+    context_split = contexts.set_index('context_id').split.to_dict()
+    ledger_split = ledgers.set_index('ledger_id').split.to_dict()
+    used = {name: set() for name in names}
+    for row in pool.itertuples(index=False):
+        ids = json.loads(row.ledger_ids)
+        name = context_split[row.context_id]
+        require(isinstance(ids, list) and bool(ids) and len(ids) == len(set(ids)), 'Invalid ledger group')
+        require(all(ledger_split.get(i) == name for i in ids), 'Cross-split candidate ledger')
+        used[name].update(ids)
+    overlap = sum(len(used[a] & used[b]) for a,b in combinations(sorted(names),2))
+    require(overlap == generation['candidate_ledger_overlap_count'] == 0, 'Candidate overlap')
+    distribution = {str(k):int(v) for k,v in labels.draft_label_status.value_counts().items()}
+    require(distribution == coverage['draft_label_distribution'], 'Label distribution mismatch')
+    verified = labels[labels.review_status.str.upper().eq('VERIFIED') & labels.relevance_label.isin(['0','1'])]
+    require(len(verified) == 0, 'Verified label state changed; independent review evidence required')
+    require(len(queue) == selection['selected_pairs'] == screening['review_pairs'], 'Review count mismatch')
+    require(screening['review_queue_consistent'] is True, 'Review queue inconsistent')
+    require(len(aliases) == screening['entity_alias_flags'] and len(duplicates) == screening['transaction_duplicate_flags'], 'Screening count mismatch')
+    counts = {str(k):int(v) for k,v in contexts.split.value_counts().items()}
+    for row in split['split_distribution']:
+        require(counts[row['split']] == row['contexts'], 'Split count mismatch')
+    require(split['source_partition_feasible'] is True and split['total_detected_overlap'] == 0, 'Source split failed')
+    selected = selection['selection_distribution']
+    require(sum(selected.values()) == len(queue), 'Selection distribution mismatch')
+    hard = selected['HARD_NEGATIVE_REVIEW_CANDIDATE']
+    ordinary = selected['NEGATIVE_REVIEW_CANDIDATE']
+    ratio = 100 * hard / (hard + ordinary) if hard + ordinary else None
+    requirements = [dict(row) for row in previous['requirements']]
+    updates = {
+        'DATA-CONTEXT': (len(contexts), 'DRAFT_COUNT_MET' if len(contexts)>=500 else 'NOT_MET', 'Independence not fully verified.'),
+        'DATA-CANDIDATE': (len(pool), 'DRAFT_COUNT_MET' if len(pool)>=2000 else 'NOT_MET', 'Recorded amount, not verified open balance.'),
+        'DATA-LABEL': (0, 'NOT_MET', f'{len(queue)} pairs prepared for review, not verified.'),
+        'DATA-TEST': (0, 'NOT_MET', f'{counts["draft_test"]} exploratory test contexts; not official.'),
+        'DATA-HARD-NEGATIVE': (None, 'NOT_MEASURABLE', f'Proposed review negative ratio: {ratio:.4f}%; not verified.'),
+        'DATA-GROUP-SPLIT': (split['context_components'], 'DRAFT_FEASIBLE', 'Nonempty source-first partitions; official approval pending.'),
+        'DATA-LEAKAGE': (split['leakage_checks'] + generation['candidate_ledger_overlap_checks'], 'PARTIAL_CHECKS_PASSED', f'Zero recorded ID overlap; {len(aliases)} alias flags unresolved; semantic paraphrase audit incomplete.'),
+        'DATA-MANIFEST': ('G1 evidence inventory', 'UPDATE_REQUIRED', 'Build and verify manifest including new evidence.')
+    }
+    for row in requirements:
+        if row['requirement_id'] in updates:
+            row['observed'], row['status'], row['note'] = updates[row['requirement_id']]
+    summary = {**previous, 'scope':'WEEK_2_G1_READINESS', 'status':'DRAFT_PENDING_G0',
+        'requirements':requirements, 'moteml':{'exploratory_contexts':len(contexts), 'candidate_objects':len(pool),
+        'source_partition':split, 'coverage':coverage, 'draft_label_distribution':distribution,
+        'draft_test_contexts':counts['draft_test'], 'review_preparation':selection, 'extended_leakage':screening,
+        'hard_case_review':previous['moteml']['hard_case_review']},
+        'verified_labels':{'positive':0,'negative':0,'hard_negative':0,'total':0,'hard_negative_percent':None},
+        'checked_sha256':checked, 'official_test_contexts':0,'official_training_split':False,
+        'requirements_satisfied':False,'approval':{'G0':'PENDING','G1':'NOT_COMPLETED'}}
+    pd.DataFrame(requirements).to_csv(reports / 'g1_dataset_requirement_matrix.csv', index=False, encoding='utf-8-sig')
+    (reports / 'g1_dataset_requirement_summary.json').write_text(json.dumps(summary, indent=4, allow_nan=False), encoding='utf-8')
+    print(pd.DataFrame(requirements).to_string(index=False))
+    print(json.dumps({'scope':summary['scope'],'checked_files':len(checked),'contexts':len(contexts),'candidates':len(pool),'review_pairs':len(queue),'alias_flags':len(aliases),'approval':summary['approval']}, indent=4))
+
+
+
+# Final Week 2 review evidence; preserve the earlier G1 readiness snapshot.
+def audit_final_review(root):
+    import hashlib
+    from collections import Counter
+
+    root = root.resolve()
+    base = root / "MoteML/splits/week2_source_partition"
+    reports = root / "assessment_reports"
+    previous = read_json(reports / "g1_dataset_requirement_summary.json")
+    checked = {}
+
+    def require(condition, message):
+        if not condition:
+            raise ValueError(message)
+
+    def digest(path):
+        path = path.resolve()
+        require(path.is_relative_to(root), "Evidence path outside data root")
+        value = hashlib.sha256(path.read_bytes()).hexdigest()
+        checked[path.relative_to(root).as_posix()] = value
+        return value
+
+    def verify(path, expected):
+        require(digest(path) == expected, f"Checksum mismatch: {path}")
+
+    def load(path):
+        digest(path)
+        return read_json(path)
+
+    for name, expected in previous["checked_sha256"].items():
+        verify(root / name, expected)
+    source = base / "review_evidence"
+    ambiguity = base / "ambiguity_review"
+    independent = base / "independent_review"
+    evidence = load(source / "source_evidence_summary.json")
+    revised = load(ambiguity / "ambiguity_review_summary.json")
+    plan = load(independent / "review_plan.json")
+    pending = load(independent / "pending_review_audit.json")
+    for report in (evidence, revised):
+        for name, expected in report["input_sha256"].items():
+            verify(root / "MoteML" / name.replace(chr(92), "/"), expected)
+    for folder, report in ((ambiguity, revised), (independent, plan)):
+        for name, expected in report["output_sha256"].items():
+            verify(folder / name, expected)
+    verify(ambiguity / "ambiguity_review_summary.json", plan["input_summary_sha256"])
+    for key, name in (("reviewer1", "reviewer1_template.csv"),
+                      ("reviewer2", "reviewer2_template.csv"), ("review_plan", "review_plan.json")):
+        verify(independent / name, pending["input_sha256"][key])
+    original = read_csv(source / "train_source_evidence.csv")
+    queue = read_csv(ambiguity / "train_review_queue.csv")
+    selection = read_csv(ambiguity / "train_selection_key.csv")
+    raw = read_csv(ambiguity / "train_source_evidence.csv")
+    held = read_csv(ambiguity / "held_ambiguity_queue.csv")
+    primary = read_csv(independent / "reviewer1_template.csv")
+    secondary = read_csv(independent / "reviewer2_template.csv")
+    double_ids = read_csv(independent / "double_review_ids.csv")
+
+    def ids(frame):
+        require(not frame.candidate_id.eq("").any() and not frame.candidate_id.duplicated().any(), "Invalid candidate IDs")
+        return set(frame.candidate_id)
+
+    q = ids(queue)
+    old = ids(original)
+    h = ids(held)
+    require(len(q) == len(old) == 5000 and q == ids(selection) == ids(raw) == ids(primary), "Review IDs mismatch")
+    require(h <= old and not h & q and old - q == h, "Held IDs mismatch")
+    require(len(h) == revised["held_unknown_pairs"] == revised["replacement_pairs"] == len(q-old), "Replacement count mismatch")
+    require(ids(secondary) == ids(double_ids) <= q and len(secondary) == plan["double_review_pairs"] == 1000, "Double review mismatch")
+    require(queue.split.eq("draft_train").all() and queue.review_status.eq("PENDING").all(), "Unexpected review state")
+    for frame in (primary, secondary):
+        require(frame[["reviewer_id", "relevance_label", "is_hard_negative", "review_note"]].eq("").all().all(), "Template is not blank")
+    for frame in (selection, raw, primary, secondary):
+        require(frame.candidate_id.map(queue.set_index("candidate_id").context_id).eq(frame.context_id).all(), "Context mismatch")
+    distribution = dict(Counter(selection.draft_label_status))
+    require(distribution == revised["revised_selection_distribution"], "Selection distribution mismatch")
+    hard = distribution["HARD_NEGATIVE_REVIEW_CANDIDATE"]
+    ordinary = distribution["NEGATIVE_REVIEW_CANDIDATE"]
+    ratio = round(100 * hard / (hard + ordinary), 4)
+    require(ratio == revised["proposed_hard_negative_percent"], "Hard negative ratio mismatch")
+    require(all(pending[key] == 0 for key in ("primary_completed", "secondary_completed", "paired_completed", "verified_labels_generated", "official_test_contexts")), "Unexpected completed review; audit actual submissions separately")
+    require(pending["relevance_agreement"]["cohen_kappa"] is None and pending["hard_negative_agreement"]["cohen_kappa"] is None, "Unexpected agreement")
+    require(not pending["official_floor_verified"] and not revised["validation_test_resampled"], "Unexpected official state")
+    requirements = [dict(row) for row in previous["requirements"]]
+    updates = {
+        "DATA-LABEL": (0, "NOT_MET", f"{len(q)} revised draft pairs; {len(h)} ambiguous pairs retained separately; no verified labels."),
+        "DATA-HARD-NEGATIVE": (None, "NOT_MEASURABLE", f"Revised proposed ratio {ratio:.4f}%; actual review not completed."),
+        "DATA-MANIFEST": ("Final review evidence inventory", "UPDATE_REQUIRED", "Append new evidence and verify checksums; earlier G1 audit retained.")
+    }
+    for row in requirements:
+        if row["requirement_id"] in updates:
+            row["observed"], row["status"], row["note"] = updates[row["requirement_id"]]
+    summary = {**previous, "scope": "WEEK_2_FINAL_REVIEW_READINESS", "requirements": requirements,
+               "final_review": {"source_evidence": evidence, "ambiguity": revised, "review_plan": plan, "pending_review_audit": pending},
+               "checked_sha256": checked, "requirements_satisfied": False}
+    outputs = [reports / "g1_final_requirement_matrix.csv", reports / "g1_final_requirement_summary.json"]
+    require(not any(path.exists() for path in outputs), "Preserve existing final reports before rerun")
+    pd.DataFrame(requirements).to_csv(outputs[0], index=False, encoding="utf-8-sig")
+    outputs[1].write_text(json.dumps(summary, indent=4, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
+    print(pd.DataFrame(requirements).to_string(index=False))
+    print(json.dumps({"scope": summary["scope"], "checked_files": len(checked), "review_pairs": len(q), "held_pairs": len(h), "proposed_hard_negative_percent": ratio, "double_review_prepared": len(secondary), "actual_reviews": 0, "approval": summary["approval"]}, indent=4))
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--final-review" in sys.argv:
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--final-review", action="store_true")
+        parser.add_argument("--data-root", required=True, type=Path)
+        audit_final_review(parser.parse_args().data_root)
+    elif "--g1" in sys.argv:
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--g1", action="store_true")
+        parser.add_argument("--data-root", required=True, type=Path)
+        audit_g1(parser.parse_args().data_root)
+    elif "--week2" in sys.argv:
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--week2", action="store_true")
+        parser.add_argument("--data-root", required=True, type=Path)
+        audit_week2(parser.parse_args().data_root)
+    else:
+        main()

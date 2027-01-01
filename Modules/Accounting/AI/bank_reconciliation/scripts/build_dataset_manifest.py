@@ -1159,6 +1159,163 @@ def build_manifest(data_root):
 # BS8_MANIFEST_EXTENSION_END
 
 
+
+# Week 2 extends the explicit Week 1 inventory without replacing its evidence.
+def build_week2_manifest(data_root):
+    manifest = build_manifest(data_root)
+    mote = next(s for s in manifest["sources"] if s["name"] == "MoteML")
+    paths = [
+        "reports/payment_history_audit.json",
+        "reports/context_preparation_summary.json",
+        "reports/candidate_generation_summary.json",
+        "reports/candidate_coverage_summary.json",
+        "candidate_preparation/draft_contexts.csv",
+        "candidate_preparation/draft_candidate_pool.csv",
+        "candidate_preparation/candidate_context_statistics.csv",
+        "candidate_preparation/draft_candidate_label_audit.csv",
+        "candidate_preparation/candidate_reference_coverage.csv",
+        "splits/week2_strict/context_assignments.csv",
+        "splits/week2_strict/candidate_assignments.csv",
+        "splits/week2_strict/split_summary.csv",
+        "splits/week2_strict/leakage_report.csv",
+        "splits/week2_strict/split_metadata.json"
+    ]
+    for path in paths:
+        mote["files"].append(describe_file(data_root, Path("MoteML") / path, "week2_evidence"))
+    for name in ["week2_business_fixtures.csv", "week2_hard_case_summary.json", "week2_dataset_requirement_matrix.csv", "week2_dataset_requirement_summary.json"]:
+        manifest["assessment_files"].append(describe_file(data_root, Path("assessment_reports") / name, "week2_evidence"))
+    audit = read_json(data_root / "assessment_reports/week2_dataset_requirement_summary.json")
+    evidence = audit["moteml"]
+    manifest["manifest_version"] = "0.3"
+    manifest["reporting_period"] = "Week 2"
+    manifest["week2_dataset_requirement_audit"] = audit
+    manifest["week2_scope"] = {"model_training_performed": False, "official_training_split": False, "strict_split_feasible": evidence["strict_split"]["target_split_feasible_by_greedy_assignment"]}
+    mote.update({"candidate_pool_created": True, "draft_split_status": "STRICT_SPLIT_BLOCKED" if not evidence["strict_split"]["all_partitions_nonempty"] else "DRAFT_ONLY", "exploratory_contexts": evidence["exploratory_contexts"], "exploratory_candidate_objects": evidence["candidate_objects"]})
+    manifest["dataset_requirements"].update({"moteml_exploratory_contexts": evidence["exploratory_contexts"], "moteml_exploratory_candidate_objects": evidence["candidate_objects"], "moteml_draft_test_contexts": evidence["draft_test_contexts"]})
+    manifest["remaining_issues"] = [x for x in manifest["remaining_issues"] if x != "MoteML candidate ledger leakage cannot yet be assessed."]
+    manifest["remaining_issues"].append("MoteML strict candidate-ledger grouping prevents a usable independent split in the current pool.")
+    manifest["storage_policy"]["raw_data_outside_repository"] = False
+    manifest["storage_policy"]["raw_data_note"] = "Local dataset inventory; original raw CSV copies also exist in the personal branch."
+    entries = [e for s in manifest["sources"] for e in s["files"]] + manifest["assessment_files"]
+    if len({e["path"] for e in entries}) != len(entries):
+        raise ValueError("Duplicate inventory paths")
+    manifest["inventory_summary"].update({"week2_additional_files": len(paths) + 4, "total_files": len(entries), "by_source": {s["name"]: len(s["files"]) for s in manifest["sources"]}, "assessment_files": len(manifest["assessment_files"])})
+    return manifest
+
+
+
+# Week 2 G1 readiness: retain the verified v0.3 inventory and append evidence.
+def build_g1_manifest(data_root, previous):
+    if previous.get("manifest_version") != "0.3":
+        raise ValueError("Use the existing v0.3 manifest as the input baseline.")
+    old_entries = [e for source in previous["sources"] for e in source["files"]] + previous["assessment_files"]
+    known = {e["path"] for e in old_entries}
+    if len(old_entries) != 99 or len(known) != 99:
+        raise ValueError("Expected 99 unique v0.3 evidence files.")
+    verification = verify_manifest_files(previous, data_root)
+    if not verification["passed"]:
+        raise ValueError(f"Previous manifest verification failed: {verification}")
+    manifest = previous
+    mote = next(source for source in manifest["sources"] if source["name"] == "MoteML")
+    base = Path("MoteML/splits/week2_source_partition")
+    groups = {
+        "": ["context_assignments.csv", "ledger_assignments.csv", "split_summary.csv", "leakage_report.csv", "split_metadata.json"],
+        "candidates": ["draft_candidate_pool.csv", "candidate_context_statistics.csv", "candidate_leakage_report.csv", "candidate_generation_summary.json", "draft_candidate_label_audit.csv", "candidate_reference_coverage.csv", "candidate_coverage_summary.json"],
+        "review_preparation": ["train_review_queue.csv", "train_selection_key.csv", "review_preparation_summary.json"],
+        "extended_leakage_audit": ["entity_alias_review.csv", "transaction_duplicate_review.csv", "extended_leakage_summary.json"]
+    }
+    for folder, names in groups.items():
+        for name in names:
+            path = base / folder / name
+            if path.as_posix() in known:
+                raise ValueError(f"Duplicate inventory path: {path}")
+            mote["files"].append(describe_file(data_root, path, "g1_readiness_evidence"))
+            known.add(path.as_posix())
+    for name in ["g1_dataset_requirement_matrix.csv", "g1_dataset_requirement_summary.json"]:
+        path = Path("assessment_reports") / name
+        if path.as_posix() in known:
+            raise ValueError(f"Duplicate inventory path: {path}")
+        manifest["assessment_files"].append(describe_file(data_root, path, "g1_readiness_evidence"))
+        known.add(path.as_posix())
+    audit = read_json(data_root / "assessment_reports/g1_dataset_requirement_summary.json")
+    if audit["scope"] != "WEEK_2_G1_READINESS" or audit["requirements_satisfied"] or audit["official_training_split"] or audit["official_test_contexts"] or audit["verified_labels"]["total"]:
+        raise ValueError("Unexpected G1 audit state; review approval evidence first.")
+    entries = [e for source in manifest["sources"] for e in source["files"]] + manifest["assessment_files"]
+    hashes = {e["path"]: e["sha256"] for e in entries}
+    if len(entries) != 119 or len(hashes) != 119:
+        raise ValueError("Expected 119 unique evidence files.")
+    checked = audit["checked_sha256"]
+    if len(checked) != 19 or any(hashes.get(path) != digest for path, digest in checked.items()):
+        raise ValueError("G1 audit checksum mismatch.")
+    evidence = audit["moteml"]
+    split = read_json(data_root / base / "split_metadata.json")
+    coverage = read_json(data_root / base / "candidates/candidate_coverage_summary.json")
+    review = read_json(data_root / base / "review_preparation/review_preparation_summary.json")
+    screening = read_json(data_root / base / "extended_leakage_audit/extended_leakage_summary.json")
+    for key, value in [("source_partition", split), ("coverage", coverage), ("review_preparation", review), ("extended_leakage", screening)]:
+        if evidence[key] != value:
+            raise ValueError(f"G1 audit summary mismatch: {key}")
+    manifest.update({"manifest_version": "0.4", "updated_at_utc": datetime.now(timezone.utc).isoformat(),
+                     "g1_dataset_requirement_audit": audit, "previous_inventory_verification": verification})
+    mote.update({"draft_split_status": "SOURCE_FIRST_DRAFT_FEASIBLE", "exploratory_contexts": evidence["exploratory_contexts"], "exploratory_candidate_objects": evidence["candidate_objects"]})
+    manifest["dataset_requirements"].update({"moteml_exploratory_contexts": evidence["exploratory_contexts"], "moteml_exploratory_candidate_objects": evidence["candidate_objects"], "moteml_draft_test_contexts": evidence["draft_test_contexts"], "review_pairs_prepared": review["selected_pairs"]})
+    manifest["week2_scope"].update({"source_first_split_feasible": split["source_partition_feasible"], "current_moteml_split": "week2_source_partition", "strict_split_is_historical": True})
+    manifest["remaining_issues"] = [x for x in manifest["remaining_issues"] if x != "MoteML strict candidate-ledger grouping prevents a usable independent split in the current pool."]
+    manifest["remaining_issues"].extend(["Source-first partition is exploratory, not an official independent test.", f"Unresolved entity alias flags: {screening['entity_alias_flags']}; semantic paraphrase audit incomplete.", "Review queue is unverified; independent labeling and adjudication pending."])
+    manifest["inventory_summary"].update({"g1_additional_files": 20, "total_files": len(entries), "by_source": {source["name"]: len(source["files"]) for source in manifest["sources"]}, "assessment_files": len(manifest["assessment_files"])})
+    manifest["storage_policy"]["partition_backup_note"] = "Historical before-alias backup is retained locally outside the active inventory."
+    manifest["approval"].update({"G0": "PENDING", "G1": "NOT_COMPLETED", "approved_at": None})
+    return manifest
+
+
+# Extend v0.4 without rewriting any previously hashed evidence.
+def build_final_review_manifest(data_root, manifest):
+    if manifest.get("manifest_version") != "0.4":
+        raise ValueError("Use the existing v0.4 manifest.")
+    old = [e for source in manifest["sources"] for e in source["files"]] + manifest["assessment_files"]
+    known = {e["path"] for e in old}
+    verification = verify_manifest_files(manifest, data_root)
+    if len(old) != 119 or len(known) != 119 or not verification["passed"]:
+        raise ValueError("v0.4 inventory verification failed")
+    mote = next(source for source in manifest["sources"] if source["name"] == "MoteML")
+    base = Path("MoteML/splits/week2_source_partition")
+    groups = {
+        "review_evidence": ["source_evidence_summary.json", "train_source_evidence.csv"],
+        "ambiguity_review": ["ambiguity_review_summary.json", "held_ambiguity_queue.csv", "train_review_queue.csv", "train_selection_key.csv", "train_source_evidence.csv"],
+        "independent_review": ["adjudication_template.csv", "double_review_ids.csv", "pending_review_audit.json", "reviewer1_template.csv", "reviewer2_template.csv", "review_plan.json"]
+    }
+    for folder, names in groups.items():
+        for name in names:
+            path = base / folder / name
+            if path.as_posix() in known:
+                raise ValueError(f"Duplicate inventory path: {path}")
+            mote["files"].append(describe_file(data_root, path, "final_review_evidence"))
+            known.add(path.as_posix())
+    for name in ("g1_final_requirement_matrix.csv", "g1_final_requirement_summary.json"):
+        path = Path("assessment_reports") / name
+        if path.as_posix() in known:
+            raise ValueError(f"Duplicate inventory path: {path}")
+        manifest["assessment_files"].append(describe_file(data_root, path, "final_review_audit"))
+        known.add(path.as_posix())
+    audit = read_json(data_root / "assessment_reports/g1_final_requirement_summary.json")
+    if audit["scope"] != "WEEK_2_FINAL_REVIEW_READINESS" or audit["requirements_satisfied"] or audit["verified_labels"]["total"] or audit["official_test_contexts"]:
+        raise ValueError("Unexpected final review audit state")
+    entries = [e for source in manifest["sources"] for e in source["files"]] + manifest["assessment_files"]
+    hashes = {e["path"]: e["sha256"] for e in entries}
+    if len(entries) != 134 or len(hashes) != 134 or any(hashes.get(path) != value for path, value in audit["checked_sha256"].items()):
+        raise ValueError("Final inventory or audit checksum mismatch")
+    review = audit["final_review"]
+    for key, path in (("source_evidence", "review_evidence/source_evidence_summary.json"), ("ambiguity", "ambiguity_review/ambiguity_review_summary.json"), ("review_plan", "independent_review/review_plan.json"), ("pending_review_audit", "independent_review/pending_review_audit.json")):
+        if review[key] != read_json(data_root / base / path):
+            raise ValueError(f"Final audit summary mismatch: {key}")
+    manifest.update({"manifest_version": "0.5", "updated_at_utc": datetime.now(timezone.utc).isoformat(), "g1_final_review_audit": audit, "previous_inventory_verification": verification})
+    manifest["dataset_requirements"].update({"review_pairs_prepared": review["ambiguity"]["revised_review_pairs"], "held_ambiguity_pairs": review["ambiguity"]["held_unknown_pairs"], "proposed_hard_negative_percent": review["ambiguity"]["proposed_hard_negative_percent"], "double_review_pairs_prepared": review["review_plan"]["double_review_pairs"], "actual_double_review_pairs": review["pending_review_audit"]["paired_completed"]})
+    manifest["inventory_summary"].update({"final_review_additional_files": 15, "total_files": len(entries), "by_source": {source["name"]: len(source["files"]) for source in manifest["sources"]}, "assessment_files": len(manifest["assessment_files"])})
+    manifest["remaining_issues"].append("Review templates prepared; actual independent review and official labels remain absent.")
+    manifest["approval"].update({"G0": "PENDING", "G1": "NOT_COMPLETED", "approved_at": None})
+    return manifest
+
+
 def main():
 
     parser = argparse.ArgumentParser()
@@ -1180,6 +1337,10 @@ def main():
         action="store_true"
     )
 
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--week2", action="store_true")
+    modes.add_argument("--g1", action="store_true")
+    modes.add_argument("--final-review", action="store_true")
     args = parser.parse_args()
 
     if args.verify_only:
@@ -1205,9 +1366,13 @@ def main():
 
         return
 
-    manifest = build_manifest(
-        args.data_root
-    )
+    if args.final_review:
+        manifest = build_final_review_manifest(args.data_root, read_json(args.output))
+    elif args.g1:
+        manifest = build_g1_manifest(args.data_root, read_json(args.output))
+    else:
+        builder = build_week2_manifest if args.week2 else build_manifest
+        manifest = builder(args.data_root)
 
     verification = verify_manifest_files(
         manifest,
@@ -1228,7 +1393,8 @@ def main():
         exist_ok=True
     )
 
-    with args.output.open(
+    temporary = args.output.with_name(args.output.name + ".tmp")
+    with temporary.open(
         "w", encoding="utf-8"
     ) as file:
 
@@ -1239,6 +1405,8 @@ def main():
             indent=4,
             allow_nan=False
         )
+
+    temporary.replace(args.output)
 
     print("\n" + "=" * 65)
     print("MANIFEST SUMMARY")
