@@ -1,0 +1,27 @@
+{
+  "scope": "REFACTORED_EXPLORATORY_PILOT",
+  "source_run": "20261231T034318020623Z",
+  "source_manifest_sha256": "4a04608e297b88cbc62777729abae5d1134ffff3f875dcea49e80e1cf3450f47",
+  "source_runner_sha256": "908fe40f1dad562e99fbb6d6c6ef8e2cb835cc20b18146dd8989e21dc2aa6f09",
+  "phase_parity": {
+    "GD5": "PASS",
+    "GD6": "PASS",
+    "GD7": "PASS"
+  },
+  "numeric_comparison": {
+    "rtol": 1e-08,
+    "atol": 1e-10
+  },
+  "files": {
+    "src/week2_gd5_gd7/common.py": "61d9a75ed58b5de30456aa70e498aa3027b00331873b2d2591f15b674929927b",
+    "src/week2_gd5_gd7/confidence_interval.py": "6b0cbebd549cebeaabdd59dfc37f011a6eb83376f7d035a393fa86d1e65ae13f",
+    "src/week2_gd5_gd7/error_analysis.py": "bfb4b454e0214157fc9c84b98a278ef47726060eaa7bd2d8ef001eeda18d167a",
+    "src/week2_gd5_gd7/model_card.py": "5384177be2118d507dd7c81e1c4c8ec694cb55ac6d940a958f8e1f066893ba21",
+    "scripts/week2_gd5_gd7/run_gd5.py": "d20408376816ed9b90b4affafccb95d9387a763f5e5b6bb07a78a87d265ef349",
+    "scripts/week2_gd5_gd7/run_gd6.py": "0a9a3572f268cca29f13bda1d5b5c6c20cf01ce52db3becc4608c2849e775fdb",
+    "scripts/week2_gd5_gd7/run_gd7.py": "7bae691f569e9aed8a0b1fbab680b3f6b83d8fc477f1fa7f3b9e84c2d9206b44",
+    "scripts/week2_gd5_gd7/run_gd5_gd7_refactored.py": "381f61c4fc914fc701f8d37f278dfb3656eb38d61d9d8ba6e0ca62a2fbbf6484"
+  },
+  "model_retraining": false,
+  "final_test_evaluated": false
+}

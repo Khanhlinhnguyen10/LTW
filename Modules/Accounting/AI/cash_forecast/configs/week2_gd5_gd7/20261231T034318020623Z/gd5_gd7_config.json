@@ -1,0 +1,18 @@
+{
+  "scope": "EXPLORATORY_PILOT_ONLY",
+  "source_run": "20261231T034318020623Z",
+  "bootstrap": "PAIRED_ACCOUNT_PROXY_AND_FIXED_FOLD_ORIGIN_BLOCK",
+  "replicates": 2000,
+  "primary_block_weeks": 4,
+  "sensitivity_block_weeks": 6,
+  "bootstrap_seed": 20261231,
+  "confidence": 0.95,
+  "min_rows": 20,
+  "min_account_proxies": 3,
+  "min_occupied_blocks": 2,
+  "min_valid_replicates": 1800,
+  "block_rule_approved": false,
+  "model_seed_used": 42,
+  "case_selection": "10 gross-flow errors per target; distinct origins preferred; no repeated fold/sample",
+  "final_test_evaluated": false
+}
