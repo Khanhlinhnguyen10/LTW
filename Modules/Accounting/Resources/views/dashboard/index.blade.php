@@ -3,11 +3,41 @@
 @section('title', 'Tổng quan & Danh mục lõi')
 
 @section('content')
+    @php
+        $accountTypeLabels = [
+            'asset' => 'Tài sản',
+            'liability' => 'Nợ phải trả',
+            'equity' => 'Vốn chủ sở hữu',
+            'revenue' => 'Doanh thu',
+            'expense' => 'Chi phí',
+        ];
+        $periodStatusLabels = [
+            'open' => 'Đang mở',
+            'closing' => 'Đang đối soát',
+            'closed' => 'Đã khóa',
+        ];
+        $auditModelLabels = [
+            'AccountingEntity' => 'Đơn vị kế toán',
+            'AccountingPeriod' => 'Kỳ kế toán',
+            'Account' => 'Tài khoản',
+            'PeriodSnapshot' => 'Báo cáo chốt kỳ',
+            'JournalEntry' => 'Bút toán',
+            'InvoicePosting' => 'Hạch toán hóa đơn',
+            'OpenItem' => 'Công nợ mở',
+        ];
+        $auditActionLabels = [
+            'entity.created' => 'Tạo đơn vị kế toán',
+            'account.created' => 'Thêm tài khoản',
+            'period.created' => 'Mở kỳ kế toán',
+            'period.closed' => 'Khóa kỳ kế toán',
+            'period.reopened' => 'Mở lại kỳ kế toán',
+        ];
+    @endphp
     <div class="acc-page-header">
         <h1>Phân hệ Kế toán — Tổng quan &amp; Dữ liệu lõi</h1>
         <p>
             Vai trò hiện tại:
-            <strong>{{ $userRoles !== [] ? implode(', ', $userRoles) : (auth()->user()->is_super_admin ? 'Super Admin' : 'Chưa gán vai trò kế toán') }}</strong>
+            <strong>{{ $userRoles !== [] ? implode(', ', $userRoles) : (auth()->user()->is_super_admin ? 'Quản trị viên hệ thống' : 'Chưa gán vai trò kế toán') }}</strong>
             · Chế độ: <strong>{{ $canWriteDraft ? 'Được lập chứng từ' : 'Chỉ đọc' }}</strong>
             · Quyền khóa kỳ: <strong>{{ $canClosePeriod ? 'Có' : 'Không' }}</strong>
         </p>
@@ -20,8 +50,14 @@
     <section class="acc-cards">
         <div class="acc-card">
             <div class="acc-card-label">Đơn vị kế toán</div>
-            <div class="acc-card-value">{{ $entities->count() }}</div>
-            <div class="acc-card-sub">Bảng <code>acc_entities</code></div>
+            <div class="acc-card-value">{{ $filteredEntities->count() }}</div>
+            <div class="acc-card-sub">
+                @if($selectedEntityId)
+                    Đang lọc (tổng {{ $entities->count() }} đơn vị)
+                @else
+                    Bảng <code>acc_entities</code>
+                @endif
+            </div>
         </div>
         <div class="acc-card">
             <div class="acc-card-label">Tài khoản TT200</div>
@@ -78,7 +114,7 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse($entities as $entity)
+                @forelse($filteredEntities as $entity)
                     <tr>
                         <td><strong>{{ $entity->code }}</strong></td>
                         <td>{{ $entity->name }}</td>
@@ -139,7 +175,7 @@
                         <td>v{{ $period->version }}</td>
                         <td>
                             <span class="acc-badge {{ $period->isClosed() ? 'acc-badge-closed' : 'acc-badge-open' }}">
-                                {{ $period->status }}
+                                {{ $periodStatusLabels[$period->status] ?? $period->status }}
                             </span>
                         </td>
                     </tr>
@@ -168,7 +204,7 @@
                     <input name="name" placeholder="Tên tài khoản" required class="acc-select" style="width:220px;">
                     <select name="account_type" required class="acc-select">
                         @foreach($accountTypes as $type)
-                            <option value="{{ $type }}">{{ $type }}</option>
+                            <option value="{{ $type }}">{{ $accountTypeLabels[$type] ?? $type }}</option>
                         @endforeach
                     </select>
                     <button type="submit" style="background:var(--acc-primary);color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;">Lưu tài khoản</button>
@@ -191,7 +227,7 @@
                         <td>{{ $account->entity?->code }}</td>
                         <td><strong>{{ $account->code }}</strong></td>
                         <td>{{ $account->name }}</td>
-                        <td><span class="acc-badge acc-badge-info">{{ $account->account_type }}</span></td>
+                        <td><span class="acc-badge acc-badge-info">{{ $accountTypeLabels[$account->account_type] ?? $account->account_type }}</span></td>
                         <td>{{ $account->is_postable ? 'Cho phép' : 'Tài khoản tổng hợp' }}</td>
                     </tr>
                 @empty
@@ -220,8 +256,8 @@
                     <tr>
                         <td>{{ $log->created_at?->format('d/m/Y H:i:s') }}</td>
                         <td>{{ $log->entity?->code }}</td>
-                        <td>{{ class_basename($log->auditable_type) }} #{{ $log->auditable_id }}</td>
-                        <td><strong>{{ $log->action }}</strong></td>
+                        <td>{{ $auditModelLabels[class_basename($log->auditable_type)] ?? class_basename($log->auditable_type) }} #{{ $log->auditable_id }}</td>
+                        <td><strong>{{ $auditActionLabels[$log->action] ?? $log->action }}</strong></td>
                         <td>{{ $log->reason ?? '—' }}</td>
                     </tr>
                 @empty

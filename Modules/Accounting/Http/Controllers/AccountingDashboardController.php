@@ -30,6 +30,10 @@ class AccountingDashboardController
             ->orderBy('code')
             ->get();
 
+        $filteredEntities = $selectedEntityId
+            ? $entities->where('id', $selectedEntityId)->values()
+            : $entities;
+
         $accounts = Account::query()
             ->with('entity:id,code')
             ->when($selectedEntityId, fn ($q) => $q->where('entity_id', $selectedEntityId))
@@ -52,6 +56,7 @@ class AccountingDashboardController
 
         return view('accounting::dashboard.index', [
             'entities' => $entities,
+            'filteredEntities' => $filteredEntities,
             'accounts' => $accounts,
             'periods' => $periods,
             'auditCount' => $auditCount,
