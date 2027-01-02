@@ -6,8 +6,14 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Modules\Accounting\Models\AccountingPeriod;
 use Modules\Accounting\Models\AiPrediction;
+use Modules\Accounting\Models\InvoicePosting;
+use Modules\Accounting\Models\JournalEntry;
+use Modules\Accounting\Models\OpenItem;
 use Modules\Accounting\Policies\AccountingPeriodPolicy;
 use Modules\Accounting\Policies\AiPredictionPolicy;
+use Modules\Accounting\Policies\InvoicePostingPolicy;
+use Modules\Accounting\Policies\JournalEntryPolicy;
+use Modules\Accounting\Policies\OpenItemPolicy;
 
 class ModuleServiceProvider extends ServiceProvider
 {
@@ -31,7 +37,13 @@ class ModuleServiceProvider extends ServiceProvider
             $this->loadMigrationsFrom($migrationsPath);
         }
 
+        // Core policies (TV1)
         Gate::policy(AccountingPeriod::class, AccountingPeriodPolicy::class);
         Gate::policy(AiPrediction::class, AiPredictionPolicy::class);
+
+        // Ledger & Open Items policies (TV2 - ACC-MF-01, ACC-MF-02)
+        Gate::policy(JournalEntry::class, JournalEntryPolicy::class);
+        Gate::policy(InvoicePosting::class, InvoicePostingPolicy::class);
+        Gate::policy(OpenItem::class, OpenItemPolicy::class);
     }
 }
